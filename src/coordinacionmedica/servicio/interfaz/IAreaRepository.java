@@ -4,10 +4,13 @@
  */
 package coordinacionmedica.servicio.interfaz;
 
+import coordinacionmedica.servicio.pojo.Area;
+import java.util.List;
+
 /**
  *
  * @author andre
  */
 public interface IAreaRepository {
-    
+    public List <Area> obtenerAreas();
 }

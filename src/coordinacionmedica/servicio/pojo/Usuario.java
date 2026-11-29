@@ -4,6 +4,8 @@
  */
 package coordinacionmedica.servicio.pojo;
 
+import coordinacionmedica.servicio.pojo.enumeraciones.Rol;
+
 /**
  *
  * @author andre
@@ -15,29 +17,26 @@ public class Usuario {
     private String apellidoMaterno;
     private String nombreUsuario;
     private String contrasenia;
-    private int idRol;
-    private String rol;
-    private int idEstatus;
-    private String estatus;
+    private Rol rol;
+    private boolean estaActivo;
 
     public Usuario() {
     }
 
-    public Usuario(int idUsuario, String nombre, String apellidoPaterno, String apellidoMaterno, String nombreUsuario, String contrasenia, int idRol, String rol, int idEstatus, String estatus) {
+    public int getIdUsuario() {
+        return idUsuario;
+    }
+
+    public Usuario(int idUsuario, String nombre, String apellidoPaterno, String apellidoMaterno, 
+            String nombreUsuario, String contrasenia, Rol rol, boolean estaActivo) {
         this.idUsuario = idUsuario;
         this.nombre = nombre;
         this.apellidoPaterno = apellidoPaterno;
         this.apellidoMaterno = apellidoMaterno;
         this.nombreUsuario = nombreUsuario;
         this.contrasenia = contrasenia;
-        this.idRol = idRol;
         this.rol = rol;
-        this.idEstatus = idEstatus;
-        this.estatus = estatus;
-    }
-
-    public int getIdUsuario() {
-        return idUsuario;
+        this.estaActivo = estaActivo;
     }
 
     public void setIdUsuario(int idUsuario) {
@@ -84,35 +83,21 @@ public class Usuario {
         this.contrasenia = contrasenia;
     }
 
-    public int getIdRol() {
-        return idRol;
-    }
-
-    public void setIdRol(int idRol) {
-        this.idRol = idRol;
-    }
-
-    public String getRol() {
+    public Rol getRol() {
         return rol;
     }
 
-    public void setRol(String rol) {
+    public void setRol(Rol rol) {
         this.rol = rol;
     }
 
-    public int getIdEstatus() {
-        return idEstatus;
+    public boolean isEstaActivo() {
+        return estaActivo;
     }
 
-    public void setIdEstatus(int idEstatus) {
-        this.idEstatus = idEstatus;
+    public void setEstaActivo(boolean estaActivo) {
+        this.estaActivo = estaActivo;
     }
 
-    public String getEstatus() {
-        return estatus;
-    }
-
-    public void setEstatus(String estatus) {
-        this.estatus = estatus;
-    }
+    
 }
