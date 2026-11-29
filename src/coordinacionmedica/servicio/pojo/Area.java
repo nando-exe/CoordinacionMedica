@@ -11,23 +11,23 @@ package coordinacionmedica.servicio.pojo;
 
 public class Area {
 
-    private int numArea;
+    private int idArea;
     private String nombre;
 
     public Area() {
     }
 
     public Area(int numArea, String nombre) {
-        this.numArea = numArea;
+        this.idArea = numArea;
         this.nombre = nombre;
     }
 
     public int obtenerNumArea() {
-        return numArea;
+        return idArea;
     }
 
     public void establecerNumArea(int numArea) {
-        this.numArea = numArea;
+        this.idArea = numArea;
     }
 
     public String obtenerNombre() {
