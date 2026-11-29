@@ -72,7 +72,7 @@ public class AutenticacionViewController implements Initializable {
             }
         }catch (RuntimeException ex){
             Utilidades.generarAlerta("Error",
-                    ex.getMessage(), Alert.AlertType.ERROR);
+                    "Error de inicio de sesion", Alert.AlertType.ERROR);
         }
     }
     

@@ -20,14 +20,6 @@ import javafx.scene.layout.StackPane;
  */
 public class PrincipalViewController implements Initializable {
     private Usuario usuario;
-    @FXML
-    private Button btnInicio;
-    @FXML
-    private Button btnUsuarios;
-    @FXML
-    private Button btnSalir;
-    @FXML
-    private StackPane contenedorPrincipal;
     /**
      * Initializes the controller class.
      */
