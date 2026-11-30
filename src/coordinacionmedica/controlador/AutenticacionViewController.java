@@ -5,9 +5,17 @@
 package coordinacionmedica.controlador;
 
 import coordinacionmedica.CoordinacionMedica;
+import coordinacionmedica.modelo.dao.EstudianteDAO;
+import coordinacionmedica.modelo.dao.PersonalDAO;
 import coordinacionmedica.modelo.dao.UsuarioDAO;
+import coordinacionmedica.servicio.EstudianteService;
+import coordinacionmedica.servicio.PersonalService;
 import coordinacionmedica.servicio.UsuarioService;
+import coordinacionmedica.servicio.pojo.Estudiante;
+import coordinacionmedica.servicio.pojo.Personal;
 import coordinacionmedica.servicio.pojo.Usuario;
+import coordinacionmedica.servicio.pojo.enumeraciones.Rol;
+import coordinacionmedica.servicio.sesion.Sesion;
 import coordinacionmedica.utilidades.Utilidades;
 import java.io.IOException;
 import java.net.URL;
@@ -77,6 +85,12 @@ public class AutenticacionViewController implements Initializable {
                         "Tu cuenta ha sido dada de baja", Alert.AlertType.WARNING);
                 return;
             }
+            if(!iniciarSesion(usuario)){
+                Utilidades.generarAlerta("Lo sentimos",
+                        "No se encontro la informacion asociada a tu cuenta",
+                        Alert.AlertType.WARNING);
+                return;
+            }
             Utilidades.generarAlerta("Credenciales correctas",
                     "Hola, " + usuario.getNombreUsuario()
                     + " bienvenido al Sistema de la Coordinacion Medica",
@@ -88,6 +102,32 @@ public class AutenticacionViewController implements Initializable {
         }
     }
     
+    /**
+     * Carga el estudiante o el personal segun el rol y llena la sesion.
+     *
+     * @return false si no existe el registro de estudiante o personal del usuario
+     */
+    private boolean iniciarSesion(Usuario usuario) throws SQLException {
+        int idPersona = usuario.getPersona().getIdPersona();
+        Estudiante estudiante = null;
+        Personal personal = null;
+        if(usuario.getRol() == Rol.ESTUDIANTE){
+            EstudianteService estudianteService = new EstudianteService(new EstudianteDAO());
+            estudiante = estudianteService.obtenerEstudiantePorIdPersona(idPersona).orElse(null);
+            if(estudiante == null){
+                return false;
+            }
+        } else {
+            PersonalService personalService = new PersonalService(new PersonalDAO());
+            personal = personalService.obtenerPorIdPersona(idPersona).orElse(null);
+            if(personal == null){
+                return false;
+            }
+        }
+        Sesion.getInstancia().iniciar(usuario, estudiante, personal);
+        return true;
+    }
+
     private boolean sonCamposVacios(){
         boolean esValido = true;
         lblErrorUsuario.setText("");

@@ -4,30 +4,35 @@
  */
 package coordinacionmedica.servicio.pojo;
 
+import coordinacionmedica.servicio.pojo.enumeraciones.EstadoAsistencia;
+import java.time.LocalDate;
+import java.time.LocalTime;
+
 /**
  *
  * @author andre
  */
 public class Asistencia {
     private int idAsistencia;
-    private int idEstudiante;
-    private String fecha;
-    private String hora;
-    private String tipoMovimiento;
-    private String estado;
+    private int idAsignacion;
+    private LocalDate fecha;
+    private LocalTime horaEntrada;
+    private LocalTime horaSalida;        
+    private EstadoAsistencia estado;
+    private Integer idSupervisor;        
 
     public Asistencia() {
     }
 
-    
-    
-    public Asistencia(int idAsistencia, int idEstudiante, String fecha, String hora, String tipoMovimiento, String estado) {
+    public Asistencia(int idAsistencia, int idAsignacion, LocalDate fecha, LocalTime horaEntrada,
+                      LocalTime horaSalida, EstadoAsistencia estado, Integer idSupervisor) {
         this.idAsistencia = idAsistencia;
-        this.idEstudiante = idEstudiante;
+        this.idAsignacion = idAsignacion;
         this.fecha = fecha;
-        this.hora = hora;
-        this.tipoMovimiento = tipoMovimiento;
+        this.horaEntrada = horaEntrada;
+        this.horaSalida = horaSalida;
         this.estado = estado;
+        this.idSupervisor = idSupervisor;
     }
 
     public int getIdAsistencia() {
@@ -38,46 +43,51 @@ public class Asistencia {
         this.idAsistencia = idAsistencia;
     }
 
-    public int getIdEstudiante() {
-        return idEstudiante;
+    public int getIdAsignacion() {
+        return idAsignacion;
     }
 
-    public void setIdEstudiante(int idEstudiante) {
-        this.idEstudiante = idEstudiante;
+    public void setIdAsignacion(int idAsignacion) {
+        this.idAsignacion = idAsignacion;
     }
 
-    public String getFecha() {
+    public LocalDate getFecha() {
         return fecha;
     }
 
-    public void setFecha(String fecha) {
+    public void setFecha(LocalDate fecha) {
         this.fecha = fecha;
     }
 
-    public String getHora() {
-        return hora;
+    public LocalTime getHoraEntrada() {
+        return horaEntrada;
     }
 
-    public void setHora(String hora) {
-        this.hora = hora;
+    public void setHoraEntrada(LocalTime horaEntrada) {
+        this.horaEntrada = horaEntrada;
     }
 
-    public String getTipoMovimiento() {
-        return tipoMovimiento;
+    public LocalTime getHoraSalida() {
+        return horaSalida;
     }
 
-    public void setTipoMovimiento(String tipoMovimiento) {
-        this.tipoMovimiento = tipoMovimiento;
+    public void setHoraSalida(LocalTime horaSalida) {
+        this.horaSalida = horaSalida;
     }
 
-    public String getEstado() {
+    public EstadoAsistencia getEstado() {
         return estado;
     }
 
-    public void setEstado(String estado) {
+    public void setEstado(EstadoAsistencia estado) {
         this.estado = estado;
     }
-    
-    
-    
+
+    public Integer getIdSupervisor() {
+        return idSupervisor;
+    }
+
+    public void setIdSupervisor(Integer idSupervisor) {
+        this.idSupervisor = idSupervisor;
+    }
 }

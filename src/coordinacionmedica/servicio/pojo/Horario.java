@@ -4,24 +4,28 @@
  */
 package coordinacionmedica.servicio.pojo;
 
+import coordinacionmedica.servicio.pojo.enumeraciones.DiaSemana;
+import java.time.LocalTime;
+
 /**
  *
  * @author andre
  */
 public class Horario {
     private int idHorario;
-    private int idEstudiante;
-    private String diaSemana;
-    private String horaEntrada;
-    private String horaSalida;
+    private int idAsignacion;
+    private DiaSemana diaDeLaSemana;
+    private LocalTime horaEntrada;
+    private LocalTime horaSalida;
 
     public Horario() {
     }
 
-    public Horario(int idHorario, int idEstudiante, String diaSemana, String horaEntrada, String horaSalida) {
+    public Horario(int idHorario, int idAsignacion, DiaSemana diaDeLaSemana,
+                   LocalTime horaEntrada, LocalTime horaSalida) {
         this.idHorario = idHorario;
-        this.idEstudiante = idEstudiante;
-        this.diaSemana = diaSemana;
+        this.idAsignacion = idAsignacion;
+        this.diaDeLaSemana = diaDeLaSemana;
         this.horaEntrada = horaEntrada;
         this.horaSalida = horaSalida;
     }
@@ -34,37 +38,35 @@ public class Horario {
         this.idHorario = idHorario;
     }
 
-    public int getIdEstudiante() {
-        return idEstudiante;
+    public int getIdAsignacion() {
+        return idAsignacion;
     }
 
-    public void setIdEstudiante(int idEstudiante) {
-        this.idEstudiante = idEstudiante;
+    public void setIdAsignacion(int idAsignacion) {
+        this.idAsignacion = idAsignacion;
     }
 
-    public String getDiaSemana() {
-        return diaSemana;
+    public DiaSemana getDiaDeLaSemana() {
+        return diaDeLaSemana;
     }
 
-    public void setDiaSemana(String diaSemana) {
-        this.diaSemana = diaSemana;
+    public void setDiaDeLaSemana(DiaSemana diaDeLaSemana) {
+        this.diaDeLaSemana = diaDeLaSemana;
     }
 
-    public String getHoraEntrada() {
+    public LocalTime getHoraEntrada() {
         return horaEntrada;
     }
 
-    public void setHoraEntrada(String horaEntrada) {
+    public void setHoraEntrada(LocalTime horaEntrada) {
         this.horaEntrada = horaEntrada;
     }
 
-    public String getHoraSalida() {
+    public LocalTime getHoraSalida() {
         return horaSalida;
     }
 
-    public void setHoraSalida(String horaSalida) {
+    public void setHoraSalida(LocalTime horaSalida) {
         this.horaSalida = horaSalida;
     }
-    
-    
 }

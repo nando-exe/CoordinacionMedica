@@ -12,8 +12,9 @@ import java.time.LocalDate;
  */
 public class Estudiante {
     private int idEstudiante;
-    private int idPersona;
-    private Integer idTutor;
+    private Persona persona;
+    private Tutor tutor;
+    private Area area;
     private String matricula;
     private int anioResidencia;
     private LocalDate fechaNacimiento;
@@ -23,11 +24,12 @@ public class Estudiante {
     public Estudiante() {
     }
 
-    public Estudiante(int idEstudiante, int idPersona, Integer idTutor, String matricula, int anioResidencia,
+    public Estudiante(int idEstudiante, Persona persona, Tutor tutor, Area area, String matricula, int anioResidencia,
                       LocalDate fechaNacimiento, String sexo, String telefono) {
         this.idEstudiante = idEstudiante;
-        this.idPersona = idPersona;
-        this.idTutor = idTutor;
+        this.persona = persona;
+        this.tutor = tutor;
+        this.area = area;
         this.matricula = matricula;
         this.anioResidencia = anioResidencia;
         this.fechaNacimiento = fechaNacimiento;
@@ -43,20 +45,28 @@ public class Estudiante {
         this.idEstudiante = idEstudiante;
     }
 
-    public int getIdPersona() {
-        return idPersona;
+    public Persona getPersona() {
+        return persona;
     }
 
-    public void setIdPersona(int idPersona) {
-        this.idPersona = idPersona;
+    public void setPersona(Persona persona) {
+        this.persona = persona;
     }
 
-    public Integer getIdTutor() {
-        return idTutor;
+    public Tutor getTutor() {
+        return tutor;
     }
 
-    public void setIdTutor(int idTutor) {
-        this.idTutor = idTutor;
+    public void setTutor(Tutor tutor) {
+        this.tutor = tutor;
+    }
+
+    public Area getArea() {
+        return area;
+    }
+
+    public void setArea(Area area) {
+        this.area = area;
     }
 
     public String getMatricula() {
