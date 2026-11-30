@@ -11,6 +11,7 @@ import coordinacionmedica.servicio.pojo.Usuario;
 import coordinacionmedica.utilidades.Utilidades;
 import java.io.IOException;
 import java.net.URL;
+import java.sql.SQLException;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
@@ -77,11 +78,11 @@ public class AutenticacionViewController implements Initializable {
                 return;
             }
             Utilidades.generarAlerta("Credenciales correctas",
-                    "Hola, " + usuario.getNombre()
+                    "Hola, " + usuario.getNombreUsuario()
                     + " bienvenido al Sistema de la Coordinacion Medica",
                     Alert.AlertType.INFORMATION);
             irPantallaPrincipal(usuario);
-        }catch (RuntimeException ex){
+        }catch (SQLException ex){
             Utilidades.generarAlerta("Error",
                     "Error de inicio de sesion", Alert.AlertType.ERROR);
         }

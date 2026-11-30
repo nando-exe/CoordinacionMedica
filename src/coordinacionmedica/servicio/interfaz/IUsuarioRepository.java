@@ -5,6 +5,7 @@
 package coordinacionmedica.servicio.interfaz;
 
 import coordinacionmedica.servicio.pojo.Usuario;
+import java.sql.SQLException;
 import java.util.Optional;
 
 /**
@@ -20,5 +21,5 @@ public interface IUsuarioRepository {
      * @param contraseniaCifrada contrasenia ya cifrada en SHA-256
      * @return el usuario completo, o vacio si las credenciales no coinciden
      */
-    public Optional<Usuario> obtenerPorCredenciales(String nombreUsuario, String contraseniaCifrada);
+    public Optional<Usuario> obtenerPorCredenciales(String nombreUsuario, String contraseniaCifrada) throws SQLException;
 }

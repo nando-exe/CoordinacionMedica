@@ -7,6 +7,7 @@ package coordinacionmedica.servicio;
 import coordinacionmedica.servicio.interfaz.IUsuarioRepository;
 import coordinacionmedica.servicio.pojo.Usuario;
 import coordinacionmedica.utilidades.Utilidades;
+import java.sql.SQLException;
 import java.util.Optional;
 
 /**
@@ -20,13 +21,7 @@ public class UsuarioService {
         this.usuarioRepository = usuarioRepository;
     }
 
-    /**
-     * Busca al usuario con las credenciales indicadas. La contrasenia se
-     * recibe en texto plano y se cifra antes de consultarla.
-     *
-     * @return el usuario completo, o vacio si las credenciales no coinciden
-     */
-    public Optional<Usuario> iniciarSesion(String nombreUsuario, String contrasenia) {
+    public Optional<Usuario> iniciarSesion(String nombreUsuario, String contrasenia) throws SQLException {
         String contraseniaCifrada = Utilidades.generarCifradoSHA256(contrasenia);
         return usuarioRepository.obtenerPorCredenciales(nombreUsuario, contraseniaCifrada);
     }

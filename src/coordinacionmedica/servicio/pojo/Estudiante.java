@@ -4,44 +4,35 @@
  */
 package coordinacionmedica.servicio.pojo;
 
+import java.time.LocalDate;
+
 /**
  *
  * @author andre
  */
 public class Estudiante {
     private int idEstudiante;
-    private String nombre;
-    private String apellidoPaterno;
-    private String apellidoMaterno;
+    private int idPersona;
+    private Integer idTutor;
     private String matricula;
-    private String estatus;
     private int anioResidencia;
-    private String telefono;
-    private String fechaNacimiento;
+    private LocalDate fechaNacimiento;
     private String sexo;
-    private int idArea;
-    private String nombreArea;
-    private int idTutor;
-    private String nombreTutor;
+    private String telefono;
 
     public Estudiante() {
     }
 
-    public Estudiante(int idEstudiante, String nombre, String apellidoPaterno, String apellidoMaterno, String matricula, String estatus, int anioResidencia, String telefono, String fechaNacimiento, String sexo, int idArea, String nombreArea, int idTutor, String nombreTutor) {
+    public Estudiante(int idEstudiante, int idPersona, Integer idTutor, String matricula, int anioResidencia,
+                      LocalDate fechaNacimiento, String sexo, String telefono) {
         this.idEstudiante = idEstudiante;
-        this.nombre = nombre;
-        this.apellidoPaterno = apellidoPaterno;
-        this.apellidoMaterno = apellidoMaterno;
+        this.idPersona = idPersona;
+        this.idTutor = idTutor;
         this.matricula = matricula;
-        this.estatus = estatus;
         this.anioResidencia = anioResidencia;
-        this.telefono = telefono;
         this.fechaNacimiento = fechaNacimiento;
         this.sexo = sexo;
-        this.idArea = idArea;
-        this.nombreArea = nombreArea;
-        this.idTutor = idTutor;
-        this.nombreTutor = nombreTutor;
+        this.telefono = telefono;
     }
 
     public int getIdEstudiante() {
@@ -52,28 +43,20 @@ public class Estudiante {
         this.idEstudiante = idEstudiante;
     }
 
-    public String getNombre() {
-        return nombre;
+    public int getIdPersona() {
+        return idPersona;
     }
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
+    public void setIdPersona(int idPersona) {
+        this.idPersona = idPersona;
     }
 
-    public String getApellidoPaterno() {
-        return apellidoPaterno;
+    public Integer getIdTutor() {
+        return idTutor;
     }
 
-    public void setApellidoPaterno(String apellidoPaterno) {
-        this.apellidoPaterno = apellidoPaterno;
-    }
-
-    public String getApellidoMaterno() {
-        return apellidoMaterno;
-    }
-
-    public void setApellidoMaterno(String apellidoMaterno) {
-        this.apellidoMaterno = apellidoMaterno;
+    public void setIdTutor(int idTutor) {
+        this.idTutor = idTutor;
     }
 
     public String getMatricula() {
@@ -84,14 +67,6 @@ public class Estudiante {
         this.matricula = matricula;
     }
 
-    public String getEstatus() {
-        return estatus;
-    }
-
-    public void setEstatus(String estatus) {
-        this.estatus = estatus;
-    }
-
     public int getAnioResidencia() {
         return anioResidencia;
     }
@@ -100,19 +75,11 @@ public class Estudiante {
         this.anioResidencia = anioResidencia;
     }
 
-    public String getTelefono() {
-        return telefono;
-    }
-
-    public void setTelefono(String telefono) {
-        this.telefono = telefono;
-    }
-
-    public String getFechaNacimiento() {
+    public LocalDate getFechaNacimiento() {
         return fechaNacimiento;
     }
 
-    public void setFechaNacimiento(String fechaNacimiento) {
+    public void setFechaNacimiento(LocalDate fechaNacimiento) {
         this.fechaNacimiento = fechaNacimiento;
     }
 
@@ -124,35 +91,11 @@ public class Estudiante {
         this.sexo = sexo;
     }
 
-    public int getIdArea() {
-        return idArea;
+    public String getTelefono() {
+        return telefono;
     }
 
-    public void setIdArea(int idArea) {
-        this.idArea = idArea;
-    }
-
-    public String getNombreArea() {
-        return nombreArea;
-    }
-
-    public void setNombreArea(String nombreArea) {
-        this.nombreArea = nombreArea;
-    }
-
-    public int getIdTutor() {
-        return idTutor;
-    }
-
-    public void setIdTutor(int idTutor) {
-        this.idTutor = idTutor;
-    }
-
-    public String getNombreTutor() {
-        return nombreTutor;
-    }
-
-    public void setNombreTutor(String nombreTutor) {
-        this.nombreTutor = nombreTutor;
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
     }
 }
