@@ -14,18 +14,18 @@ public class Inscripcion {
     private int idEstudiante;
     private int idCurso;
     private String periodo;
-    private boolean estado;
+    private boolean estaActiva;
 
     public Inscripcion() {
     }
 
     public Inscripcion(int idInscripcion, int idEstudiante, int idCurso, String periodo,
-            boolean estado) {
+            boolean estaActiva) {
         this.idInscripcion = idInscripcion;
         this.idEstudiante = idEstudiante;
         this.idCurso = idCurso;
         this.periodo = periodo;
-        this.estado = estado;
+        this.estaActiva = estaActiva;
     }
 
     public int obtenerIdInscripcion() {
@@ -60,11 +60,11 @@ public class Inscripcion {
         this.periodo = periodo;
     }
 
-    public boolean obtenerEstado() {
-        return estado;
+    public boolean obtenerEstaActiva() {
+        return estaActiva;
     }
 
-    public void establecerEstado(boolean estado) {
-        this.estado = estado;
+    public void establecerEstaActiva(boolean estaActiva) {
+        this.estaActiva = estaActiva;
     }
 }
