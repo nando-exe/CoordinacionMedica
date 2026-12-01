@@ -40,6 +40,14 @@ public class PrincipalViewController implements Initializable {
     private Label respeuestaaa;
     @FXML
     private Button btnRegistrarGuardia;
+    @FXML
+    private Button btnGestionarGuardias;
+    @FXML
+    private Button btnRegistrarPersonal;
+    @FXML
+    private Button btnGestionarPersonal;
+    @FXML
+    private Button btnValidarConstancias;
     /**
      * Initializes the controller class.
      */
@@ -50,7 +58,12 @@ public class PrincipalViewController implements Initializable {
     
      public void inicializarInformacion(Usuario usuario){
         this.usuario = usuario;
-        btnRegistrarGuardia.setVisible(usuario.getRol() == Rol.COORDINADORA);
+        boolean esCoordinadora = usuario.getRol() == Rol.COORDINADORA;
+        btnRegistrarGuardia.setVisible(esCoordinadora);
+        btnGestionarGuardias.setVisible(esCoordinadora);
+        btnRegistrarPersonal.setVisible(esCoordinadora);
+        btnGestionarPersonal.setVisible(esCoordinadora);
+        btnValidarConstancias.setVisible(esCoordinadora);
     }
 
     @FXML
@@ -62,14 +75,79 @@ public class PrincipalViewController implements Initializable {
         try {
             Parent vista = FXMLLoader.load(getClass().getResource(
                     "/coordinacionmedica/vista/GestionarGuardiaView.fxml"));
-            Stage escenario = new Stage();
-            escenario.setScene(new Scene(vista));
-            escenario.setTitle("Registrar guardia");
-            escenario.initModality(Modality.APPLICATION_MODAL);
-            escenario.showAndWait();
+            mostrarVentanaModal(vista, "Registrar guardia");
         } catch (IOException excepcion) {
-            Utilidades.generarAlerta("Error", "No se pudo abrir la pantalla de guardias.",
-                    Alert.AlertType.ERROR);
+            informarErrorAlAbrirPantalla();
         }
+    }
+
+    @FXML
+    private void gestionarGuardias(ActionEvent evento) {
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(
+                    "/coordinacionmedica/vista/ListadoGuardiasView.fxml"));
+            Parent vista = cargador.load();
+            ListadoGuardiasController controlador = cargador.getController();
+            if (controlador.verificarSiHayGuardiasParaMostrar()) {
+                mostrarVentanaModal(vista, "Gestión de guardias");
+            }
+        } catch (IOException excepcion) {
+            informarErrorAlAbrirPantalla();
+        }
+    }
+
+    @FXML
+    private void registrarPersonal(ActionEvent evento) {
+        try {
+            Parent vista = FXMLLoader.load(getClass().getResource(
+                    "/coordinacionmedica/vista/GestionarPersonalView.fxml"));
+            mostrarVentanaModal(vista, "Registrar personal");
+        } catch (IOException excepcion) {
+            informarErrorAlAbrirPantalla();
+        }
+    }
+
+    @FXML
+    private void gestionarPersonal(ActionEvent evento) {
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(
+                    "/coordinacionmedica/vista/ListadoPersonalView.fxml"));
+            Parent vista = cargador.load();
+            ListadoPersonalController controlador = cargador.getController();
+            controlador.inicializarSesion(usuario.getNombreUsuario());
+            if (controlador.verificarSiHayPersonalParaMostrar()) {
+                mostrarVentanaModal(vista, "Gestión de personal");
+            }
+        } catch (IOException excepcion) {
+            informarErrorAlAbrirPantalla();
+        }
+    }
+
+    @FXML
+    private void validarConstancias(ActionEvent evento) {
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(
+                    "/coordinacionmedica/vista/ListadoConstanciasView.fxml"));
+            Parent vista = cargador.load();
+            ListadoConstanciasController controlador = cargador.getController();
+            if (controlador.verificarSiHayConstanciasParaMostrar()) {
+                mostrarVentanaModal(vista, "Validar constancias");
+            }
+        } catch (IOException excepcion) {
+            informarErrorAlAbrirPantalla();
+        }
+    }
+
+    private void mostrarVentanaModal(Parent vista, String titulo) {
+        Stage escenario = new Stage();
+        escenario.setScene(new Scene(vista));
+        escenario.setTitle(titulo);
+        escenario.initModality(Modality.APPLICATION_MODAL);
+        escenario.showAndWait();
+    }
+
+    private void informarErrorAlAbrirPantalla() {
+        Utilidades.generarAlerta("Error", "No se pudo abrir la pantalla solicitada.",
+                Alert.AlertType.ERROR);
     }
 }

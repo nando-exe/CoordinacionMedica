@@ -25,8 +25,15 @@ public class GuardiaMemoriaDAO implements IGuardiaRepository {
 
     @Override
     public boolean verificarSiExisteGuardiaActiva(String nombre, String horario) {
+        return verificarSiExisteOtraGuardiaActiva(nombre, horario, 0);
+    }
+
+    @Override
+    public boolean verificarSiExisteOtraGuardiaActiva(String nombre, String horario,
+            int idGuardia) {
         for (Guardia guardiaAlmacenada : GUARDIAS_ALMACENADAS) {
             if (guardiaAlmacenada.obtenerEstaActiva()
+                    && guardiaAlmacenada.obtenerIdGuardia() != idGuardia
                     && guardiaAlmacenada.obtenerNombre().equalsIgnoreCase(nombre)
                     && guardiaAlmacenada.obtenerHorario().equalsIgnoreCase(horario)) {
                 return true;
@@ -36,13 +43,57 @@ public class GuardiaMemoriaDAO implements IGuardiaRepository {
     }
 
     @Override
+    public boolean verificarSiGuardiaEstaActiva(int idGuardia) {
+        Guardia guardiaAlmacenada = buscarGuardiaPorId(idGuardia);
+        return guardiaAlmacenada != null && guardiaAlmacenada.obtenerEstaActiva();
+    }
+
+    @Override
+    public List<Guardia> obtenerGuardiasActivas() {
+        List<Guardia> guardiasActivas = new ArrayList<>();
+        for (Guardia guardiaAlmacenada : GUARDIAS_ALMACENADAS) {
+            if (guardiaAlmacenada.obtenerEstaActiva()) {
+                guardiasActivas.add(copiarGuardia(guardiaAlmacenada));
+            }
+        }
+        return guardiasActivas;
+    }
+
+    @Override
     public void guardarGuardia(Guardia guardia) {
         ultimoIdGuardia++;
         guardia.establecerIdGuardia(ultimoIdGuardia);
         GUARDIAS_ALMACENADAS.add(copiarGuardia(guardia));
     }
 
-    // Se guarda una copia para que cambios posteriores al objeto original no alteren el almacen
+    @Override
+    public void actualizarGuardia(Guardia guardia) {
+        Guardia guardiaAlmacenada = buscarGuardiaPorId(guardia.obtenerIdGuardia());
+        if (guardiaAlmacenada != null) {
+            guardiaAlmacenada.establecerNombre(guardia.obtenerNombre());
+            guardiaAlmacenada.establecerDescripcion(guardia.obtenerDescripcion());
+            guardiaAlmacenada.establecerHorario(guardia.obtenerHorario());
+        }
+    }
+
+    @Override
+    public void darDeBajaGuardia(int idGuardia) {
+        Guardia guardiaAlmacenada = buscarGuardiaPorId(idGuardia);
+        if (guardiaAlmacenada != null) {
+            guardiaAlmacenada.establecerEstaActiva(false);
+        }
+    }
+
+    private Guardia buscarGuardiaPorId(int idGuardia) {
+        for (Guardia guardiaAlmacenada : GUARDIAS_ALMACENADAS) {
+            if (guardiaAlmacenada.obtenerIdGuardia() == idGuardia) {
+                return guardiaAlmacenada;
+            }
+        }
+        return null;
+    }
+
+    // Se entregan copias para que cambios fuera del DAO no alteren el almacen
     private Guardia copiarGuardia(Guardia guardia) {
         return new Guardia(guardia.obtenerIdGuardia(), guardia.obtenerNombre(),
                 guardia.obtenerDescripcion(), guardia.obtenerHorario(),

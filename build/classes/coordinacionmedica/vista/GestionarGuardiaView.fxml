@@ -14,7 +14,7 @@
       <Insets bottom="24.0" left="32.0" right="32.0" top="24.0" />
    </padding>
    <children>
-      <Label text="Registrar guardia">
+      <Label fx:id="lblTitulo" text="Registrar guardia">
          <font>
             <Font size="20.0" />
          </font>
@@ -34,6 +34,7 @@
       <Label fx:id="lblErrorHorario" textFill="#c62828" />
       <HBox alignment="CENTER_RIGHT" spacing="12.0">
          <children>
+            <Button fx:id="btnDarDeBaja" managed="false" mnemonicParsing="false" onAction="#darDeBajaGuardia" style="-fx-text-fill: #c62828;" text="Dar de baja" visible="false" />
             <Button fx:id="btnCancelar" cancelButton="true" mnemonicParsing="false" onAction="#cancelarRegistro" text="Cancelar" />
             <Button fx:id="btnGuardar" defaultButton="true" mnemonicParsing="false" onAction="#guardarGuardia" text="Guardar" />
          </children>

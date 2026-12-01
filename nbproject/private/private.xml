@@ -9,6 +9,11 @@
             <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/Asistencia.java</file>
             <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/Area.java</file>
             <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/modelo/dao/EstudianteDAO.java</file>
+            <file>file:/C:/CoordinacionMedica/src/coordinacionmedica/CoordinacionMedica.java</file>
+            <file>file:/C:/CoordinacionMedica/src/coordinacionmedica/vista/PrincipalView.fxml</file>
+            <file>file:/C:/CoordinacionMedica/src/coordinacionmedica/controlador/PrincipalViewController.java</file>
+            <file>file:/C:/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/Usuario.java</file>
+            <file>file:/C:/CoordinacionMedica/src/coordinacionmedica/controlador/AutenticacionViewController.java</file>
         </group>
     </open-files>
 </project-private>

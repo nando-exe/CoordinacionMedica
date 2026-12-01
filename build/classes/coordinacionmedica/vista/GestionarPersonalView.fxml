@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefWidth="480.0" spacing="6.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.GestionarPersonalController">
+   <padding>
+      <Insets bottom="24.0" left="32.0" right="32.0" top="24.0" />
+   </padding>
+   <children>
+      <Label fx:id="lblTitulo" text="Registrar personal">
+         <font>
+            <Font size="20.0" />
+         </font>
+      </Label>
+      <Label text="Nombre *">
+         <VBox.margin>
+            <Insets top="12.0" />
+         </VBox.margin>
+      </Label>
+      <TextField fx:id="txtNombre" />
+      <Label fx:id="lblErrorNombre" textFill="#c62828" />
+      <Label text="Apellido paterno *" />
+      <TextField fx:id="txtApellidoPaterno" />
+      <Label fx:id="lblErrorApellidoPaterno" textFill="#c62828" />
+      <Label text="Apellido materno (opcional)" />
+      <TextField fx:id="txtApellidoMaterno" />
+      <Label text="Correo *">
+         <VBox.margin>
+            <Insets top="6.0" />
+         </VBox.margin>
+      </Label>
+      <TextField fx:id="txtCorreo" promptText="nombre@dominio.com" />
+      <Label fx:id="lblErrorCorreo" textFill="#c62828" />
+      <Label text="Rol *" />
+      <ComboBox fx:id="cbRol" prefWidth="200.0" />
+      <Label fx:id="lblErrorRol" textFill="#c62828" />
+      <Label text="Especialidad (solo Tutor)" />
+      <TextField fx:id="txtEspecialidad" disable="true" />
+      <Label fx:id="lblErrorEspecialidad" textFill="#c62828" />
+      <HBox alignment="CENTER_RIGHT" spacing="12.0">
+         <children>
+            <Button fx:id="btnDarDeBaja" managed="false" mnemonicParsing="false" onAction="#darDeBajaPersonal" style="-fx-text-fill: #c62828;" text="Dar de baja" visible="false" />
+            <Button fx:id="btnReenviar" managed="false" mnemonicParsing="false" onAction="#reenviarCredenciales" text="Reenviar credenciales" visible="false" />
+            <Button fx:id="btnCancelar" cancelButton="true" mnemonicParsing="false" onAction="#cancelarRegistro" text="Cancelar" />
+            <Button fx:id="btnRegistrar" defaultButton="true" mnemonicParsing="false" onAction="#guardarPersonal" text="Registrar" />
+         </children>
+         <VBox.margin>
+            <Insets top="12.0" />
+         </VBox.margin>
+      </HBox>
+   </children>
+</VBox>

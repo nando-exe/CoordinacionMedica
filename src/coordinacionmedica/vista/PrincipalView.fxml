@@ -8,9 +8,13 @@
    <children>
       <Button layoutX="235.0" layoutY="53.0" mnemonicParsing="false" onAction="#handleEstudiantes" text="Consultar estudiantes" />
       <Button fx:id="btnRegistrarGuardia" layoutX="235.0" layoutY="90.0" mnemonicParsing="false" onAction="#registrarGuardia" text="Registrar guardia" />
-      <Label fx:id="lblMatricula" layoutX="61.0" layoutY="121.0" text="Matricula" />
-      <Label fx:id="lblNombre" layoutX="61.0" layoutY="150.0" text="Nombre" />
-      <Label fx:id="respuesta" layoutX="61.0" layoutY="183.0" />
-      <Label fx:id="respeuestaaa" layoutX="61.0" layoutY="213.0" />
+      <Button fx:id="btnGestionarGuardias" layoutX="235.0" layoutY="127.0" mnemonicParsing="false" onAction="#gestionarGuardias" text="Gestión de guardias" />
+      <Button fx:id="btnRegistrarPersonal" layoutX="235.0" layoutY="164.0" mnemonicParsing="false" onAction="#registrarPersonal" text="Registrar personal" />
+      <Button fx:id="btnGestionarPersonal" layoutX="235.0" layoutY="201.0" mnemonicParsing="false" onAction="#gestionarPersonal" text="Gestión de personal" />
+      <Button fx:id="btnValidarConstancias" layoutX="235.0" layoutY="238.0" mnemonicParsing="false" onAction="#validarConstancias" text="Validar constancias" />
+      <Label fx:id="lblMatricula" layoutX="61.0" layoutY="285.0" text="Matricula" />
+      <Label fx:id="lblNombre" layoutX="61.0" layoutY="310.0" text="Nombre" />
+      <Label fx:id="respuesta" layoutX="61.0" layoutY="340.0" />
+      <Label fx:id="respeuestaaa" layoutX="61.0" layoutY="365.0" />
    </children>
 </AnchorPane>
