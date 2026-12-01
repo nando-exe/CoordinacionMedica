@@ -10,11 +10,13 @@ import coordinacionmedica.servicio.pojo.Area;
 import coordinacionmedica.servicio.pojo.Estudiante;
 import coordinacionmedica.servicio.pojo.Persona;
 import coordinacionmedica.servicio.pojo.Tutor;
+import coordinacionmedica.servicio.pojo.Usuario;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -73,6 +75,22 @@ public class EstudianteDAO implements IEstudianteRepository{
             + "WHERE areaReciente.idEstudiante = ? "
             + "ORDER BY areaReciente.fechaAsignacion DESC, areaReciente.idAreaEstudiante DESC "
             + "LIMIT 1) <=> ?)";
+
+    private static final String CONSULTA_REGISTRAR_USUARIO =
+            "INSERT INTO Usuarios (nombreUsuario, contrasenia, rol, estaActivo) "
+            + "VALUES (?, ?, ?, ?)";
+
+    private static final String CONSULTA_REGISTRAR_PERSONA =
+            "INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno) "
+            + "VALUES (?, ?, ?, ?)";
+
+    private static final String CONSULTA_REGISTRAR_ESTUDIANTE =
+            "INSERT INTO Estudiantes (idPersona, matricula, anioResidencia, "
+            + "fechaNacimiento, sexo, telefono) "
+            + "VALUES (?, ?, ?, ?, ?, ?)";
+
+    private static final String CONSULTA_EXISTE_MATRICULA =
+            "SELECT 1 FROM Estudiantes WHERE matricula = ? LIMIT 1";
 
 
     @Override
@@ -149,6 +167,95 @@ public class EstudianteDAO implements IEstudianteRepository{
             consulta.setInt(4, idArea);
 
             return consulta.executeUpdate() == 1;
+        }
+    }
+
+    @Override
+    public Estudiante registrarEstudiante(Usuario usuario, Estudiante estudiante) throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion()) {
+            // Los tres INSERT dependen entre si: se guardan todos o ninguno
+            conexion.setAutoCommit(false);
+            try {
+                int idUsuario = insertarUsuario(conexion, usuario);
+                Persona persona = estudiante.getPersona();
+                persona.setIdUsuario(idUsuario);
+                int idPersona = insertarPersona(conexion, persona);
+                persona.setIdPersona(idPersona);
+                int idEstudiante = insertarEstudiante(conexion, idPersona, estudiante);
+
+                conexion.commit();
+
+                usuario.setIdUsuario(idUsuario);
+                usuario.setPersona(persona);
+                estudiante.setIdEstudiante(idEstudiante);
+                return estudiante;
+            } catch (SQLException ex) {
+                conexion.rollback();
+                throw ex;
+            }
+        }
+    }
+
+    @Override
+    public boolean existeMatricula(String matricula) throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_EXISTE_MATRICULA)) {
+
+            consulta.setString(1, matricula);
+
+            try (ResultSet resultado = consulta.executeQuery()) {
+                return resultado.next();
+            }
+        }
+    }
+
+    // Metodos auxiliares del registro: usan la conexion de la transaccion
+
+    private int insertarUsuario(Connection conexion, Usuario usuario) throws SQLException {
+        try (PreparedStatement consulta = conexion.prepareStatement(
+                CONSULTA_REGISTRAR_USUARIO, Statement.RETURN_GENERATED_KEYS)) {
+            consulta.setString(1, usuario.getNombreUsuario());
+            consulta.setString(2, usuario.getContrasenia());
+            consulta.setString(3, usuario.getRol().name());
+            consulta.setBoolean(4, usuario.isEstaActivo());
+            consulta.executeUpdate();
+            return obtenerIdGenerado(consulta);
+        }
+    }
+
+    private int insertarPersona(Connection conexion, Persona persona) throws SQLException {
+        try (PreparedStatement consulta = conexion.prepareStatement(
+                CONSULTA_REGISTRAR_PERSONA, Statement.RETURN_GENERATED_KEYS)) {
+            consulta.setInt(1, persona.getIdUsuario());
+            consulta.setString(2, persona.getNombre());
+            consulta.setString(3, persona.getApellidoPaterno());
+            consulta.setString(4, persona.getApellidoMaterno());
+            consulta.executeUpdate();
+            return obtenerIdGenerado(consulta);
+        }
+    }
+
+    private int insertarEstudiante(Connection conexion, int idPersona, Estudiante estudiante)
+            throws SQLException {
+        try (PreparedStatement consulta = conexion.prepareStatement(
+                CONSULTA_REGISTRAR_ESTUDIANTE, Statement.RETURN_GENERATED_KEYS)) {
+            consulta.setInt(1, idPersona);
+            consulta.setString(2, estudiante.getMatricula());
+            consulta.setInt(3, estudiante.getAnioResidencia());
+            consulta.setDate(4, Date.valueOf(estudiante.getFechaNacimiento()));
+            consulta.setString(5, estudiante.getSexo());
+            consulta.setString(6, estudiante.getTelefono());
+            consulta.executeUpdate();
+            return obtenerIdGenerado(consulta);
+        }
+    }
+
+    private int obtenerIdGenerado(PreparedStatement consulta) throws SQLException {
+        try (ResultSet llaves = consulta.getGeneratedKeys()) {
+            if (llaves.next()) {
+                return llaves.getInt(1);
+            }
+            throw new SQLException("No se obtuvo el id generado");
         }
     }
 

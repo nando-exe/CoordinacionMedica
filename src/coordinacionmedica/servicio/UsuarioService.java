@@ -25,4 +25,8 @@ public class UsuarioService {
         String contraseniaCifrada = Utilidades.generarCifradoSHA256(contrasenia);
         return usuarioRepository.obtenerPorCredenciales(nombreUsuario, contraseniaCifrada);
     }
+
+    public Optional<String> obtenerNombreUsuario(int idUsuario) throws SQLException {
+        return usuarioRepository.obtenerNombreUsuario(idUsuario);
+    }
 }

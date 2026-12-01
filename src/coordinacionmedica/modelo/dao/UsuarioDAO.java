@@ -13,6 +13,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -30,7 +32,15 @@ public class UsuarioDAO implements IUsuarioRepository {
     private static final String CONSULTA_OBTENER_POR_CREDENCIALES =
             SELECT_USUARIO_CON_PERSONA
             + "WHERE usuario.nombreUsuario = ? AND usuario.contrasenia = ?";
-    
+
+    // La base exacta (jperez) o la base seguida de numeros (jperez2, jperez3...)
+    private static final String CONSULTA_NOMBRES_SIMILARES =
+            "SELECT nombreUsuario FROM Usuarios "
+            + "WHERE nombreUsuario = ? OR nombreUsuario REGEXP ?";
+
+    private static final String CONSULTA_OBTENER_NOMBRE_USUARIO =
+            "SELECT nombreUsuario FROM Usuarios WHERE idUsuario = ?";
+
     @Override
     public Optional<Usuario> obtenerPorCredenciales(String nombreUsuario, String contraseniaCifrada) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -45,10 +55,44 @@ public class UsuarioDAO implements IUsuarioRepository {
                 }
                 return Optional.empty();
             }
-        } 
-        
+        }
+
     }
-    
+
+    @Override
+    public List<String> obtenerNombresUsuarioSimilares(String base) throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_NOMBRES_SIMILARES)) {
+
+            consulta.setString(1, base);
+            consulta.setString(2, "^" + base + "[0-9]+$");
+
+            try (ResultSet resultado = consulta.executeQuery()) {
+                List<String> nombres = new ArrayList<>();
+                while (resultado.next()) {
+                    nombres.add(resultado.getString("nombreUsuario"));
+                }
+                return nombres;
+            }
+        }
+    }
+
+    @Override
+    public Optional<String> obtenerNombreUsuario(int idUsuario) throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_OBTENER_NOMBRE_USUARIO)) {
+
+            consulta.setInt(1, idUsuario);
+
+            try (ResultSet resultado = consulta.executeQuery()) {
+                if (resultado.next()) {
+                    return Optional.of(resultado.getString("nombreUsuario"));
+                }
+                return Optional.empty();
+            }
+        }
+    }
+
     //Metodos auxiliares para mappear pojos
     
     private Usuario mapearUsuario(ResultSet resultado) throws SQLException {

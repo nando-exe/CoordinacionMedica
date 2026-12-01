@@ -112,7 +112,7 @@ public class AutenticacionViewController implements Initializable {
         Estudiante estudiante = null;
         Personal personal = null;
         if(usuario.getRol() == Rol.ESTUDIANTE){
-            EstudianteService estudianteService = new EstudianteService(new EstudianteDAO());
+            EstudianteService estudianteService = new EstudianteService(new EstudianteDAO(), new UsuarioDAO());
             estudiante = estudianteService.obtenerEstudiantePorIdPersona(idPersona).orElse(null);
             if(estudiante == null){
                 return false;
