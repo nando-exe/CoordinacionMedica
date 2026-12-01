@@ -3,21 +3,23 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/vista/AutenticacionView.fxml</file>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/controlador/AutenticacionViewController.java</file>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/UsuarioService.java</file>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/interfaz/IUsuarioRepository.java</file>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/modelo/dao/UsuarioDAO.java</file>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/vista/PrincipalView.fxml</file>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/controlador/PrincipalViewController.java</file>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/Estudiante.java</file>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/Usuario.java</file>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/enumeraciones/Rol.java</file>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/interfaz/IAreaRepository.java</file>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/interfaz/IEstudianteRepository.java</file>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/modelo/dao/EstudianteDAO.java</file>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/recursos/images.jpg</file>
-            <file>file:/C:/Users/andre/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/modelo/ConexionBD.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/Usuario.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/controlador/AutenticacionViewController.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/controlador/PrincipalViewController.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/Personal.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/Persona.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/Practica.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/interfaz/IAreaRepository.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/interfaz/IUsuarioRepository.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/Constancia.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/modelo/dao/PersonalDAO.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/modelo/dao/EstudianteDAO.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/Curso.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/Inscripcion.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/Area.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/pojo/Estudiante.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/servicio/interfaz/IEstudianteRepository.java</file>
+            <file>file:/C:/Users/Mgg12/OneDrive/Documentos/GitHub/CoordinacionMedica/src/coordinacionmedica/CoordinacionMedica.java</file>
         </group>
     </open-files>
 </project-private>

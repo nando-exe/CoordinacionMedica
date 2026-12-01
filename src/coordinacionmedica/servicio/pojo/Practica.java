@@ -33,51 +33,51 @@ public class Practica {
         this.idResponsable = idResponsable;
     }
 
-    public int obtenerIdPractica() {
+    public int getIdPractica() {
         return idPractica;
     }
 
-    public void establecerIdPractica(int idPractica) {
+    public void setIdPractica(int idPractica) {
         this.idPractica = idPractica;
     }
 
-    public int obtenerIdAreaEstudiante() {
+    public int getIdAreaEstudiante() {
         return idAreaEstudiante;
     }
 
-    public void establecerIdAreaEstudiante(int idAreaEstudiante) {
+    public void setIdAreaEstudiante(int idAreaEstudiante) {
         this.idAreaEstudiante = idAreaEstudiante;
     }
 
-    public float obtenerCalificacion() {
+    public float getCalificacion() {
         return calificacion;
     }
 
-    public void establecerCalificacion(float calificacion) {
+    public void setCalificacion(float calificacion) {
         this.calificacion = calificacion;
     }
 
-    public String obtenerPeriodo() {
+    public String getPeriodo() {
         return periodo;
     }
 
-    public void establecerPeriodo(String periodo) {
+    public void setPeriodo(String periodo) {
         this.periodo = periodo;
     }
 
-    public String obtenerFechaRegistro() {
+    public String getFechaRegistro() {
         return fechaRegistro;
     }
 
-    public void establecerFechaRegistro(String fechaRegistro) {
+    public void setFechaRegistro(String fechaRegistro) {
         this.fechaRegistro = fechaRegistro;
     }
 
-    public int obtenerIdResponsable() {
+    public int getIdResponsable() {
         return idResponsable;
     }
 
-    public void establecerIdResponsable(int idResponsable) {
+    public void setIdResponsable(int idResponsable) {
         this.idResponsable = idResponsable;
     }
 }

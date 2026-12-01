@@ -34,67 +34,67 @@ public class Constancia {
         this.estado = estado;
     }
 
-    public int obtenerIdConstancia() {
+    public int getIdConstancia() {
         return idConstancia;
     }
 
-    public void establecerIdConstancia(int idConstancia) {
+    public void setIdConstancia(int idConstancia) {
         this.idConstancia = idConstancia;
     }
 
-    public int obtenerIdInscripcion() {
+    public int getIdInscripcion() {
         return idInscripcion;
     }
 
-    public void establecerIdInscripcion(int idInscripcion) {
+    public void setIdInscripcion(int idInscripcion) {
         this.idInscripcion = idInscripcion;
     }
 
-    public String obtenerFolio() {
+    public String getFolio() {
         return folio;
     }
 
-    public void establecerFolio(String folio) {
+    public void setFolio(String folio) {
         this.folio = folio;
     }
 
-    public String obtenerFechaEmision() {
+    public String getFechaEmision() {
         return fechaEmision;
     }
 
-    public void establecerFechaEmision(String fechaEmision) {
+    public void setFechaEmision(String fechaEmision) {
         this.fechaEmision = fechaEmision;
     }
 
-    public String obtenerNombreCurso() {
+    public String getNombreCurso() {
         return nombreCurso;
     }
 
-    public void establecerNombreCurso(String nombreCurso) {
+    public void setNombreCurso(String nombreCurso) {
         this.nombreCurso = nombreCurso;
     }
 
-    public String obtenerNombreEstudiante() {
+    public String getNombreEstudiante() {
         return nombreEstudiante;
     }
 
-    public void establecerNombreEstudiante(String nombreEstudiante) {
+    public void setNombreEstudiante(String nombreEstudiante) {
         this.nombreEstudiante = nombreEstudiante;
     }
 
-    public String obtenerPeriodo() {
+    public String getPeriodo() {
         return periodo;
     }
 
-    public void establecerPeriodo(String periodo) {
+    public void setPeriodo(String periodo) {
         this.periodo = periodo;
     }
 
-    public ConstanciaEstado obtenerEstado() {
+    public ConstanciaEstado getEstado() {
         return estado;
     }
 
-    public void establecerEstado(ConstanciaEstado estado) {
+    public void setEstado(ConstanciaEstado estado) {
         this.estado = estado;
     }
 }

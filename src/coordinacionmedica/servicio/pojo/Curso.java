@@ -28,43 +28,43 @@ public class Curso {
         this.estaActivo = estaActivo;
     }
 
-    public int obtenerIdCurso() {
+    public int getIdCurso() {
         return idCurso;
     }
 
-    public void establecerIdCurso(int idCurso) {
+    public void setIdCurso(int idCurso) {
         this.idCurso = idCurso;
     }
 
-    public String obtenerNombre() {
+    public String getNombre() {
         return nombre;
     }
 
-    public void establecerNombre(String nombre) {
+    public void setNombre(String nombre) {
         this.nombre = nombre;
     }
 
-    public String obtenerDescripcion() {
+    public String getDescripcion() {
         return descripcion;
     }
 
-    public void establecerDescripcion(String descripcion) {
+    public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
     }
 
-    public String obtenerHorario() {
+    public String getHorario() {
         return horario;
     }
 
-    public void establecerHorario(String horario) {
+    public void setHorario(String horario) {
         this.horario = horario;
     }
 
-    public boolean obtenerEstaActivo() {
+    public boolean isEstaActivo() {
         return estaActivo;
     }
 
-    public void establecerEstaActivo(boolean estaActivo) {
+    public void setEstaActivo(boolean estaActivo) {
         this.estaActivo = estaActivo;
     }
 }

@@ -73,11 +73,11 @@ public class CursoDAO implements ICursoRepository {
                 + "estaActivo = ? WHERE idCurso = ?";
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            sentencia.setString(1, curso.obtenerNombre());
-            sentencia.setString(2, curso.obtenerDescripcion());
-            sentencia.setString(3, curso.obtenerHorario());
-            sentencia.setBoolean(4, curso.obtenerEstaActivo());
-            sentencia.setInt(5, curso.obtenerIdCurso());
+            sentencia.setString(1, curso.getNombre());
+            sentencia.setString(2, curso.getDescripcion());
+            sentencia.setString(3, curso.getHorario());
+            sentencia.setBoolean(4, curso.isEstaActivo());
+            sentencia.setInt(5, curso.getIdCurso());
             sentencia.executeUpdate();
         }
     }
@@ -96,11 +96,11 @@ public class CursoDAO implements ICursoRepository {
 
     private Curso construirCurso(ResultSet resultado) throws SQLException {
         Curso curso = new Curso();
-        curso.establecerIdCurso(resultado.getInt("idCurso"));
-        curso.establecerNombre(resultado.getString("nombre"));
-        curso.establecerDescripcion(resultado.getString("descripcion"));
-        curso.establecerHorario(resultado.getString("horario"));
-        curso.establecerEstaActivo(resultado.getBoolean("estaActivo"));
+        curso.setIdCurso(resultado.getInt("idCurso"));
+        curso.setNombre(resultado.getString("nombre"));
+        curso.setDescripcion(resultado.getString("descripcion"));
+        curso.setHorario(resultado.getString("horario"));
+        curso.setEstaActivo(resultado.getBoolean("estaActivo"));
         return curso;
     }
 }

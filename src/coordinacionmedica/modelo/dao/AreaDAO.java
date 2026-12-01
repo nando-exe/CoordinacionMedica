@@ -38,9 +38,9 @@ public class AreaDAO implements IAreaRepository {
                 ResultSet resultado = sentencia.executeQuery()) {
             while (resultado.next()) {
                 Area area = new Area();
-                area.establecerIdArea(resultado.getInt("idArea"));
-                area.establecerNombre(resultado.getString("nombre"));
-                area.establecerDescripcion(resultado.getString("descripcion"));
+                area.setIdArea(resultado.getInt("idArea"));
+                area.setNombre(resultado.getString("nombre"));
+                area.setDescripcion(resultado.getString("descripcion"));
                 areas.add(area);
             }
         }
@@ -67,8 +67,8 @@ public class AreaDAO implements IAreaRepository {
         String consulta = "INSERT INTO Areas (nombre, descripcion) VALUES (?, ?)";
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            sentencia.setString(1, area.obtenerNombre());
-            sentencia.setString(2, area.obtenerDescripcion());
+            sentencia.setString(1, area.getNombre());
+            sentencia.setString(2, area.getDescripcion());
             sentencia.executeUpdate();
         }
     }

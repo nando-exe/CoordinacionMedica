@@ -81,11 +81,11 @@ public class PracticaDAO implements IPracticaRepository {
             conexion.setAutoCommit(false);
             try (PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
                 for (Practica practica : practicas) {
-                    sentencia.setInt(1, practica.obtenerIdAreaEstudiante());
-                    sentencia.setFloat(2, practica.obtenerCalificacion());
-                    sentencia.setString(3, practica.obtenerPeriodo());
-                    sentencia.setDate(4, Date.valueOf(practica.obtenerFechaRegistro()));
-                    sentencia.setInt(5, practica.obtenerIdResponsable());
+                    sentencia.setInt(1, practica.getIdAreaEstudiante());
+                    sentencia.setFloat(2, practica.getCalificacion());
+                    sentencia.setString(3, practica.getPeriodo());
+                    sentencia.setDate(4, Date.valueOf(practica.getFechaRegistro()));
+                    sentencia.setInt(5, practica.getIdResponsable());
                     sentencia.addBatch();
                 }
                 sentencia.executeBatch();
@@ -101,15 +101,15 @@ public class PracticaDAO implements IPracticaRepository {
 
     private Practica construirPractica(ResultSet resultado) throws SQLException {
         Practica practica = new Practica();
-        practica.establecerIdPractica(resultado.getInt("idPractica"));
-        practica.establecerIdAreaEstudiante(resultado.getInt("idAreaEstudiante"));
-        practica.establecerCalificacion(resultado.getFloat("calificacion"));
-        practica.establecerPeriodo(resultado.getString("periodo"));
+        practica.setIdPractica(resultado.getInt("idPractica"));
+        practica.setIdAreaEstudiante(resultado.getInt("idAreaEstudiante"));
+        practica.setCalificacion(resultado.getFloat("calificacion"));
+        practica.setPeriodo(resultado.getString("periodo"));
         Date fechaRegistro = resultado.getDate("fechaRegistro");
         if (fechaRegistro != null) {
-            practica.establecerFechaRegistro(fechaRegistro.toString());
+            practica.setFechaRegistro(fechaRegistro.toString());
         }
-        practica.establecerIdResponsable(resultado.getInt("idResponsable"));
+        practica.setIdResponsable(resultado.getInt("idResponsable"));
         return practica;
     }
 }

@@ -23,30 +23,6 @@ public class Area {
         this.descripcion = descripcion;
     }
 
-    public int obtenerIdArea() {
-        return idArea;
-    }
-
-    public void establecerIdArea(int idArea) {
-        this.idArea = idArea;
-    }
-
-    public String obtenerNombre() {
-        return nombre;
-    }
-
-    public void establecerNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String obtenerDescripcion() {
-        return descripcion;
-    }
-
-    public void establecerDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
-
     public int getIdArea() {
         return idArea;
     }
