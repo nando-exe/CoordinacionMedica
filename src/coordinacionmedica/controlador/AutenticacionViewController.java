@@ -5,13 +5,22 @@
 package coordinacionmedica.controlador;
 
 import coordinacionmedica.CoordinacionMedica;
-import coordinacionmedica.modelo.dao.AutenticacionDAO;
-import coordinacionmedica.servicio.AutenticacionService;
-import coordinacionmedica.servicio.pojo.Autenticacion;
+import coordinacionmedica.modelo.dao.EstudianteDAO;
+import coordinacionmedica.modelo.dao.PersonalDAO;
+import coordinacionmedica.modelo.dao.UsuarioDAO;
+import coordinacionmedica.servicio.EstudianteService;
+import coordinacionmedica.servicio.PersonalService;
+import coordinacionmedica.servicio.UsuarioService;
+import coordinacionmedica.servicio.pojo.Estudiante;
+import coordinacionmedica.servicio.pojo.Personal;
 import coordinacionmedica.servicio.pojo.Usuario;
+import coordinacionmedica.servicio.pojo.enumeraciones.Rol;
+import coordinacionmedica.servicio.sesion.Sesion;
 import coordinacionmedica.utilidades.Utilidades;
 import java.io.IOException;
 import java.net.URL;
+import java.sql.SQLException;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -59,23 +68,66 @@ public class AutenticacionViewController implements Initializable {
     }
     
     private void validarCredenciales(String nombreUsuario, String contrasenia){
-        AutenticacionService autenticacionService = new AutenticacionService(new AutenticacionDAO());
+        UsuarioService usuarioService = new UsuarioService(new UsuarioDAO());
         try{
-            Autenticacion respuesta =
-                    autenticacionService.verificarCredenciales(nombreUsuario, contrasenia);
-            if(respuesta.isCredencialesCorrectas() && respuesta.isActivo()){
-                Utilidades.generarAlerta("Credenciales correctas",
-                        respuesta.getMensaje(), Alert.AlertType.INFORMATION);
-               irPantallaPrincipal(respuesta.getUsuario());
-            }else{
-                Utilidades.generarAlerta("Lo sentimos", respuesta.getMensaje(), Alert.AlertType.WARNING);
+            Optional<Usuario> usuarioEncontrado =
+                    usuarioService.iniciarSesion(nombreUsuario, contrasenia);
+            if(!usuarioEncontrado.isPresent()){
+                Utilidades.generarAlerta("Lo sentimos",
+                        "El nombre de usuario o contraseña son incorrectos."
+                        + "\nVerifica la informacion e intentalo nuevamente",
+                        Alert.AlertType.WARNING);
+                return;
             }
-        }catch (RuntimeException ex){
+            Usuario usuario = usuarioEncontrado.get();
+            if(!usuario.isEstaActivo()){
+                Utilidades.generarAlerta("Lo sentimos",
+                        "Tu cuenta ha sido dada de baja", Alert.AlertType.WARNING);
+                return;
+            }
+            if(!iniciarSesion(usuario)){
+                Utilidades.generarAlerta("Lo sentimos",
+                        "No se encontro la informacion asociada a tu cuenta",
+                        Alert.AlertType.WARNING);
+                return;
+            }
+            Utilidades.generarAlerta("Credenciales correctas",
+                    "Hola, " + usuario.getNombreUsuario()
+                    + " bienvenido al Sistema de la Coordinacion Medica",
+                    Alert.AlertType.INFORMATION);
+            irPantallaPrincipal(usuario);
+        }catch (SQLException ex){
             Utilidades.generarAlerta("Error",
-                    ex.getMessage(), Alert.AlertType.ERROR);
+                    "Error de inicio de sesion", Alert.AlertType.ERROR);
         }
     }
     
+    /**
+     * Carga el estudiante o el personal segun el rol y llena la sesion.
+     *
+     * @return false si no existe el registro de estudiante o personal del usuario
+     */
+    private boolean iniciarSesion(Usuario usuario) throws SQLException {
+        int idPersona = usuario.getPersona().getIdPersona();
+        Estudiante estudiante = null;
+        Personal personal = null;
+        if(usuario.getRol() == Rol.ESTUDIANTE){
+            EstudianteService estudianteService = new EstudianteService(new EstudianteDAO(), new UsuarioDAO());
+            estudiante = estudianteService.obtenerEstudiantePorIdPersona(idPersona).orElse(null);
+            if(estudiante == null){
+                return false;
+            }
+        } else {
+            PersonalService personalService = new PersonalService(new PersonalDAO());
+            personal = personalService.obtenerPorIdPersona(idPersona).orElse(null);
+            if(personal == null){
+                return false;
+            }
+        }
+        Sesion.getInstancia().iniciar(usuario, estudiante, personal);
+        return true;
+    }
+
     private boolean sonCamposVacios(){
         boolean esValido = true;
         lblErrorUsuario.setText("");
@@ -85,7 +137,7 @@ public class AutenticacionViewController implements Initializable {
             esValido = false;
         }
         if(tftContrasenia.getText().isEmpty()){
-            lblErrorContrasenia.setText("Debes ingresar la contraseña6");
+            lblErrorContrasenia.setText("Debes ingresar la contraseña");
             esValido = false;
         }
         return esValido;

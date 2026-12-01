@@ -4,68 +4,38 @@
  */
 package coordinacionmedica.servicio.pojo;
 
+import coordinacionmedica.servicio.pojo.enumeraciones.Rol;
+
 /**
  *
  * @author andre
  */
 public class Usuario {
     private int idUsuario;
-    private String nombre;
-    private String apellidoPaterno;
-    private String apellidoMaterno;
     private String nombreUsuario;
     private String contrasenia;
-    private int idRol;
-    private String rol;
-    private int idEstatus;
-    private String estatus;
+    private Rol rol;
+    private boolean estaActivo;
+    private Persona persona;
 
     public Usuario() {
     }
 
-    public Usuario(int idUsuario, String nombre, String apellidoPaterno, String apellidoMaterno, String nombreUsuario, String contrasenia, int idRol, String rol, int idEstatus, String estatus) {
+    public Usuario(int idUsuario, String nombreUsuario, String contrasenia, Rol rol, boolean estaActivo, Persona persona) {
         this.idUsuario = idUsuario;
-        this.nombre = nombre;
-        this.apellidoPaterno = apellidoPaterno;
-        this.apellidoMaterno = apellidoMaterno;
         this.nombreUsuario = nombreUsuario;
         this.contrasenia = contrasenia;
-        this.idRol = idRol;
         this.rol = rol;
-        this.idEstatus = idEstatus;
-        this.estatus = estatus;
+        this.estaActivo = estaActivo;
+        this.persona = persona;
     }
-
+    
     public int getIdUsuario() {
         return idUsuario;
     }
 
     public void setIdUsuario(int idUsuario) {
         this.idUsuario = idUsuario;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getApellidoPaterno() {
-        return apellidoPaterno;
-    }
-
-    public void setApellidoPaterno(String apellidoPaterno) {
-        this.apellidoPaterno = apellidoPaterno;
-    }
-
-    public String getApellidoMaterno() {
-        return apellidoMaterno;
-    }
-
-    public void setApellidoMaterno(String apellidoMaterno) {
-        this.apellidoMaterno = apellidoMaterno;
     }
 
     public String getNombreUsuario() {
@@ -84,35 +54,29 @@ public class Usuario {
         this.contrasenia = contrasenia;
     }
 
-    public int getIdRol() {
-        return idRol;
-    }
-
-    public void setIdRol(int idRol) {
-        this.idRol = idRol;
-    }
-
-    public String getRol() {
+    public Rol getRol() {
         return rol;
     }
 
-    public void setRol(String rol) {
+    public void setRol(Rol rol) {
         this.rol = rol;
     }
 
-    public int getIdEstatus() {
-        return idEstatus;
+    public boolean isEstaActivo() {
+        return estaActivo;
     }
 
-    public void setIdEstatus(int idEstatus) {
-        this.idEstatus = idEstatus;
+    public void setEstaActivo(boolean estaActivo) {
+        this.estaActivo = estaActivo;
     }
 
-    public String getEstatus() {
-        return estatus;
+    public Persona getPersona() {
+        return persona;
     }
 
-    public void setEstatus(String estatus) {
-        this.estatus = estatus;
+    public void setPersona(Persona persona) {
+        this.persona = persona;
     }
+
+    
 }

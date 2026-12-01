@@ -1,0 +1,141 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package coordinacionmedica.modelo.dao;
+
+import coordinacionmedica.modelo.ConexionBD;
+import coordinacionmedica.servicio.interfaz.IAsistenciaRepository;
+import coordinacionmedica.servicio.pojo.Asistencia;
+import coordinacionmedica.servicio.pojo.enumeraciones.EstadoAsistencia;
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Time;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Optional;
+
+/**
+ *
+ * @author andre
+ */
+public class AsistenciaDAO implements IAsistenciaRepository {
+
+    private static final String CONSULTA_OBTENER_POR_FECHA =
+            "SELECT idAsistencia, idAsignacion, fecha, horaEntrada, horaSalida, estado, idSupervisor "
+            + "FROM Asistencias "
+            + "WHERE idAsignacion = ? AND fecha = ?";
+
+    private static final String CONSULTA_REGISTRAR_ENTRADA =
+            "INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, estado) "
+            + "VALUES (?, ?, ?, ?)";
+
+    private static final String CONSULTA_REGISTRAR_SALIDA =
+            "UPDATE Asistencias SET horaSalida = ?, estado = ? "
+            + "WHERE idAsistencia = ? AND horaSalida IS NULL";
+
+    private static final String CONSULTA_REGISTRAR_EXTEMPORANEA =
+            "INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, horaSalida, estado, idSupervisor) "
+            + "VALUES (?, ?, ?, ?, 'EXTEMPORANEA', ?)";
+
+    private static final String CONSULTA_MODIFICAR_A_EXTEMPORANEA =
+            "UPDATE Asistencias "
+            + "SET horaEntrada = ?, horaSalida = ?, estado = 'EXTEMPORANEA', idSupervisor = ? "
+            + "WHERE idAsignacion = ? AND fecha = ? AND estado IN ('INCOMPLETA', 'ANOMALA')";
+
+    @Override
+    public Optional<Asistencia> obtenerAsistencia(int idAsignacion, LocalDate fecha) throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_OBTENER_POR_FECHA)) {
+
+            consulta.setInt(1, idAsignacion);
+            consulta.setDate(2, Date.valueOf(fecha));
+
+            try (ResultSet resultado = consulta.executeQuery()) {
+                if (resultado.next()) {
+                    return Optional.of(mapearAsistencia(resultado));
+                }
+                return Optional.empty();
+            }
+        }
+    }
+
+    @Override
+    public boolean registrarEntrada(Asistencia asistencia) throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_REGISTRAR_ENTRADA)) {
+
+            consulta.setInt(1, asistencia.getIdAsignacion());
+            consulta.setDate(2, Date.valueOf(asistencia.getFecha()));
+            consulta.setTime(3, Time.valueOf(asistencia.getHoraEntrada()));
+            consulta.setString(4, asistencia.getEstado().name());
+
+            return consulta.executeUpdate() == 1;
+        }
+    }
+
+    @Override
+    public boolean registrarSalida(int idAsistencia, LocalTime horaSalida,
+            EstadoAsistencia estado) throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_REGISTRAR_SALIDA)) {
+
+            consulta.setTime(1, Time.valueOf(horaSalida));
+            consulta.setString(2, estado.name());
+            consulta.setInt(3, idAsistencia);
+
+            return consulta.executeUpdate() == 1;
+        }
+    }
+
+    @Override
+    public boolean registrarExtemporanea(Asistencia asistencia) throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_REGISTRAR_EXTEMPORANEA)) {
+
+            consulta.setInt(1, asistencia.getIdAsignacion());
+            consulta.setDate(2, Date.valueOf(asistencia.getFecha()));
+            consulta.setTime(3, Time.valueOf(asistencia.getHoraEntrada()));
+            consulta.setTime(4, Time.valueOf(asistencia.getHoraSalida()));
+            consulta.setInt(5, asistencia.getIdSupervisor());
+
+            return consulta.executeUpdate() == 1;
+        }
+    }
+
+    @Override
+    public boolean modificarAExtemporanea(Asistencia asistencia) throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_MODIFICAR_A_EXTEMPORANEA)) {
+
+            consulta.setTime(1, Time.valueOf(asistencia.getHoraEntrada()));
+            consulta.setTime(2, Time.valueOf(asistencia.getHoraSalida()));
+            consulta.setInt(3, asistencia.getIdSupervisor());
+            consulta.setInt(4, asistencia.getIdAsignacion());
+            consulta.setDate(5, Date.valueOf(asistencia.getFecha()));
+
+            return consulta.executeUpdate() == 1;
+        }
+    }
+
+    //Metodos auxiliares para mappear pojos
+
+    private Asistencia mapearAsistencia(ResultSet resultado) throws SQLException {
+        Asistencia asistencia = new Asistencia();
+        asistencia.setIdAsistencia(resultado.getInt("idAsistencia"));
+        asistencia.setIdAsignacion(resultado.getInt("idAsignacion"));
+        asistencia.setFecha(resultado.getDate("fecha").toLocalDate());
+        asistencia.setHoraEntrada(resultado.getTime("horaEntrada").toLocalTime());
+        Time horaSalida = resultado.getTime("horaSalida");
+        if (horaSalida != null) {
+            asistencia.setHoraSalida(horaSalida.toLocalTime());
+        }
+        asistencia.setEstado(EstadoAsistencia.valueOf(resultado.getString("estado")));
+        int idSupervisor = resultado.getInt("idSupervisor");
+        asistencia.setIdSupervisor(resultado.wasNull() ? null : idSupervisor);
+        return asistencia;
+    }
+}

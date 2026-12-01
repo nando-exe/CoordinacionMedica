@@ -11,6 +11,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 
 /**
@@ -21,13 +22,13 @@ import javafx.scene.layout.StackPane;
 public class PrincipalViewController implements Initializable {
     private Usuario usuario;
     @FXML
-    private Button btnInicio;
+    private Label lblMatricula;
     @FXML
-    private Button btnUsuarios;
+    private Label lblNombre;
     @FXML
-    private Button btnSalir;
+    private Label respuesta;
     @FXML
-    private StackPane contenedorPrincipal;
+    private Label respeuestaaa;
     /**
      * Initializes the controller class.
      */
@@ -38,5 +39,9 @@ public class PrincipalViewController implements Initializable {
     
      public void inicializarInformacion(Usuario usuario){
         this.usuario = usuario;
+    }
+
+    @FXML
+    private void handleEstudiantes(ActionEvent event) {
     }
 }
