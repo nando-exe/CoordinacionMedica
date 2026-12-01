@@ -3,6 +3,8 @@ package coordinacionmedica.servicio;
 import coordinacionmedica.servicio.interfaz.IGuardiaRepository;
 import coordinacionmedica.servicio.pojo.Guardia;
 import coordinacionmedica.servicio.pojo.enumeraciones.CampoGuardia;
+import coordinacionmedica.servicio.pojo.enumeraciones.ResultadoBajaGuardia;
+import coordinacionmedica.servicio.pojo.enumeraciones.ResultadoModificacionGuardia;
 import coordinacionmedica.servicio.pojo.enumeraciones.ResultadoRegistroGuardia;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -48,6 +50,48 @@ public class GuardiaService {
         guardia.establecerEstaActiva(true);
         guardiaRepository.guardarGuardia(guardia);
         return ResultadoRegistroGuardia.REGISTRADA;
+    }
+
+    public List<Guardia> obtenerGuardiasActivas() throws SQLException {
+        return guardiaRepository.obtenerGuardiasActivas();
+    }
+
+    /**
+     * Modifica una guardia. Revisa, en este orden: campos completos, que haya cambios
+     * respecto a la original y que no choque con otra guardia activa.
+     */
+    public ResultadoModificacionGuardia modificarGuardia(Guardia original, Guardia modificada)
+            throws SQLException {
+        if (!obtenerCamposIncompletos(modificada).isEmpty()) {
+            return ResultadoModificacionGuardia.CAMPOS_INCOMPLETOS;
+        }
+        eliminarEspaciosSobrantes(modificada);
+        if (!verificarSiHayCambios(original, modificada)) {
+            return ResultadoModificacionGuardia.SIN_CAMBIOS;
+        }
+        boolean esDuplicada = guardiaRepository.verificarSiExisteOtraGuardiaActiva(
+                modificada.obtenerNombre(), modificada.obtenerHorario(),
+                modificada.obtenerIdGuardia());
+        if (esDuplicada) {
+            return ResultadoModificacionGuardia.GUARDIA_DUPLICADA;
+        }
+        modificada.establecerEstaActiva(true);
+        guardiaRepository.actualizarGuardia(modificada);
+        return ResultadoModificacionGuardia.MODIFICADA;
+    }
+
+    public ResultadoBajaGuardia darDeBajaGuardia(int idGuardia) throws SQLException {
+        if (!guardiaRepository.verificarSiGuardiaEstaActiva(idGuardia)) {
+            return ResultadoBajaGuardia.GUARDIA_NO_DISPONIBLE;
+        }
+        guardiaRepository.darDeBajaGuardia(idGuardia);
+        return ResultadoBajaGuardia.DADA_DE_BAJA;
+    }
+
+    private boolean verificarSiHayCambios(Guardia original, Guardia modificada) {
+        return !original.obtenerNombre().equals(modificada.obtenerNombre())
+                || !original.obtenerDescripcion().equals(modificada.obtenerDescripcion())
+                || !original.obtenerHorario().equals(modificada.obtenerHorario());
     }
 
     private boolean verificarSiEstaVacio(String texto) {
