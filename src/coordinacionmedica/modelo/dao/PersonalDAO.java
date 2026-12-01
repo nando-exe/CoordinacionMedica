@@ -5,7 +5,7 @@
 package coordinacionmedica.modelo.dao;
 
 import coordinacionmedica.modelo.ConexionBD;
-import coordinacionmedica.servicio.interfaz.IPersonalRepository;
+import coordinacionmedica.servicio.interfaz.IPersonalSesionRepository;
 import coordinacionmedica.servicio.pojo.Personal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -17,7 +17,7 @@ import java.util.Optional;
  *
  * @author andre
  */
-public class PersonalDAO implements IPersonalRepository {
+public class PersonalDAO implements IPersonalSesionRepository {
 
     private static final String CONSULTA_OBTENER_POR_ID_PERSONA =
             "SELECT idPersonal, idPersona, correo, especialidad, numeroPersonal "

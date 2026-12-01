@@ -1,6 +1,6 @@
 package coordinacionmedica.modelo.dao;
 
-import coordinacionmedica.servicio.interfaz.IConstanciaRepository;
+import coordinacionmedica.servicio.interfaz.IValidacionConstanciaRepository;
 import coordinacionmedica.servicio.pojo.ConstanciaRevision;
 import coordinacionmedica.servicio.pojo.enumeraciones.EstadoValidacionConstancia;
 import java.util.ArrayList;
@@ -13,7 +13,7 @@ import java.util.List;
  *
  * @author Lily Reyes Javier Yajseel
  */
-public class ConstanciaMemoriaDAO implements IConstanciaRepository {
+public class ConstanciaMemoriaDAO implements IValidacionConstanciaRepository {
 
     private static final List<ConstanciaRevision> CONSTANCIAS_ALMACENADAS = new ArrayList<>();
 

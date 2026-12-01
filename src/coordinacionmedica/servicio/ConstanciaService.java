@@ -1,6 +1,6 @@
 package coordinacionmedica.servicio;
 
-import coordinacionmedica.servicio.interfaz.IConstanciaRepository;
+import coordinacionmedica.servicio.interfaz.IValidacionConstanciaRepository;
 import coordinacionmedica.servicio.pojo.ConstanciaRevision;
 import coordinacionmedica.servicio.pojo.enumeraciones.EstadoValidacionConstancia;
 import coordinacionmedica.servicio.pojo.enumeraciones.ResultadoValidacionConstancia;
@@ -14,9 +14,9 @@ import java.util.List;
  */
 public class ConstanciaService {
 
-    private final IConstanciaRepository constanciaRepository;
+    private final IValidacionConstanciaRepository constanciaRepository;
 
-    public ConstanciaService(IConstanciaRepository constanciaRepository) {
+    public ConstanciaService(IValidacionConstanciaRepository constanciaRepository) {
         this.constanciaRepository = constanciaRepository;
     }
 

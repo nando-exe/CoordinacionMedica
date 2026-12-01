@@ -73,43 +73,6 @@ CREATE TABLE Tutores(
     PRIMARY KEY(idTutor)
 );
 
--- Ahora la persona es la que se liga al usuario (1:1)
-CREATE TABLE Personas(
-    idPersona INT NOT NULL AUTO_INCREMENT,
-    idUsuario INT NOT NULL UNIQUE,
-    nombre VARCHAR(100) NOT NULL,
-    descripcion VARCHAR(255),
-    PRIMARY KEY(idArea)
-);
-
-CREATE TABLE AreaEstudiante(
-    idAreaEstudiante INT NOT NULL AUTO_INCREMENT,
-    idArea INT NOT NULL,
-    idEstudiante INT NOT NULL,
-    fechaAsignacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY(idAreaEstudiante)
-);
-
-CREATE TABLE Asignaciones(
-    idAsignacion INT NOT NULL AUTO_INCREMENT,
-    idEstudiante INT NOT NULL,
-    fechaInicio DATE NOT NULL,
-    fechaFin DATE,
-    estatus ENUM('ACTIVA', 'FINALIZADA', 'CANCELADA') NOT NULL DEFAULT 'ACTIVA',
-    PRIMARY KEY(idAsignacion),
-    CHECK (fechaFin IS NULL OR fechaFin >= fechaInicio)
-);
-
--- Catalogo: los tutores no son usuarios del sistema
-CREATE TABLE Tutores(
-    idTutor INT NOT NULL AUTO_INCREMENT,
-    nombre VARCHAR(100) NOT NULL,
-    apellidoPaterno VARCHAR(100),
-    apellidoMaterno VARCHAR(100),
-    especialidad VARCHAR(100),
-    PRIMARY KEY(idTutor)
-);
-
 CREATE TABLE Areas(
     idArea INT NOT NULL AUTO_INCREMENT,
     nombre VARCHAR(100) NOT NULL UNIQUE,
@@ -175,13 +138,12 @@ CREATE TABLE Guardias(
     INDEX idxGuardiasNombreHorario (nombre, horario)
 );
 
--- [NUEVA] Reflejan los POJO Curso e Inscripcion (por confirmar con CU-15)
 CREATE TABLE Cursos(
     idCurso INT NOT NULL AUTO_INCREMENT,
-    nombre VARCHAR(100) NOT NULL,
-    descripcion VARCHAR(255),
-    horario VARCHAR(80),
-    estado TINYINT(1) NOT NULL DEFAULT 1,
+    nombre VARCHAR(100) NOT NULL UNIQUE,
+    descripcion VARCHAR(255) NOT NULL,
+    horario VARCHAR(100) NOT NULL,
+    estaActivo TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY(idCurso)
 );
 
@@ -189,21 +151,36 @@ CREATE TABLE Inscripciones(
     idInscripcion INT NOT NULL AUTO_INCREMENT,
     idEstudiante INT NOT NULL,
     idCurso INT NOT NULL,
-    periodo VARCHAR(20) NOT NULL,
-    estado TINYINT(1) NOT NULL DEFAULT 1,
-    PRIMARY KEY(idInscripcion)
+    periodo VARCHAR(30) NOT NULL,
+    estaActiva TINYINT(1) NOT NULL DEFAULT 1,
+    PRIMARY KEY(idInscripcion),
+    UNIQUE (idEstudiante, idCurso, periodo)
 );
 
--- [NUEVA] La genera el CU-15 en estado PENDIENTE_DE_VALIDAR y el CU-18 la
--- pasa a VALIDADA. El nombre del estudiante, el curso y el periodo se
--- obtienen con JOIN desde Inscripciones.
+-- Una fila por asignacion en AreaEstudiante; idAreaEstudiante es UNIQUE para
+-- permitir reemplazar la calificacion existente con ON DUPLICATE KEY UPDATE.
+CREATE TABLE Practicas(
+    idPractica INT NOT NULL AUTO_INCREMENT,
+    idAreaEstudiante INT NOT NULL UNIQUE,
+    calificacion DECIMAL(4, 2) NOT NULL,
+    periodo VARCHAR(30) NOT NULL,
+    fechaRegistro DATE NOT NULL,
+    idResponsable INT NOT NULL,
+    PRIMARY KEY(idPractica),
+    CHECK (calificacion BETWEEN 0 AND 10)
+);
+
+-- Compatible con CU-15 (ConstanciaDAO) y CU-18 (validacion de constancias).
 CREATE TABLE Constancias(
     idConstancia INT NOT NULL AUTO_INCREMENT,
-    idInscripcion INT NOT NULL,
-    folio VARCHAR(20) NOT NULL UNIQUE,
+    idInscripcion INT NOT NULL UNIQUE,
+    folio VARCHAR(30) NOT NULL UNIQUE,
     fechaEmision DATE NOT NULL,
-    estado ENUM('PENDIENTE_DE_VALIDAR', 'VALIDADA') NOT NULL
-        DEFAULT 'PENDIENTE_DE_VALIDAR',
+    nombreCurso VARCHAR(100) NOT NULL DEFAULT '',
+    nombreEstudiante VARCHAR(150) NOT NULL DEFAULT '',
+    periodo VARCHAR(30) NOT NULL DEFAULT '',
+    estado ENUM('PENDIENTE_DE_VALIDAR', 'VALIDADA', 'VALIDA', 'NO_VALIDA') NOT NULL
+        DEFAULT 'VALIDA',
     PRIMARY KEY(idConstancia)
 );
 
@@ -249,6 +226,12 @@ ADD FOREIGN KEY (idEstudiante) REFERENCES Estudiantes(idEstudiante);
 
 ALTER TABLE Inscripciones
 ADD FOREIGN KEY (idCurso) REFERENCES Cursos(idCurso);
+
+ALTER TABLE Practicas
+ADD FOREIGN KEY (idAreaEstudiante) REFERENCES AreaEstudiante(idAreaEstudiante);
+
+ALTER TABLE Practicas
+ADD FOREIGN KEY (idResponsable) REFERENCES Usuarios(idUsuario);
 
 ALTER TABLE Constancias
 ADD FOREIGN KEY (idInscripcion) REFERENCES Inscripciones(idInscripcion);
@@ -303,15 +286,15 @@ INSERT INTO Guardias (nombre, descripcion, horario, estaActiva) VALUES
     ('Urgencias', 'Atencion de urgencias medicas', 'Lunes a Viernes 08:00-16:00', 1),
     ('Quirofano', 'Apoyo en cirugias programadas', 'Sabado y Domingo 08:00-14:00', 1);
 
--- [NUEVO] Cursos, inscripciones y constancias de ejemplo (CU-18)
-INSERT INTO Cursos (nombre, descripcion, horario, estado) VALUES
+-- [NUEVO] Cursos, inscripciones y constancias de ejemplo (CU-15 y CU-18)
+INSERT INTO Cursos (nombre, descripcion, horario, estaActivo) VALUES
     ('Reanimacion cardiopulmonar', 'Curso basico de RCP', 'Sabados 09:00-13:00', 1),
     ('Manejo de via aerea',        'Curso de intubacion',  'Viernes 10:00-14:00', 1);
 
-INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, estado) VALUES
+INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, estaActiva) VALUES
     (1, 1, '2026-A', 1),
     (1, 2, '2026-A', 1);
 
-INSERT INTO Constancias (idInscripcion, folio, fechaEmision, estado) VALUES
-    (1, 'CONS-0001', '2026-11-20', 'PENDIENTE_DE_VALIDAR'),
-    (2, 'CONS-0002', '2026-11-21', 'VALIDADA');
+INSERT INTO Constancias (idInscripcion, folio, fechaEmision, nombreCurso, nombreEstudiante, periodo, estado) VALUES
+    (1, 'CONS-0001', '2026-11-20', 'Reanimacion cardiopulmonar', 'Luis Ramirez Torres', '2026-A', 'PENDIENTE_DE_VALIDAR'),
+    (2, 'CONS-0002', '2026-11-21', 'Manejo de via aerea',        'Luis Ramirez Torres', '2026-A', 'VALIDADA');

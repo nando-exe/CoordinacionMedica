@@ -3,7 +3,9 @@ package coordinacionmedica.servicio;
 import coordinacionmedica.servicio.excepcion.EnvioCorreoException;
 import coordinacionmedica.servicio.interfaz.ICorreoService;
 import coordinacionmedica.servicio.interfaz.IPersonalRepository;
+import coordinacionmedica.servicio.interfaz.IPersonalSesionRepository;
 import coordinacionmedica.servicio.pojo.IntegrantePersonal;
+import coordinacionmedica.servicio.pojo.Personal;
 import coordinacionmedica.servicio.pojo.enumeraciones.CampoPersonal;
 import coordinacionmedica.servicio.pojo.enumeraciones.ResultadoBajaPersonal;
 import coordinacionmedica.servicio.pojo.enumeraciones.ResultadoEnvioCredenciales;
@@ -16,6 +18,7 @@ import java.sql.SQLException;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
@@ -33,12 +36,27 @@ public class PersonalService {
 
     private final IPersonalRepository personalRepository;
     private final ICorreoService correoService;
+    private final IPersonalSesionRepository personalSesionRepository;
     private final SecureRandom generadorAleatorio = new SecureRandom();
+
+    public PersonalService(IPersonalSesionRepository personalSesionRepository) {
+        this.personalRepository = null;
+        this.correoService = null;
+        this.personalSesionRepository = personalSesionRepository;
+    }
 
     public PersonalService(IPersonalRepository personalRepository,
             ICorreoService correoService) {
         this.personalRepository = personalRepository;
         this.correoService = correoService;
+        this.personalSesionRepository = null;
+    }
+
+    public Optional<Personal> obtenerPorIdPersona(int idPersona) throws SQLException {
+        if (personalSesionRepository == null) {
+            throw new IllegalStateException("Repositorio de sesion de personal no configurado");
+        }
+        return personalSesionRepository.obtenerPorIdPersona(idPersona);
     }
 
     /**
