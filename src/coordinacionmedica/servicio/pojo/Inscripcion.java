@@ -28,43 +28,43 @@ public class Inscripcion {
         this.estaActiva = estaActiva;
     }
 
-    public int obtenerIdInscripcion() {
+    public int getIdInscripcion() {
         return idInscripcion;
     }
 
-    public void establecerIdInscripcion(int idInscripcion) {
+    public void setIdInscripcion(int idInscripcion) {
         this.idInscripcion = idInscripcion;
     }
 
-    public int obtenerIdEstudiante() {
+    public int getIdEstudiante() {
         return idEstudiante;
     }
 
-    public void establecerIdEstudiante(int idEstudiante) {
+    public void setIdEstudiante(int idEstudiante) {
         this.idEstudiante = idEstudiante;
     }
 
-    public int obtenerIdCurso() {
+    public int getIdCurso() {
         return idCurso;
     }
 
-    public void establecerIdCurso(int idCurso) {
+    public void setIdCurso(int idCurso) {
         this.idCurso = idCurso;
     }
 
-    public String obtenerPeriodo() {
+    public String getPeriodo() {
         return periodo;
     }
 
-    public void establecerPeriodo(String periodo) {
+    public void setPeriodo(String periodo) {
         this.periodo = periodo;
     }
 
-    public boolean obtenerEstaActiva() {
+    public boolean isEstaActiva() {
         return estaActiva;
     }
 
-    public void establecerEstaActiva(boolean estaActiva) {
+    public void setEstaActiva(boolean estaActiva) {
         this.estaActiva = estaActiva;
     }
 }

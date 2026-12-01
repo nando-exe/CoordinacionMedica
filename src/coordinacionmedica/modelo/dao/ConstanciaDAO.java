@@ -85,13 +85,13 @@ public class ConstanciaDAO implements IConstanciaRepository {
             conexion.setAutoCommit(false);
             try (PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
                 for (Constancia constancia : constancias) {
-                    sentencia.setInt(1, constancia.obtenerIdInscripcion());
-                    sentencia.setString(2, constancia.obtenerFolio());
-                    sentencia.setDate(3, Date.valueOf(constancia.obtenerFechaEmision()));
-                    sentencia.setString(4, constancia.obtenerNombreCurso());
-                    sentencia.setString(5, constancia.obtenerNombreEstudiante());
-                    sentencia.setString(6, constancia.obtenerPeriodo());
-                    sentencia.setString(7, constancia.obtenerEstado().name());
+                    sentencia.setInt(1, constancia.getIdInscripcion());
+                    sentencia.setString(2, constancia.getFolio());
+                    sentencia.setDate(3, Date.valueOf(constancia.getFechaEmision()));
+                    sentencia.setString(4, constancia.getNombreCurso());
+                    sentencia.setString(5, constancia.getNombreEstudiante());
+                    sentencia.setString(6, constancia.getPeriodo());
+                    sentencia.setString(7, constancia.getEstado().name());
                     sentencia.addBatch();
                 }
                 sentencia.executeBatch();
@@ -126,19 +126,19 @@ public class ConstanciaDAO implements IConstanciaRepository {
 
     private Constancia construirConstancia(ResultSet resultado) throws SQLException {
         Constancia constancia = new Constancia();
-        constancia.establecerIdConstancia(resultado.getInt("idConstancia"));
-        constancia.establecerIdInscripcion(resultado.getInt("idInscripcion"));
-        constancia.establecerFolio(resultado.getString("folio"));
+        constancia.setIdConstancia(resultado.getInt("idConstancia"));
+        constancia.setIdInscripcion(resultado.getInt("idInscripcion"));
+        constancia.setFolio(resultado.getString("folio"));
         Date fechaEmision = resultado.getDate("fechaEmision");
         if (fechaEmision != null) {
-            constancia.establecerFechaEmision(fechaEmision.toString());
+            constancia.setFechaEmision(fechaEmision.toString());
         }
-        constancia.establecerNombreCurso(resultado.getString("nombreCurso"));
-        constancia.establecerNombreEstudiante(resultado.getString("nombreEstudiante"));
-        constancia.establecerPeriodo(resultado.getString("periodo"));
+        constancia.setNombreCurso(resultado.getString("nombreCurso"));
+        constancia.setNombreEstudiante(resultado.getString("nombreEstudiante"));
+        constancia.setPeriodo(resultado.getString("periodo"));
         String estado = resultado.getString("estado");
         if (estado != null) {
-            constancia.establecerEstado(ConstanciaEstado.valueOf(estado));
+            constancia.setEstado(ConstanciaEstado.valueOf(estado));
         }
         return constancia;
     }

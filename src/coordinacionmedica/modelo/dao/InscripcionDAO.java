@@ -93,10 +93,10 @@ public class InscripcionDAO implements IInscripcionRepository {
             conexion.setAutoCommit(false);
             try (PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
                 for (Inscripcion inscripcion : inscripciones) {
-                    sentencia.setInt(1, inscripcion.obtenerIdEstudiante());
-                    sentencia.setInt(2, inscripcion.obtenerIdCurso());
-                    sentencia.setString(3, inscripcion.obtenerPeriodo());
-                    sentencia.setBoolean(4, inscripcion.obtenerEstaActiva());
+                    sentencia.setInt(1, inscripcion.getIdEstudiante());
+                    sentencia.setInt(2, inscripcion.getIdCurso());
+                    sentencia.setString(3, inscripcion.getPeriodo());
+                    sentencia.setBoolean(4, inscripcion.isEstaActiva());
                     sentencia.addBatch();
                 }
                 sentencia.executeBatch();
