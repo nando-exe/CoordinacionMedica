@@ -64,7 +64,7 @@ CREATE TABLE Tutores(
 
 CREATE TABLE Areas(
     idArea INT NOT NULL AUTO_INCREMENT,
-    nombre VARCHAR(100) NOT NULL UNIQUE,
+    nombre VARCHAR(100) NOT NULL,
     descripcion VARCHAR(255),
     PRIMARY KEY(idArea)
 );
@@ -114,50 +114,6 @@ CREATE TABLE Asistencias(
     CHECK (horaSalida IS NULL OR horaSalida > horaEntrada)
 );
 
-CREATE TABLE Cursos(
-    idCurso INT NOT NULL AUTO_INCREMENT,
-    nombre VARCHAR(100) NOT NULL UNIQUE,
-    descripcion VARCHAR(255) NOT NULL,
-    horario VARCHAR(100) NOT NULL,
-    estaActivo TINYINT(1) NOT NULL DEFAULT 1,
-    PRIMARY KEY(idCurso)
-);
-
-CREATE TABLE Inscripciones(
-    idInscripcion INT NOT NULL AUTO_INCREMENT,
-    idEstudiante INT NOT NULL,
-    idCurso INT NOT NULL,
-    periodo VARCHAR(30) NOT NULL,
-    estaActiva TINYINT(1) NOT NULL DEFAULT 1,
-    PRIMARY KEY(idInscripcion),
-    UNIQUE (idEstudiante, idCurso, periodo)
-);
-
--- Una fila por asignacion en AreaEstudiante; idAreaEstudiante es UNIQUE para
--- permitir reemplazar la calificacion existente con ON DUPLICATE KEY UPDATE.
-CREATE TABLE Practicas(
-    idPractica INT NOT NULL AUTO_INCREMENT,
-    idAreaEstudiante INT NOT NULL UNIQUE,
-    calificacion DECIMAL(4, 2) NOT NULL,
-    periodo VARCHAR(30) NOT NULL,
-    fechaRegistro DATE NOT NULL,
-    idResponsable INT NOT NULL,
-    PRIMARY KEY(idPractica),
-    CHECK (calificacion BETWEEN 0 AND 10)
-);
-
-CREATE TABLE Constancias(
-    idConstancia INT NOT NULL AUTO_INCREMENT,
-    idInscripcion INT NOT NULL UNIQUE,
-    folio VARCHAR(30) NOT NULL UNIQUE,
-    fechaEmision DATE NOT NULL,
-    nombreCurso VARCHAR(100) NOT NULL,
-    nombreEstudiante VARCHAR(150) NOT NULL,
-    periodo VARCHAR(30) NOT NULL,
-    estado ENUM('VALIDA', 'NO_VALIDA') NOT NULL DEFAULT 'VALIDA',
-    PRIMARY KEY(idConstancia)
-);
-
 -- ---------------------------------------------------------------------
 -- Llaves foraneas
 -- ---------------------------------------------------------------------
@@ -191,21 +147,6 @@ ADD FOREIGN KEY (idAsignacion) REFERENCES Asignaciones(idAsignacion);
 
 ALTER TABLE Asistencias
 ADD FOREIGN KEY (idSupervisor) REFERENCES Personal(idPersonal);
-
-ALTER TABLE Inscripciones
-ADD FOREIGN KEY (idEstudiante) REFERENCES Estudiantes(idEstudiante);
-
-ALTER TABLE Inscripciones
-ADD FOREIGN KEY (idCurso) REFERENCES Cursos(idCurso);
-
-ALTER TABLE Practicas
-ADD FOREIGN KEY (idAreaEstudiante) REFERENCES AreaEstudiante(idAreaEstudiante);
-
-ALTER TABLE Practicas
-ADD FOREIGN KEY (idResponsable) REFERENCES Usuarios(idUsuario);
-
-ALTER TABLE Constancias
-ADD FOREIGN KEY (idInscripcion) REFERENCES Inscripciones(idInscripcion);
 
 -- ---------------------------------------------------------------------
 -- Datos de prueba (contrasenia de todos: 12345)

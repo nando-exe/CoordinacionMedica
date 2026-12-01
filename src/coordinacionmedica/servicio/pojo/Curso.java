@@ -8,6 +8,7 @@ package coordinacionmedica.servicio.pojo;
  *
  * @author Mgg12
  */
+
 public class Curso {
 
     private int idCurso;
