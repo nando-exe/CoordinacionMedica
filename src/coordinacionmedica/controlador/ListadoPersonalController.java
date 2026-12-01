@@ -1,8 +1,8 @@
 package coordinacionmedica.controlador;
 
 import coordinacionmedica.modelo.correo.CorreoSimulado;
-import coordinacionmedica.modelo.dao.PersonalMemoriaDAO;
-import coordinacionmedica.servicio.PersonalService;
+import coordinacionmedica.modelo.dao.GestionPersonalMemoriaDAO;
+import coordinacionmedica.servicio.GestionPersonalService;
 import coordinacionmedica.servicio.pojo.IntegrantePersonal;
 import coordinacionmedica.utilidades.Utilidades;
 import java.io.IOException;
@@ -47,14 +47,14 @@ public class ListadoPersonalController implements Initializable {
     @FXML
     private Button btnCerrar;
 
-    private PersonalService personalService;
+    private GestionPersonalService personalService;
     private String nombreUsuarioEnSesion;
     private boolean hayPersonalParaMostrar;
 
     @Override
     public void initialize(URL url, ResourceBundle recursos) {
         // Al existir la base de datos y el servidor de correo solo se cambian estas dos clases
-        personalService = new PersonalService(new PersonalMemoriaDAO(), new CorreoSimulado());
+        personalService = new GestionPersonalService(new GestionPersonalMemoriaDAO(), new CorreoSimulado());
         configurarColumnas();
         cargarPersonal();
     }

@@ -1,3 +1,18 @@
+-- =====================================================================
+-- Esquema de la base de datos CoordinacionMedica
+-- ADVERTENCIA: elimina la base de datos si ya existe y la crea de nuevo.
+--
+-- Unifica la rama m-new (Cursos, Inscripciones, Practicas, Constancias) con
+-- los cambios de los casos de uso CU-16 a CU-20 (marcados con [CAMBIO] o
+-- [NUEVA]):
+--   [CAMBIO] Personal: se agregan rolPersonal y credencialesEnviadas, y
+--            correo pasa a NOT NULL UNIQUE (CU-19 y CU-20).
+--   [CAMBIO] Tutores: se agrega idPersonal para ligar a un Tutor registrado
+--            como personal con su fila del catalogo (CU-20).
+--   [CAMBIO] Constancias: se agrega estadoValidacion (CU-18). La columna
+--            estado (VALIDA / NO_VALIDA) del CU-15 no se modifica.
+--   [NUEVA]  Guardias (CU-16 y CU-17).
+-- =====================================================================
 
 DROP DATABASE IF EXISTS CoordinacionMedica;
 CREATE DATABASE CoordinacionMedica;
@@ -73,43 +88,6 @@ CREATE TABLE Tutores(
     PRIMARY KEY(idTutor)
 );
 
--- Ahora la persona es la que se liga al usuario (1:1)
-CREATE TABLE Personas(
-    idPersona INT NOT NULL AUTO_INCREMENT,
-    idUsuario INT NOT NULL UNIQUE,
-    nombre VARCHAR(100) NOT NULL,
-    descripcion VARCHAR(255),
-    PRIMARY KEY(idArea)
-);
-
-CREATE TABLE AreaEstudiante(
-    idAreaEstudiante INT NOT NULL AUTO_INCREMENT,
-    idArea INT NOT NULL,
-    idEstudiante INT NOT NULL,
-    fechaAsignacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY(idAreaEstudiante)
-);
-
-CREATE TABLE Asignaciones(
-    idAsignacion INT NOT NULL AUTO_INCREMENT,
-    idEstudiante INT NOT NULL,
-    fechaInicio DATE NOT NULL,
-    fechaFin DATE,
-    estatus ENUM('ACTIVA', 'FINALIZADA', 'CANCELADA') NOT NULL DEFAULT 'ACTIVA',
-    PRIMARY KEY(idAsignacion),
-    CHECK (fechaFin IS NULL OR fechaFin >= fechaInicio)
-);
-
--- Catalogo: los tutores no son usuarios del sistema
-CREATE TABLE Tutores(
-    idTutor INT NOT NULL AUTO_INCREMENT,
-    nombre VARCHAR(100) NOT NULL,
-    apellidoPaterno VARCHAR(100),
-    apellidoMaterno VARCHAR(100),
-    especialidad VARCHAR(100),
-    PRIMARY KEY(idTutor)
-);
-
 CREATE TABLE Areas(
     idArea INT NOT NULL AUTO_INCREMENT,
     nombre VARCHAR(100) NOT NULL UNIQUE,
@@ -162,6 +140,54 @@ CREATE TABLE Asistencias(
     CHECK (horaSalida IS NULL OR horaSalida > horaEntrada)
 );
 
+CREATE TABLE Cursos(
+    idCurso INT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL UNIQUE,
+    descripcion VARCHAR(255) NOT NULL,
+    horario VARCHAR(100) NOT NULL,
+    estaActivo TINYINT(1) NOT NULL DEFAULT 1,
+    PRIMARY KEY(idCurso)
+);
+
+CREATE TABLE Inscripciones(
+    idInscripcion INT NOT NULL AUTO_INCREMENT,
+    idEstudiante INT NOT NULL,
+    idCurso INT NOT NULL,
+    periodo VARCHAR(30) NOT NULL,
+    estaActiva TINYINT(1) NOT NULL DEFAULT 1,
+    PRIMARY KEY(idInscripcion),
+    UNIQUE (idEstudiante, idCurso, periodo)
+);
+
+-- Una fila por asignacion en AreaEstudiante; idAreaEstudiante es UNIQUE para
+-- permitir reemplazar la calificacion existente con ON DUPLICATE KEY UPDATE.
+CREATE TABLE Practicas(
+    idPractica INT NOT NULL AUTO_INCREMENT,
+    idAreaEstudiante INT NOT NULL UNIQUE,
+    calificacion DECIMAL(4, 2) NOT NULL,
+    periodo VARCHAR(30) NOT NULL,
+    fechaRegistro DATE NOT NULL,
+    idResponsable INT NOT NULL,
+    PRIMARY KEY(idPractica),
+    CHECK (calificacion BETWEEN 0 AND 10)
+);
+
+CREATE TABLE Constancias(
+    idConstancia INT NOT NULL AUTO_INCREMENT,
+    idInscripcion INT NOT NULL UNIQUE,
+    folio VARCHAR(30) NOT NULL UNIQUE,
+    fechaEmision DATE NOT NULL,
+    nombreCurso VARCHAR(100) NOT NULL,
+    nombreEstudiante VARCHAR(150) NOT NULL,
+    periodo VARCHAR(30) NOT NULL,
+    estado ENUM('VALIDA', 'NO_VALIDA') NOT NULL DEFAULT 'VALIDA',
+    -- [CAMBIO] CU-15 la genera en PENDIENTE_DE_VALIDAR y CU-18 la pasa a
+    -- VALIDADA. Los INSERT del CU-15 no necesitan indicarla (usa el default).
+    estadoValidacion ENUM('PENDIENTE_DE_VALIDAR', 'VALIDADA') NOT NULL
+        DEFAULT 'PENDIENTE_DE_VALIDAR',
+    PRIMARY KEY(idConstancia)
+);
+
 -- [NUEVA] Baja logica con estaActiva. La regla "no repetir nombre y horario
 -- entre guardias activas" la valida el servicio (MySQL no tiene indice
 -- unico parcial).
@@ -173,38 +199,6 @@ CREATE TABLE Guardias(
     estaActiva TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY(idGuardia),
     INDEX idxGuardiasNombreHorario (nombre, horario)
-);
-
--- [NUEVA] Reflejan los POJO Curso e Inscripcion (por confirmar con CU-15)
-CREATE TABLE Cursos(
-    idCurso INT NOT NULL AUTO_INCREMENT,
-    nombre VARCHAR(100) NOT NULL,
-    descripcion VARCHAR(255),
-    horario VARCHAR(80),
-    estado TINYINT(1) NOT NULL DEFAULT 1,
-    PRIMARY KEY(idCurso)
-);
-
-CREATE TABLE Inscripciones(
-    idInscripcion INT NOT NULL AUTO_INCREMENT,
-    idEstudiante INT NOT NULL,
-    idCurso INT NOT NULL,
-    periodo VARCHAR(20) NOT NULL,
-    estado TINYINT(1) NOT NULL DEFAULT 1,
-    PRIMARY KEY(idInscripcion)
-);
-
--- [NUEVA] La genera el CU-15 en estado PENDIENTE_DE_VALIDAR y el CU-18 la
--- pasa a VALIDADA. El nombre del estudiante, el curso y el periodo se
--- obtienen con JOIN desde Inscripciones.
-CREATE TABLE Constancias(
-    idConstancia INT NOT NULL AUTO_INCREMENT,
-    idInscripcion INT NOT NULL,
-    folio VARCHAR(20) NOT NULL UNIQUE,
-    fechaEmision DATE NOT NULL,
-    estado ENUM('PENDIENTE_DE_VALIDAR', 'VALIDADA') NOT NULL
-        DEFAULT 'PENDIENTE_DE_VALIDAR',
-    PRIMARY KEY(idConstancia)
 );
 
 -- ---------------------------------------------------------------------
@@ -250,6 +244,12 @@ ADD FOREIGN KEY (idEstudiante) REFERENCES Estudiantes(idEstudiante);
 ALTER TABLE Inscripciones
 ADD FOREIGN KEY (idCurso) REFERENCES Cursos(idCurso);
 
+ALTER TABLE Practicas
+ADD FOREIGN KEY (idAreaEstudiante) REFERENCES AreaEstudiante(idAreaEstudiante);
+
+ALTER TABLE Practicas
+ADD FOREIGN KEY (idResponsable) REFERENCES Usuarios(idUsuario);
+
 ALTER TABLE Constancias
 ADD FOREIGN KEY (idInscripcion) REFERENCES Inscripciones(idInscripcion);
 
@@ -277,8 +277,8 @@ INSERT INTO Personal (idPersona, correo, rolPersonal, especialidad, credenciales
 
 -- [CAMBIO] El segundo tutor es el integrante del personal Maria Hernandez
 INSERT INTO Tutores (idPersonal, nombre, apellidoPaterno, apellidoMaterno, especialidad) VALUES
-    (NULL, 'Roberto', 'Diaz',       'Lopez',   'Medicina Interna'),
-    (3,    'Maria',   'Hernandez',  'Garcia',  'Pediatria');
+    (NULL, 'Roberto', 'Diaz',      'Lopez',  'Medicina Interna'),
+    (3,    'Maria',   'Hernandez', 'Garcia', 'Pediatria');
 
 INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNacimiento, sexo, telefono) VALUES
     (4, 1, 'S24000001', 1, '1998-05-14', 'MASCULINO', '2281234567');
@@ -304,14 +304,14 @@ INSERT INTO Guardias (nombre, descripcion, horario, estaActiva) VALUES
     ('Quirofano', 'Apoyo en cirugias programadas', 'Sabado y Domingo 08:00-14:00', 1);
 
 -- [NUEVO] Cursos, inscripciones y constancias de ejemplo (CU-18)
-INSERT INTO Cursos (nombre, descripcion, horario, estado) VALUES
+INSERT INTO Cursos (nombre, descripcion, horario, estaActivo) VALUES
     ('Reanimacion cardiopulmonar', 'Curso basico de RCP', 'Sabados 09:00-13:00', 1),
     ('Manejo de via aerea',        'Curso de intubacion',  'Viernes 10:00-14:00', 1);
 
-INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, estado) VALUES
+INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, estaActiva) VALUES
     (1, 1, '2026-A', 1),
     (1, 2, '2026-A', 1);
 
-INSERT INTO Constancias (idInscripcion, folio, fechaEmision, estado) VALUES
-    (1, 'CONS-0001', '2026-11-20', 'PENDIENTE_DE_VALIDAR'),
-    (2, 'CONS-0002', '2026-11-21', 'VALIDADA');
+INSERT INTO Constancias (idInscripcion, folio, fechaEmision, nombreCurso, nombreEstudiante, periodo, estado, estadoValidacion) VALUES
+    (1, 'CONS-0001', '2026-11-20', 'Reanimacion cardiopulmonar', 'Luis Ramirez Torres', '2026-A', 'VALIDA', 'PENDIENTE_DE_VALIDAR'),
+    (2, 'CONS-0002', '2026-11-21', 'Manejo de via aerea',        'Luis Ramirez Torres', '2026-A', 'VALIDA', 'VALIDADA');

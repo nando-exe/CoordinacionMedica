@@ -1,7 +1,7 @@
 package coordinacionmedica.controlador;
 
-import coordinacionmedica.modelo.dao.ConstanciaMemoriaDAO;
-import coordinacionmedica.servicio.ConstanciaService;
+import coordinacionmedica.modelo.dao.ConstanciaRevisionMemoriaDAO;
+import coordinacionmedica.servicio.ConstanciaRevisionService;
 import coordinacionmedica.servicio.excepcion.ConfirmacionTransaccionException;
 import coordinacionmedica.servicio.pojo.ConstanciaRevision;
 import coordinacionmedica.servicio.pojo.enumeraciones.EstadoValidacionConstancia;
@@ -52,13 +52,13 @@ public class DetallesConstanciaController implements Initializable {
     @FXML
     private Button btnCerrar;
 
-    private ConstanciaService constanciaService;
+    private ConstanciaRevisionService constanciaService;
     private ConstanciaRevision constancia;
 
     @Override
     public void initialize(URL url, ResourceBundle recursos) {
-        // Al existir la base de datos solo se cambia ConstanciaMemoriaDAO por ConstanciaDAO
-        constanciaService = new ConstanciaService(new ConstanciaMemoriaDAO());
+        // Al existir la base de datos solo se cambia ConstanciaRevisionMemoriaDAO por ConstanciaDAO
+        constanciaService = new ConstanciaRevisionService(new ConstanciaRevisionMemoriaDAO());
     }
 
     /**

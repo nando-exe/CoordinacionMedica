@@ -1,8 +1,8 @@
 package coordinacionmedica.controlador;
 
 import coordinacionmedica.modelo.correo.CorreoSimulado;
-import coordinacionmedica.modelo.dao.PersonalMemoriaDAO;
-import coordinacionmedica.servicio.PersonalService;
+import coordinacionmedica.modelo.dao.GestionPersonalMemoriaDAO;
+import coordinacionmedica.servicio.GestionPersonalService;
 import coordinacionmedica.servicio.excepcion.ConfirmacionTransaccionException;
 import coordinacionmedica.servicio.pojo.IntegrantePersonal;
 import coordinacionmedica.servicio.pojo.enumeraciones.CampoPersonal;
@@ -75,7 +75,7 @@ public class GestionarPersonalController implements Initializable {
     @FXML
     private Button btnDarDeBaja;
 
-    private PersonalService personalService;
+    private GestionPersonalService personalService;
     private IntegrantePersonal personalRegistrado;
     private IntegrantePersonal personalOriginal;
     private String nombreUsuarioEnSesion;
@@ -83,7 +83,7 @@ public class GestionarPersonalController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle recursos) {
         // Al existir la base de datos y el servidor de correo solo se cambian estas dos clases
-        personalService = new PersonalService(new PersonalMemoriaDAO(), new CorreoSimulado());
+        personalService = new GestionPersonalService(new GestionPersonalMemoriaDAO(), new CorreoSimulado());
         cbRol.setItems(FXCollections.observableArrayList(RolPersonal.values()));
         cbRol.valueProperty().addListener((observable, anterior, nuevo) ->
                 habilitarEspecialidadSoloParaTutor(nuevo));
