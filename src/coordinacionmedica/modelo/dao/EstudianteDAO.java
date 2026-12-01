@@ -25,7 +25,7 @@ import java.util.Optional;
  */
 public class EstudianteDAO implements IEstudianteRepository{
 
-    private static final String SELECT_ESTUDIANTE_COMPLETO =
+    static final String SELECT_ESTUDIANTE_COMPLETO =
             "SELECT estudiante.idEstudiante, estudiante.matricula, "
             + "estudiante.anioResidencia, estudiante.fechaNacimiento, estudiante.sexo, "
             + "estudiante.telefono, "
@@ -46,6 +46,9 @@ public class EstudianteDAO implements IEstudianteRepository{
             + "LIMIT 1) "
             + "LEFT JOIN Areas area ON area.idArea = areaEstudiante.idArea ";
 
+    static final String ORDEN_ESTUDIANTE =
+            "ORDER BY persona.apellidoPaterno, persona.apellidoMaterno, persona.nombre";
+
     private static final String CONSULTA_OBTENER_POR_ID =
             SELECT_ESTUDIANTE_COMPLETO
             + "WHERE estudiante.idEstudiante = ?";
@@ -59,7 +62,7 @@ public class EstudianteDAO implements IEstudianteRepository{
             + "WHERE estudiante.matricula LIKE ? "
             + "OR CONCAT_WS(' ', persona.nombre, persona.apellidoPaterno, "
             + "persona.apellidoMaterno) LIKE ? "
-            + "ORDER BY persona.apellidoPaterno, persona.apellidoMaterno, persona.nombre";
+            + ORDEN_ESTUDIANTE;
 
     private static final String CONSULTA_ASIGNAR_TUTOR =
             "UPDATE Estudiantes SET idTutor = ? "
@@ -160,7 +163,7 @@ public class EstudianteDAO implements IEstudianteRepository{
 
     //Metodos auxiliares para mappear pojos
 
-    private Estudiante mapearEstudiante(ResultSet resultado) throws SQLException {
+    static Estudiante mapearEstudiante(ResultSet resultado) throws SQLException {
         Estudiante estudiante = new Estudiante();
         estudiante.setIdEstudiante(resultado.getInt("idEstudiante"));
         estudiante.setPersona(mapearPersona(resultado));
@@ -178,7 +181,7 @@ public class EstudianteDAO implements IEstudianteRepository{
     }
 
     // Devuelve null si el estudiante no tiene ningun area asignada
-    private Area mapearArea(ResultSet resultado) throws SQLException {
+    private static Area mapearArea(ResultSet resultado) throws SQLException {
         int idArea = resultado.getInt("idArea");
         if (resultado.wasNull()) {
             return null;
@@ -190,7 +193,7 @@ public class EstudianteDAO implements IEstudianteRepository{
         return area;
     }
 
-    private Persona mapearPersona(ResultSet resultado) throws SQLException {
+    private static Persona mapearPersona(ResultSet resultado) throws SQLException {
         Persona persona = new Persona();
         persona.setIdPersona(resultado.getInt("idPersona"));
         persona.setIdUsuario(resultado.getInt("idUsuario"));
@@ -200,7 +203,7 @@ public class EstudianteDAO implements IEstudianteRepository{
         return persona;
     }
 
-    private Tutor mapearTutor(ResultSet resultado) throws SQLException {
+    private static Tutor mapearTutor(ResultSet resultado) throws SQLException {
         int idTutor = resultado.getInt("idTutor");
         if (resultado.wasNull()) {
             return null;

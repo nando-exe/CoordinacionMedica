@@ -9,14 +9,12 @@ package coordinacionmedica.servicio.pojo;
  * @author Mgg12
  */
 public class Practica {
-    
-    
 
     public static final float CALIFICACION_MINIMA = 0;
     public static final float CALIFICACION_MAXIMA = 10;
 
-    private int idEstudiante;
-    private int numArea;
+    private int idPractica;
+    private int idAreaEstudiante;
     private float calificacion;
     private String periodo;
     private String fechaRegistro;
@@ -25,30 +23,30 @@ public class Practica {
     public Practica() {
     }
 
-    public Practica(int idEstudiante, int numArea, float calificacion, String periodo,
+    public Practica(int idPractica, int idAreaEstudiante, float calificacion, String periodo,
             String fechaRegistro, int idResponsable) {
-        this.idEstudiante = idEstudiante;
-        this.numArea = numArea;
+        this.idPractica = idPractica;
+        this.idAreaEstudiante = idAreaEstudiante;
         this.calificacion = calificacion;
         this.periodo = periodo;
         this.fechaRegistro = fechaRegistro;
         this.idResponsable = idResponsable;
     }
 
-    public int obtenerIdEstudiante() {
-        return idEstudiante;
+    public int obtenerIdPractica() {
+        return idPractica;
     }
 
-    public void establecerIdEstudiante(int idEstudiante) {
-        this.idEstudiante = idEstudiante;
+    public void establecerIdPractica(int idPractica) {
+        this.idPractica = idPractica;
     }
 
-    public int obtenerNumArea() {
-        return numArea;
+    public int obtenerIdAreaEstudiante() {
+        return idAreaEstudiante;
     }
 
-    public void establecerNumArea(int numArea) {
-        this.numArea = numArea;
+    public void establecerIdAreaEstudiante(int idAreaEstudiante) {
+        this.idAreaEstudiante = idAreaEstudiante;
     }
 
     public float obtenerCalificacion() {
@@ -83,4 +81,3 @@ public class Practica {
         this.idResponsable = idResponsable;
     }
 }
-
