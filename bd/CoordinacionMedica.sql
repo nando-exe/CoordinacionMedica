@@ -3,11 +3,8 @@ DROP DATABASE IF EXISTS CoordinacionMedica;
 CREATE DATABASE CoordinacionMedica;
 USE CoordinacionMedica;
 
--- ---------------------------------------------------------------------
--- Tablas
--- ---------------------------------------------------------------------
 
--- Refleja el POJO Usuario: rol (enum Rol) y estaActivo (boolean)
+-- Tablas
 CREATE TABLE Usuarios(
     idUsuario INT NOT NULL AUTO_INCREMENT,
     nombreUsuario VARCHAR(20) NOT NULL UNIQUE,
@@ -17,7 +14,6 @@ CREATE TABLE Usuarios(
     PRIMARY KEY(idUsuario)
 );
 
--- Ahora la persona es la que se liga al usuario (1:1)
 CREATE TABLE Personas(
     idPersona INT NOT NULL AUTO_INCREMENT,
     idUsuario INT NOT NULL UNIQUE,
@@ -27,14 +23,6 @@ CREATE TABLE Personas(
     PRIMARY KEY(idPersona)
 );
 
--- [CAMBIO] rolPersonal es el rol que elige la Coordinadora en CU-19.
--- Usuarios.rol vale COORDINADORA para rolPersonal COORDINADORA y PERSONAL
--- para ADMINISTRATIVO y TUTOR.
--- correo es UNICO entre todas las cuentas, activas o inactivas (CU-19/20).
--- especialidad solo aplica al TUTOR; para los demas roles queda vacia.
--- credencialesEnviadas indica si el correo con las credenciales ya salio.
--- La clase IntegrantePersonal del codigo se arma con Usuarios + Personas +
--- Personal.
 CREATE TABLE Personal(
     idPersonal INT NOT NULL AUTO_INCREMENT,
     idPersona INT NOT NULL UNIQUE,
@@ -58,11 +46,6 @@ CREATE TABLE Estudiantes(
     PRIMARY KEY(idEstudiante)
 );
 
--- Catalogo de tutores que se asignan a los estudiantes.
--- [CAMBIO] idPersonal liga la fila con el integrante del personal que se
--- registro con rol TUTOR en CU-19 (NULL si el tutor solo existe en el
--- catalogo). Los estudiantes activos de un tutor del personal son los de
--- Estudiantes.idTutor = Tutores.idTutor con Usuarios.estaActivo = 1.
 CREATE TABLE Tutores(
     idTutor INT NOT NULL AUTO_INCREMENT,
     idPersonal INT UNIQUE,
@@ -110,8 +93,6 @@ CREATE TABLE Horarios(
     CHECK (horaSalida > horaEntrada)
 );
 
--- Una fila por dia. horaSalida admite NULL para las asistencias INCOMPLETA.
--- idSupervisor queda NULL hasta que un supervisor la modifica.
 CREATE TABLE Asistencias(
     idAsistencia INT NOT NULL AUTO_INCREMENT,
     idAsignacion INT NOT NULL,
@@ -125,9 +106,7 @@ CREATE TABLE Asistencias(
     CHECK (horaSalida IS NULL OR horaSalida > horaEntrada)
 );
 
--- [NUEVA] Baja logica con estaActiva. La regla "no repetir nombre y horario
--- entre guardias activas" la valida el servicio (MySQL no tiene indice
--- unico parcial).
+
 CREATE TABLE Guardias(
     idGuardia INT NOT NULL AUTO_INCREMENT,
     nombre VARCHAR(80) NOT NULL,
@@ -170,7 +149,6 @@ CREATE TABLE Practicas(
     CHECK (calificacion BETWEEN 0 AND 10)
 );
 
--- Compatible con CU-15 (ConstanciaDAO) y CU-18 (validacion de constancias).
 CREATE TABLE Constancias(
     idConstancia INT NOT NULL AUTO_INCREMENT,
     idInscripcion INT NOT NULL UNIQUE,
@@ -184,9 +162,7 @@ CREATE TABLE Constancias(
     PRIMARY KEY(idConstancia)
 );
 
--- ---------------------------------------------------------------------
 -- Llaves foraneas
--- ---------------------------------------------------------------------
 
 ALTER TABLE Personas
 ADD FOREIGN KEY (idUsuario) REFERENCES Usuarios(idUsuario);
