@@ -121,8 +121,6 @@ public class AsistenciaDAO implements IAsistenciaRepository {
         }
     }
 
-    //Metodos auxiliares para mappear pojos
-
     private Asistencia mapearAsistencia(ResultSet resultado) throws SQLException {
         Asistencia asistencia = new Asistencia();
         asistencia.setIdAsistencia(resultado.getInt("idAsistencia"));
