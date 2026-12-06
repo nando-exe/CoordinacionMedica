@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane id="AnchorPane" prefHeight="530.0" prefWidth="560.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.DetallesEstudianteViewController">
+   <children>
+      <Label layoutX="40.0" layoutY="25.0" text="Detalles del estudiante">
+         <font>
+            <Font size="20.0" />
+         </font>
+      </Label>
+
+      <Label layoutX="40.0" layoutY="85.0" text="Nombre" />
+      <TextField fx:id="tfNombre" editable="false" layoutX="40.0" layoutY="107.0" prefHeight="28.0" prefWidth="220.0" />
+      <Label layoutX="300.0" layoutY="85.0" text="Apellido Paterno" />
+      <TextField fx:id="tfPaterno" editable="false" layoutX="300.0" layoutY="107.0" prefHeight="28.0" prefWidth="220.0" />
+
+      <Label layoutX="40.0" layoutY="150.0" text="Apellido Materno" />
+      <TextField fx:id="tfMaterno" editable="false" layoutX="40.0" layoutY="172.0" prefHeight="28.0" prefWidth="220.0" />
+      <Label layoutX="300.0" layoutY="150.0" text="Matricula" />
+      <TextField fx:id="tdMatricula" editable="false" layoutX="300.0" layoutY="172.0" prefHeight="28.0" prefWidth="220.0" />
+
+      <Label layoutX="40.0" layoutY="215.0" text="Fecha de nacimiento" />
+      <TextField fx:id="tfFechaNaciiento" editable="false" layoutX="40.0" layoutY="237.0" prefHeight="28.0" prefWidth="220.0" />
+      <Label layoutX="300.0" layoutY="215.0" text="Sexo" />
+      <TextField fx:id="tfSexo" editable="false" layoutX="300.0" layoutY="237.0" prefHeight="28.0" prefWidth="220.0" />
+
+      <Label layoutX="40.0" layoutY="280.0" text="Telefono" />
+      <TextField fx:id="tfTelefono" editable="false" layoutX="40.0" layoutY="302.0" prefHeight="28.0" prefWidth="220.0" />
+      <Label layoutX="300.0" layoutY="280.0" text="Nombre de usuario" />
+      <TextField fx:id="tfNombreUsuario" editable="false" layoutX="300.0" layoutY="302.0" prefHeight="28.0" prefWidth="220.0" />
+      <Label layoutX="40.0" layoutY="370.0" text="Asignaciones">
+         <font>
+            <Font name="System Bold" size="13.0" />
+         </font>
+      </Label>
+
+      <Label layoutX="40.0" layoutY="400.0" text="Tutor asignado" />
+      <TextField fx:id="tfTutor" editable="false" layoutX="40.0" layoutY="422.0" prefHeight="28.0" prefWidth="220.0" />
+      <Label layoutX="300.0" layoutY="400.0" text="Area asignada" />
+      <TextField fx:id="tfArea" editable="false" layoutX="300.0" layoutY="422.0" prefHeight="28.0" prefWidth="220.0" />
+
+      <Button layoutX="40.0" layoutY="465.0" mnemonicParsing="false" onAction="#handleBtnAsignarTutor" prefHeight="32.0" prefWidth="220.0" text="Asignar tutor" />
+      <Button layoutX="293.0" layoutY="472.0" mnemonicParsing="false" onAction="#handleBtnAsignarArea" prefHeight="32.0" prefWidth="220.0" text="Asignar area" />
+   </children>
+</AnchorPane>

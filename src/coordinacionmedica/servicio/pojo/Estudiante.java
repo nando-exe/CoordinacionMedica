@@ -108,9 +108,7 @@ public class Estudiante {
     public void setTelefono(String telefono) {
         this.telefono = telefono;
     }
-
-    // Para mostrar los datos de la persona en la tabla con PropertyValueFactory
-
+    // se agregan estos getter y setters para poder mostrarlos en la tabla
     public String getNombre() {
         return persona.getNombre();
     }

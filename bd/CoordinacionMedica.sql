@@ -175,6 +175,41 @@ INSERT INTO Tutores (nombre, apellidoPaterno, apellidoMaterno, especialidad) VAL
 INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNacimiento, sexo, telefono) VALUES
     (4, 1, 'S24000001', 1, '1998-05-14', 'MASCULINO', '2281234567');
 
+-- Mas estudiantes de prueba para visualizar la tabla de consulta
+INSERT INTO Usuarios (nombreUsuario, contrasenia, rol, estaActivo) VALUES
+    ('alopez',     SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('lhernandez', SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('mtorres',    SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('jcastillo',  SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('smendez',    SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('cvega',      SHA2('12345', 256), 'ESTUDIANTE', 1);
+
+INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno)
+    SELECT idUsuario, 'Ana',    'Lopez',     'Garcia'  FROM Usuarios WHERE nombreUsuario = 'alopez'
+    UNION ALL
+    SELECT idUsuario, 'Luis',   'Hernandez', 'Ruiz'    FROM Usuarios WHERE nombreUsuario = 'lhernandez'
+    UNION ALL
+    SELECT idUsuario, 'Maria',  'Torres',    'Diaz'    FROM Usuarios WHERE nombreUsuario = 'mtorres'
+    UNION ALL
+    SELECT idUsuario, 'Jorge',  'Castillo',  'Perez'   FROM Usuarios WHERE nombreUsuario = 'jcastillo'
+    UNION ALL
+    SELECT idUsuario, 'Sofia',  'Mendez',    'Rojas'   FROM Usuarios WHERE nombreUsuario = 'smendez'
+    UNION ALL
+    SELECT idUsuario, 'Carlos', 'Vega',      'Morales' FROM Usuarios WHERE nombreUsuario = 'cvega';
+
+INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNacimiento, sexo, telefono)
+    SELECT p.idPersona, 1, 'S24000002', 1, '1999-03-22', 'FEMENINO',  '2281112233' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'alopez'
+    UNION ALL
+    SELECT p.idPersona, 1, 'S24000003', 1, '1998-11-02', 'MASCULINO', '2281445566' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'lhernandez'
+    UNION ALL
+    SELECT p.idPersona, NULL, 'S23000008', 2, '1997-07-18', 'FEMENINO',  '2281778899' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'mtorres'
+    UNION ALL
+    SELECT p.idPersona, NULL, 'S23000015', 2, '1997-01-30', 'MASCULINO', '2282001122' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'jcastillo'
+    UNION ALL
+    SELECT p.idPersona, 1, 'S24000030', 1, '1999-09-09', 'FEMENINO',  '2282334455' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'smendez'
+    UNION ALL
+    SELECT p.idPersona, NULL, 'S22000004', 3, '1996-12-12', 'MASCULINO', '2282667788' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'cvega';
+
 INSERT INTO Areas (nombre, descripcion) VALUES
     ('Urgencias', 'Area de atencion de urgencias');
 

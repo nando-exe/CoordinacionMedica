@@ -102,11 +102,6 @@ public class AutenticacionViewController implements Initializable {
         }
     }
     
-    /**
-     * Carga el estudiante o el personal segun el rol y llena la sesion.
-     *
-     * @return false si no existe el registro de estudiante o personal del usuario
-     */
     private boolean iniciarSesion(Usuario usuario) throws SQLException {
         int idPersona = usuario.getPersona().getIdPersona();
         Estudiante estudiante = null;

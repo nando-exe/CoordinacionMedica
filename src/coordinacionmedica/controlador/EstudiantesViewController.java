@@ -32,6 +32,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.MouseEvent;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -94,15 +95,9 @@ public class EstudiantesViewController implements Initializable, IObservadorEstu
             Utilidades.generarAlerta("Error", "Error al mostrar la tabla", Alert.AlertType.ERROR);
         }
     }
-
     @Override
     public void obtenerResultadosEstudiante(Estudiante estudiante) {
         cargarEstudiantesTabla();
-        Utilidades.generarAlerta("Estudiante registrado",
-                "Se registro a " + estudiante.getNombre() + " "
-                + estudiante.getApellidoPaterno() + " con matricula "
-                + estudiante.getMatricula(),
-                Alert.AlertType.INFORMATION);
     }
     private void irFormularioEstudiante() {
         try {
@@ -122,6 +117,48 @@ public class EstudiantesViewController implements Initializable, IObservadorEstu
             Utilidades.generarAlerta("Error",
                 "Error al cargar el formulario de estudiante",
                 Alert.AlertType.ERROR);
+        }
+    }
+    private void buscarEstudiante(){
+        try{
+            String busqueda = tftBuscarEstudiante.getText();
+            String criterio = tftBuscarEstudiante.getText();
+            estudiantes = FXCollections.observableArrayList();
+            List <Estudiante> estudiantesBD = estudianteService.buscarEstudiantes(criterio);
+            estudiantes.addAll(estudiantesBD);
+            tblEstudiantes.setItems(estudiantes);
+            lblResultados.setText(estudiantes.size() + " resultados");
+        }catch(SQLException ex){
+            Utilidades.generarAlerta("Error", "Error al realizar la busqueda del estudiante", Alert.AlertType.ERROR);
+        }
+    }
+    @FXML
+    private void handleBtnBuscar(ActionEvent event) {
+        buscarEstudiante();
+    }
+
+    @FXML
+    private void handleClicTablaEstudiante(MouseEvent event) {
+        Estudiante estudianteSeleccion = tblEstudiantes.getSelectionModel().getSelectedItem();
+        if(event.getClickCount() == 2 &&  estudianteSeleccion != null ){
+            irDetallesEstudiante(estudianteSeleccion);
+        }
+    }
+    private void irDetallesEstudiante(Estudiante estudianteSeleccion){
+        try{
+            FXMLLoader loader = new FXMLLoader(
+            CoordinacionMedica.class.getResource("vista/DetallesEstudianteView.fxml"));
+            Parent vista = loader.load();
+            DetallesEstudianteViewController controlador = loader.getController();
+            controlador.inicializarInformacion(estudianteSeleccion);
+            Scene escena = new Scene (vista);
+            Stage escenario = new Stage();
+            escenario.setScene(escena);
+            escenario.setTitle("Detalles del estudiante");
+            escenario.initModality(Modality.APPLICATION_MODAL);
+            escenario.showAndWait();
+        }catch(IOException ex){
+            Utilidades.generarAlerta("Error", "Error al cargar los detalles del estudiante", Alert.AlertType.ERROR);
         }
     }
 }

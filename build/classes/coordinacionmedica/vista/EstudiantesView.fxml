@@ -75,13 +75,13 @@
          </font>
       </Label>
       <TextField fx:id="tftBuscarEstudiante" layoutX="220.0" layoutY="174.0" prefHeight="30.0" prefWidth="590.0" promptText="Matricula o nombre" />
-      <Button fx:id="btnBuscar" defaultButton="true" layoutX="820.0" layoutY="174.0" mnemonicParsing="false" prefHeight="30.0" prefWidth="110.0" text="Buscar" />
+      <Button fx:id="btnBuscar" defaultButton="true" layoutX="820.0" layoutY="174.0" mnemonicParsing="false" onAction="#handleBtnBuscar" prefHeight="30.0" prefWidth="110.0" text="Buscar" />
       <Label layoutX="220.0" layoutY="222.0" text="Resultados de la búsqueda">
          <font>
             <Font name="System Bold" size="12.0" />
          </font>
       </Label>
-      <TableView fx:id="tblEstudiantes" layoutX="220.0" layoutY="245.0" prefHeight="460.0" prefWidth="710.0">
+      <TableView fx:id="tblEstudiantes" layoutX="220.0" layoutY="245.0" onMouseClicked="#handleClicTablaEstudiante" prefHeight="460.0" prefWidth="710.0">
          <columns>
             <TableColumn fx:id="colIdEstudiante" prefWidth="60.0" text="ID" />
             <TableColumn fx:id="colMatricula" prefWidth="130.0" text="Matrícula" />
