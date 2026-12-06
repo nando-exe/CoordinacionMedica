@@ -108,4 +108,18 @@ public class Estudiante {
     public void setTelefono(String telefono) {
         this.telefono = telefono;
     }
+
+    // Para mostrar los datos de la persona en la tabla con PropertyValueFactory
+
+    public String getNombre() {
+        return persona.getNombre();
+    }
+
+    public String getApellidoPaterno() {
+        return persona.getApellidoPaterno();
+    }
+
+    public String getApellidoMaterno() {
+        return persona.getApellidoMaterno();
+    }
 }

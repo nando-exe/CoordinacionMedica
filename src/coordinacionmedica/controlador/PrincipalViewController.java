@@ -67,6 +67,6 @@ public class PrincipalViewController implements Initializable {
         Utilidades.generarAlerta("Error",
             "Error al cargar la ventana de estudiantes",
             Alert.AlertType.ERROR);
+        }
     }
-}
 }

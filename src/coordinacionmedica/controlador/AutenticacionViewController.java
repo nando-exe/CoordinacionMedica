@@ -40,7 +40,7 @@ import javafx.stage.Stage;
  * @author andre
  */
 public class AutenticacionViewController implements Initializable {
-
+    
     @FXML
     private Label lblErrorUsuario;
     @FXML
