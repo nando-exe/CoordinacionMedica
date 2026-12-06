@@ -67,4 +67,9 @@ public class Curso {
     public void setEstaActivo(boolean estaActivo) {
         this.estaActivo = estaActivo;
     }
+
+    @Override
+    public String toString() {
+        return nombre;
+    }
 }

@@ -170,6 +170,16 @@ CREATE TABLE Practicas(
     CHECK (calificacion BETWEEN 0 AND 10)
 );
 
+CREATE TABLE Calificaciones(
+    idCalificacion INT NOT NULL AUTO_INCREMENT,
+    idInscripcion INT NOT NULL UNIQUE,
+    calificacion DECIMAL(4, 2) NOT NULL,
+    fechaRegistro DATE NOT NULL,
+    idResponsable INT NOT NULL,
+    PRIMARY KEY(idCalificacion),
+    CHECK (calificacion BETWEEN 0 AND 10)
+);
+
 -- Compatible con CU-15 (ConstanciaDAO) y CU-18 (validacion de constancias).
 CREATE TABLE Constancias(
     idConstancia INT NOT NULL AUTO_INCREMENT,
@@ -231,6 +241,12 @@ ALTER TABLE Practicas
 ADD FOREIGN KEY (idAreaEstudiante) REFERENCES AreaEstudiante(idAreaEstudiante);
 
 ALTER TABLE Practicas
+ADD FOREIGN KEY (idResponsable) REFERENCES Usuarios(idUsuario);
+
+ALTER TABLE Calificaciones
+ADD FOREIGN KEY (idInscripcion) REFERENCES Inscripciones(idInscripcion);
+
+ALTER TABLE Calificaciones
 ADD FOREIGN KEY (idResponsable) REFERENCES Usuarios(idUsuario);
 
 ALTER TABLE Constancias

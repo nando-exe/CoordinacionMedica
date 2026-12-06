@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane id="AnchorPane" prefHeight="540.0" prefWidth="780.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.ActualizarCursoController">
+   <children>
+      <Label layoutX="24.0" layoutY="18.0" text="Actualizar datos de curso">
+         <font>
+            <Font name="System Bold" size="18.0" />
+         </font>
+      </Label>
+      <TextField fx:id="txtBuscar" layoutX="24.0" layoutY="56.0" prefHeight="28.0" prefWidth="320.0" promptText="Buscar curso por nombre..." />
+      <Button fx:id="btnBuscar" layoutX="356.0" layoutY="56.0" mnemonicParsing="false" onAction="#buscarCursos" prefHeight="28.0" prefWidth="90.0" text="Buscar" />
+      <TableView fx:id="tblCursos" layoutX="24.0" layoutY="96.0" prefHeight="210.0" prefWidth="732.0">
+        <columns>
+          <TableColumn fx:id="colNombre" prefWidth="190.0" text="Nombre" />
+          <TableColumn fx:id="colDescripcion" prefWidth="280.0" text="Descripcion" />
+          <TableColumn fx:id="colHorario" prefWidth="170.0" text="Horario" />
+          <TableColumn fx:id="colEstado" prefWidth="90.0" text="Estado" />
+        </columns>
+      </TableView>
+      <Label layoutX="24.0" layoutY="322.0" text="Nombre del curso:" />
+      <TextField fx:id="txtNombre" layoutX="24.0" layoutY="344.0" prefHeight="28.0" prefWidth="340.0" />
+      <Label layoutX="390.0" layoutY="322.0" text="Horario:" />
+      <TextField fx:id="txtHorario" layoutX="390.0" layoutY="344.0" prefHeight="28.0" prefWidth="366.0" />
+      <Label layoutX="24.0" layoutY="382.0" text="Descripcion:" />
+      <TextArea fx:id="txtDescripcion" layoutX="24.0" layoutY="404.0" prefHeight="72.0" prefWidth="732.0" wrapText="true" />
+      <Button fx:id="btnCancelar" layoutX="548.0" layoutY="492.0" mnemonicParsing="false" onAction="#cancelarOperacion" prefHeight="30.0" prefWidth="98.0" text="Cancelar" />
+      <Button fx:id="btnGuardar" layoutX="658.0" layoutY="492.0" mnemonicParsing="false" onAction="#guardarCurso" prefHeight="30.0" prefWidth="98.0" text="Guardar" />
+   </children>
+</AnchorPane>

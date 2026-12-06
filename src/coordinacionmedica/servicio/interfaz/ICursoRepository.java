@@ -18,9 +18,13 @@ public interface ICursoRepository {
 
     public List<Curso> consultarCursosActivos() throws SQLException;
 
+    public List<Curso> buscarCursosPorNombre(String nombre) throws SQLException;
+
     public boolean existeNombreCurso(String nombre, int idCursoActual) throws SQLException;
 
     public int contarEstudiantesInscritos(int idCurso) throws SQLException;
 
     public void actualizarCurso(Curso curso) throws SQLException;
+
+    public void darDeBajaCurso(int idCurso) throws SQLException;
 }

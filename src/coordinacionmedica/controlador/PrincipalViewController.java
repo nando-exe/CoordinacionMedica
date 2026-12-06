@@ -48,6 +48,16 @@ public class PrincipalViewController implements Initializable {
     private Button btnGestionarPersonal;
     @FXML
     private Button btnValidarConstancias;
+    @FXML
+    private Button btnActualizarCurso;
+    @FXML
+    private Button btnAsignarCurso;
+    @FXML
+    private Button btnEliminarCurso;
+    @FXML
+    private Button btnAsignarCalificaciones;
+    @FXML
+    private Button btnEstadisticas;
     /**
      * Initializes the controller class.
      */
@@ -59,11 +69,17 @@ public class PrincipalViewController implements Initializable {
      public void inicializarInformacion(Usuario usuario){
         this.usuario = usuario;
         boolean esCoordinadora = usuario.getRol() == Rol.COORDINADORA;
+        boolean esPersonalOCoordinadora = esCoordinadora || usuario.getRol() == Rol.PERSONAL;
         btnRegistrarGuardia.setVisible(esCoordinadora);
         btnGestionarGuardias.setVisible(esCoordinadora);
         btnRegistrarPersonal.setVisible(esCoordinadora);
         btnGestionarPersonal.setVisible(esCoordinadora);
         btnValidarConstancias.setVisible(esCoordinadora);
+        btnActualizarCurso.setVisible(esPersonalOCoordinadora);
+        btnAsignarCurso.setVisible(esPersonalOCoordinadora);
+        btnEliminarCurso.setVisible(esPersonalOCoordinadora);
+        btnAsignarCalificaciones.setVisible(esCoordinadora);
+        btnEstadisticas.setVisible(esCoordinadora);
     }
 
     @FXML
@@ -133,6 +149,45 @@ public class PrincipalViewController implements Initializable {
             if (controlador.verificarSiHayConstanciasParaMostrar()) {
                 mostrarVentanaModal(vista, "Validar constancias");
             }
+        } catch (IOException excepcion) {
+            informarErrorAlAbrirPantalla();
+        }
+    }
+
+    @FXML
+    private void abrirActualizarCurso(ActionEvent evento) {
+        abrirVistaModal("/coordinacionmedica/vista/ActualizarCursoView.fxml",
+                "Actualizar datos de curso");
+    }
+
+    @FXML
+    private void abrirAsignarCurso(ActionEvent evento) {
+        abrirVistaModal("/coordinacionmedica/vista/AsignarCursoView.fxml",
+                "Asignar curso a estudiante");
+    }
+
+    @FXML
+    private void abrirEliminarCurso(ActionEvent evento) {
+        abrirVistaModal("/coordinacionmedica/vista/EliminarCursoView.fxml",
+                "Eliminar / Dar de baja curso");
+    }
+
+    @FXML
+    private void abrirAsignarCalificaciones(ActionEvent evento) {
+        abrirVistaModal("/coordinacionmedica/vista/AsignarCalificacionesView.fxml",
+                "Asignar calificaciones");
+    }
+
+    @FXML
+    private void abrirEstadisticas(ActionEvent evento) {
+        abrirVistaModal("/coordinacionmedica/vista/EstadisticasView.fxml",
+                "Generar estadisticas");
+    }
+
+    private void abrirVistaModal(String rutaFxml, String titulo) {
+        try {
+            Parent vista = FXMLLoader.load(getClass().getResource(rutaFxml));
+            mostrarVentanaModal(vista, titulo);
         } catch (IOException excepcion) {
             informarErrorAlAbrirPantalla();
         }

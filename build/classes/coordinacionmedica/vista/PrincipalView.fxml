@@ -4,17 +4,22 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.AnchorPane?>
 
-<AnchorPane id="AnchorPane" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.PrincipalViewController">
+<AnchorPane id="AnchorPane" prefHeight="420.0" prefWidth="640.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.PrincipalViewController">
    <children>
-      <Button layoutX="235.0" layoutY="53.0" mnemonicParsing="false" onAction="#handleEstudiantes" text="Consultar estudiantes" />
-      <Button fx:id="btnRegistrarGuardia" layoutX="235.0" layoutY="90.0" mnemonicParsing="false" onAction="#registrarGuardia" text="Registrar guardia" />
-      <Button fx:id="btnGestionarGuardias" layoutX="235.0" layoutY="127.0" mnemonicParsing="false" onAction="#gestionarGuardias" text="Gestión de guardias" />
-      <Button fx:id="btnRegistrarPersonal" layoutX="235.0" layoutY="164.0" mnemonicParsing="false" onAction="#registrarPersonal" text="Registrar personal" />
-      <Button fx:id="btnGestionarPersonal" layoutX="235.0" layoutY="201.0" mnemonicParsing="false" onAction="#gestionarPersonal" text="Gestión de personal" />
-      <Button fx:id="btnValidarConstancias" layoutX="235.0" layoutY="238.0" mnemonicParsing="false" onAction="#validarConstancias" text="Validar constancias" />
-      <Label fx:id="lblMatricula" layoutX="61.0" layoutY="285.0" text="Matricula" />
-      <Label fx:id="lblNombre" layoutX="61.0" layoutY="310.0" text="Nombre" />
-      <Label fx:id="respuesta" layoutX="61.0" layoutY="340.0" />
-      <Label fx:id="respeuestaaa" layoutX="61.0" layoutY="365.0" />
+      <Button layoutX="60.0" layoutY="53.0" mnemonicParsing="false" onAction="#handleEstudiantes" prefWidth="190.0" text="Consultar estudiantes" />
+      <Button fx:id="btnRegistrarGuardia" layoutX="60.0" layoutY="90.0" mnemonicParsing="false" onAction="#registrarGuardia" prefWidth="190.0" text="Registrar guardia" />
+      <Button fx:id="btnGestionarGuardias" layoutX="60.0" layoutY="127.0" mnemonicParsing="false" onAction="#gestionarGuardias" prefWidth="190.0" text="Gestión de guardias" />
+      <Button fx:id="btnRegistrarPersonal" layoutX="60.0" layoutY="164.0" mnemonicParsing="false" onAction="#registrarPersonal" prefWidth="190.0" text="Registrar personal" />
+      <Button fx:id="btnGestionarPersonal" layoutX="60.0" layoutY="201.0" mnemonicParsing="false" onAction="#gestionarPersonal" prefWidth="190.0" text="Gestión de personal" />
+      <Button fx:id="btnValidarConstancias" layoutX="60.0" layoutY="238.0" mnemonicParsing="false" onAction="#validarConstancias" prefWidth="190.0" text="Validar constancias" />
+      <Button fx:id="btnActualizarCurso" layoutX="350.0" layoutY="53.0" mnemonicParsing="false" onAction="#abrirActualizarCurso" prefWidth="210.0" text="Actualizar curso (CU-11)" />
+      <Button fx:id="btnAsignarCurso" layoutX="350.0" layoutY="90.0" mnemonicParsing="false" onAction="#abrirAsignarCurso" prefWidth="210.0" text="Asignar curso (CU-12)" />
+      <Button fx:id="btnEliminarCurso" layoutX="350.0" layoutY="127.0" mnemonicParsing="false" onAction="#abrirEliminarCurso" prefWidth="210.0" text="Dar de baja curso (CU-13)" />
+      <Button fx:id="btnAsignarCalificaciones" layoutX="350.0" layoutY="164.0" mnemonicParsing="false" onAction="#abrirAsignarCalificaciones" prefWidth="210.0" text="Asignar calificaciones (CU-14)" />
+      <Button fx:id="btnEstadisticas" layoutX="350.0" layoutY="201.0" mnemonicParsing="false" onAction="#abrirEstadisticas" prefWidth="210.0" text="Generar estadisticas (CU-15)" />
+      <Label fx:id="lblMatricula" layoutX="61.0" layoutY="295.0" text="Matricula" />
+      <Label fx:id="lblNombre" layoutX="61.0" layoutY="320.0" text="Nombre" />
+      <Label fx:id="respuesta" layoutX="61.0" layoutY="350.0" />
+      <Label fx:id="respeuestaaa" layoutX="61.0" layoutY="375.0" />
    </children>
 </AnchorPane>
