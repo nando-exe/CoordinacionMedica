@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane id="AnchorPane" prefHeight="600.0" prefWidth="640.0" style="-fx-background-color: #F2F2F2;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.RegistrarAsistenciaViewController">
+   <children>
+      <Label layoutX="30.0" layoutY="25.0" text="Registrar asistencia">
+         <font>
+            <Font name="System Bold" size="20.0" />
+         </font>
+      </Label>
+      <Label fx:id="lblFecha" layoutX="30.0" layoutY="65.0" text="Fecha">
+         <font>
+            <Font size="13.0" />
+         </font>
+      </Label>
+      <Label fx:id="lblHorario" layoutX="30.0" layoutY="88.0" text="Horario" textFill="#555555">
+         <font>
+            <Font size="13.0" />
+         </font>
+      </Label>
+      <Button layoutX="30.0" layoutY="125.0" mnemonicParsing="false" onAction="#handleBtnRegistrarEntrada" prefHeight="35.0" prefWidth="180.0" text="Registrar entrada" />
+      <Button layoutX="225.0" layoutY="125.0" mnemonicParsing="false" onAction="#handleBtnRegistrarSalida" prefHeight="35.0" prefWidth="180.0" text="Registrar salida" />
+      <Separator layoutX="30.0" layoutY="180.0" prefWidth="580.0" />
+      <Label layoutX="30.0" layoutY="195.0" text="Historial de asistencias">
+         <font>
+            <Font name="System Bold" size="14.0" />
+         </font>
+      </Label>
+      <TableView fx:id="tblAsistencias" layoutX="30.0" layoutY="225.0" prefHeight="300.0" prefWidth="580.0">
+        <columns>
+          <TableColumn fx:id="colFecha" prefWidth="145.0" text="Fecha" />
+          <TableColumn fx:id="colEntrada" prefWidth="145.0" text="Hora de entrada" />
+          <TableColumn fx:id="colSalida" prefWidth="145.0" text="Hora de salida" />
+          <TableColumn fx:id="colEstado" prefWidth="143.0" text="Estado" />
+        </columns>
+      </TableView>
+      <Button layoutX="500.0" layoutY="545.0" mnemonicParsing="false" onAction="#handleBtnRegresar" prefHeight="32.0" prefWidth="110.0" text="Regresar" />
+   </children>
+</AnchorPane>
