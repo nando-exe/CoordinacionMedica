@@ -59,7 +59,8 @@
                </font>
             </Label>
             <Label alignment="TOP_LEFT" layoutX="20.0" layoutY="55.0" prefHeight="75.0" prefWidth="230.0" text="Registrar áreas, asignar calificaciones, generar y validar constancias." textFill="#555555" wrapText="true" />
-            <Button layoutX="20.0" layoutY="143.0" mnemonicParsing="false" prefHeight="32.0" prefWidth="230.0" text="Entrar" />
+            <Button layoutX="20.0" layoutY="143.0" mnemonicParsing="false" prefHeight="32.0" prefWidth="110.0" text="Entrar" />
+            <Button fx:id="btnConstancias" layoutX="140.0" layoutY="143.0" mnemonicParsing="false" onAction="#validarConstancias" prefHeight="32.0" prefWidth="110.0" text="Constancias" />
          </children>
       </Pane>
       <Pane layoutX="640.0" layoutY="175.0" prefHeight="195.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
@@ -73,18 +74,19 @@
             <Button layoutX="20.0" layoutY="143.0" mnemonicParsing="false" prefHeight="32.0" prefWidth="230.0" text="Entrar" />
          </children>
       </Pane>
-      <Pane layoutX="190.0" layoutY="400.0" prefHeight="195.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
+      <Pane fx:id="paneGuardias" layoutX="190.0" layoutY="400.0" prefHeight="195.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
          <children>
             <Label layoutX="20.0" layoutY="20.0" text="Gestión de Guardias">
                <font>
                   <Font name="System Bold" size="16.0" />
                </font>
             </Label>
-            <Label alignment="TOP_LEFT" layoutX="20.0" layoutY="55.0" prefHeight="75.0" prefWidth="230.0" text="Registrar, modificar y dar de baja las guardias de los estudiantes." textFill="#555555" wrapText="true" />
-            <Button layoutX="20.0" layoutY="143.0" mnemonicParsing="false" prefHeight="32.0" prefWidth="230.0" text="Entrar" />
+            <Label alignment="TOP_LEFT" layoutX="20.0" layoutY="55.0" prefHeight="75.0" prefWidth="230.0" text="Registrar, modificar y dar de baja guardias." textFill="#555555" wrapText="true" />
+            <Button layoutX="20.0" layoutY="143.0" mnemonicParsing="false" onAction="#registrarGuardia" prefHeight="32.0" prefWidth="110.0" text="Registrar" />
+            <Button layoutX="140.0" layoutY="143.0" mnemonicParsing="false" onAction="#gestionarGuardias" prefHeight="32.0" prefWidth="110.0" text="Gestionar" />
          </children>
       </Pane>
-      <Pane layoutX="490.0" layoutY="400.0" prefHeight="195.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
+      <Pane fx:id="panePersonal" layoutX="490.0" layoutY="400.0" prefHeight="195.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
          <children>
             <Label layoutX="20.0" layoutY="20.0" text="Gestión de Personal">
                <font>
@@ -92,7 +94,8 @@
                </font>
             </Label>
             <Label alignment="TOP_LEFT" layoutX="20.0" layoutY="55.0" prefHeight="75.0" prefWidth="230.0" text="Registrar, modificar y dar de baja al personal administrativo y tutores." textFill="#555555" wrapText="true" />
-            <Button layoutX="20.0" layoutY="143.0" mnemonicParsing="false" prefHeight="32.0" prefWidth="230.0" text="Entrar" />
+            <Button layoutX="20.0" layoutY="143.0" mnemonicParsing="false" onAction="#registrarPersonal" prefHeight="32.0" prefWidth="110.0" text="Registrar" />
+            <Button layoutX="140.0" layoutY="143.0" mnemonicParsing="false" onAction="#gestionarPersonal" prefHeight="32.0" prefWidth="110.0" text="Gestionar" />
          </children>
       </Pane>
       <Label layoutX="40.0" layoutY="715.0" text="Coordinación Médica  ·  Sistema de Gestión Médica" textFill="#888888">

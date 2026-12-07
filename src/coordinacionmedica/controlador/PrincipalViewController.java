@@ -22,6 +22,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -41,6 +42,12 @@ public class PrincipalViewController implements Initializable {
     private Label respuesta;
     @FXML
     private Label respeuestaaa;
+    @FXML
+    private Pane paneGuardias;
+    @FXML
+    private Pane panePersonal;
+    @FXML
+    private Button btnConstancias;
     private Estudiante estudiante;
     /**
      * Initializes the controller class.
@@ -63,6 +70,16 @@ public class PrincipalViewController implements Initializable {
         }else{
             lblRol.setText("Personal");
         }
+        mostrarOpcionesDeCoordinadora(usuario.getRol() == Rol.COORDINADORA);
+    }
+
+    private void mostrarOpcionesDeCoordinadora(boolean esCoordinadora) {
+        paneGuardias.setVisible(esCoordinadora);
+        paneGuardias.setManaged(esCoordinadora);
+        panePersonal.setVisible(esCoordinadora);
+        panePersonal.setManaged(esCoordinadora);
+        btnConstancias.setVisible(esCoordinadora);
+        btnConstancias.setManaged(esCoordinadora);
     }
 
     @FXML
