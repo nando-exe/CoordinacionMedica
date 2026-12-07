@@ -21,7 +21,7 @@
                   <Font name="System Bold" size="13.0" />
                </font>
             </Label>
-            <Label fx:id="lblMatricula" alignment="CENTER_RIGHT" layoutX="560.0" layoutY="29.0" prefWidth="250.0" text="Matricula" textFill="#666666">
+            <Label fx:id="lblRol" alignment="CENTER_RIGHT" layoutX="560.0" layoutY="29.0" prefWidth="250.0" text="Rol" textFill="#666666">
                <font>
                   <Font size="11.0" />
                </font>

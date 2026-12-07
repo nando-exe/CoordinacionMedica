@@ -11,6 +11,8 @@ import coordinacionmedica.servicio.EstudianteService;
 import coordinacionmedica.servicio.interfaz.IObservadorEstudiante;
 import coordinacionmedica.servicio.pojo.Estudiante;
 import coordinacionmedica.servicio.pojo.Personal;
+import coordinacionmedica.servicio.pojo.Usuario;
+import coordinacionmedica.servicio.pojo.enumeraciones.Rol;
 import coordinacionmedica.servicio.sesion.Sesion;
 import coordinacionmedica.utilidades.Utilidades;
 import java.io.IOException;
@@ -63,14 +65,30 @@ public class EstudiantesViewController implements Initializable, IObservadorEstu
     private TableColumn ColMaterno;
     @FXML
     private Label lblResultados;
+    @FXML
+    private Label lblNombre;
+    @FXML
+    private Label lblRol;
     private ObservableList <Estudiante> estudiantes;
     private EstudianteService estudianteService;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         estudianteService = new EstudianteService(new EstudianteDAO(), new UsuarioDAO());
+        mostrarInformacionUsuario();
         configurarColumnasTabla();
         cargarEstudiantesTabla();
+    }
+
+    private void mostrarInformacionUsuario(){
+        Usuario usuario = Sesion.getInstancia().getUsuario();
+        lblNombre.setText(usuario.getPersona().getNombre() + " "
+                + usuario.getPersona().getApellidoPaterno());
+        if(usuario.getRol() == Rol.COORDINADORA){
+            lblRol.setText("Coordinadora");
+        }else{
+            lblRol.setText("Personal");
+        }
     }
 
     @FXML

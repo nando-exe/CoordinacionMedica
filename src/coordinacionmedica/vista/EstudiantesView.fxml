@@ -26,7 +26,16 @@
                   <Font name="System Bold" size="18.0" />
                </font>
             </Label>
-            <Label layoutX="845.0" layoutY="20.0" text="Coordinadora" textFill="#666666" />
+            <Label fx:id="lblNombre" alignment="CENTER_RIGHT" layoutX="680.0" layoutY="10.0" prefWidth="250.0" text="Nombre">
+               <font>
+                  <Font name="System Bold" size="13.0" />
+               </font>
+            </Label>
+            <Label fx:id="lblRol" alignment="CENTER_RIGHT" layoutX="680.0" layoutY="29.0" prefWidth="250.0" text="Rol" textFill="#666666">
+               <font>
+                  <Font size="11.0" />
+               </font>
+            </Label>
          </children>
       </Pane>
       <Pane layoutY="56.0" prefHeight="694.0" prefWidth="200.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC; -fx-border-width: 0 1 0 0;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.topAnchor="56.0">

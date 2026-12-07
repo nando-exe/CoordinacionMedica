@@ -7,6 +7,7 @@ package coordinacionmedica.controlador;
 import coordinacionmedica.CoordinacionMedica;
 import coordinacionmedica.servicio.pojo.Estudiante;
 import coordinacionmedica.servicio.pojo.Usuario;
+import coordinacionmedica.servicio.pojo.enumeraciones.Rol;
 import coordinacionmedica.servicio.sesion.Sesion;
 import coordinacionmedica.utilidades.Utilidades;
 import java.io.IOException;
@@ -32,7 +33,7 @@ import javafx.stage.Stage;
 public class PrincipalViewController implements Initializable {
     private Usuario usuario;
     @FXML
-    private Label lblMatricula;
+    private Label lblRol;
     @FXML
     private Label lblNombre;
     @FXML
@@ -50,6 +51,17 @@ public class PrincipalViewController implements Initializable {
     
      public void inicializarInformacion(Usuario usuario){
         this.usuario = usuario;
+        mostrarInformacion();
+    }
+
+    private void mostrarInformacion(){
+        lblNombre.setText(usuario.getPersona().getNombre() + " "
+                + usuario.getPersona().getApellidoPaterno());
+        if(usuario.getRol() == Rol.COORDINADORA){
+            lblRol.setText("Coordinadora");
+        }else{
+            lblRol.setText("Personal");
+        }
     }
 
     @FXML

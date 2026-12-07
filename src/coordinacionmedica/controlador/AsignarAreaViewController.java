@@ -65,7 +65,7 @@ public class AsignarAreaViewController implements Initializable {
             areas.addAll(areasBD);
             tblAreas.setItems(areas);
         } catch (SQLException ex) {
-            Utilidades.generarAlerta("Error", "Error al cargar las areas", Alert.AlertType.ERROR);
+            Utilidades.generarAlerta("Error", "Error al cargar la ventana de las areas", Alert.AlertType.ERROR);
         }
     }
 
@@ -90,7 +90,7 @@ public class AsignarAreaViewController implements Initializable {
         Area areaSeleccionada = tblAreas.getSelectionModel().getSelectedItem();
         if(areaSeleccionada == null){
             Utilidades.generarAlerta("Selecciona un area",
-                    "Debes seleccionar un area de la tabla", Alert.AlertType.WARNING);
+                    "Por favor, selecciona un area de la tabla", Alert.AlertType.WARNING);
             return;
         }
         if(estudiante.getArea() != null){

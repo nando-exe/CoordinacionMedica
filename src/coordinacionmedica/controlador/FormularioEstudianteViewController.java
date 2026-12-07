@@ -13,6 +13,7 @@ import coordinacionmedica.servicio.pojo.Persona;
 import coordinacionmedica.utilidades.Utilidades;
 import java.net.URL;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -66,7 +67,7 @@ public class FormularioEstudianteViewController implements Initializable {
 
     @FXML
     private void handleBtnGuardarRegistro(ActionEvent event) {
-        if(sonCamposVacios()){
+        if(sonCamposVacios() && esMayorDeEdad() && esAnioResidenciaValido()){
             registrarEstudiante(event);
         }
     }
@@ -162,6 +163,31 @@ public class FormularioEstudianteViewController implements Initializable {
     @FXML
     private void handleBtnCerrar(ActionEvent event) {
         cerrarVentana(event);
+    }
+    private boolean esMayorDeEdad(){
+        LocalDate fechaNacimiento = dpFechaNacimiento.getValue();
+        LocalDate fechaLimite = LocalDate.now().minusYears(18);
+        if(fechaNacimiento.isAfter(fechaLimite)){
+            Utilidades.generarAlerta("Fecha invalida", "El estudiante debe ser mayor a 18 años", Alert.AlertType.WARNING);
+            return false;
+        }
+        return true;
+    }
+
+    private boolean esAnioResidenciaValido(){
+        try{
+            int anioResidencia = Integer.parseInt(tfAnioResidencia.getText());
+            if(anioResidencia < 1 || anioResidencia > 4){
+                Utilidades.generarAlerta("Datos invalidos",
+                        "El año de residencia debe ser un numero del 1 al 4", Alert.AlertType.WARNING);
+                return false;
+            }
+            return true;
+        }catch(NumberFormatException ex){
+            Utilidades.generarAlerta("Datos invalidos",
+                    "El año de residencia debe ser un numero", Alert.AlertType.WARNING);
+            return false;
+        }
     }
 
 }
