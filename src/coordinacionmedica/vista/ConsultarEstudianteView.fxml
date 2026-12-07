@@ -175,14 +175,14 @@
             </VBox>
             <ImageView fitHeight="20.0" fitWidth="22.0" layoutX="165.0" layoutY="645.0" onMouseClicked="#cerrarSesion" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
                <image>
-                  <Image url="@../recursos/cerrar-sesion-icon.png" />
+                  <Image url="@../recurso/cerrar-sesion-icon.png" />
                </image>
             </ImageView>
          </children>
       </Pane>
       <ImageView fitHeight="27.0" fitWidth="30.0" layoutX="220.0" layoutY="68.0" onMouseClicked="#irInicio" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
          <image>
-            <Image url="@../recursos/atras-icon.png" />
+            <Image url="@../recurso/atras-icon.png" />
          </image>
       </ImageView>
       <Label layoutX="220.0" layoutY="95.0" text="Consultar estudiante">
