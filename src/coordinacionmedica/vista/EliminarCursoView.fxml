@@ -7,7 +7,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane id="AnchorPane" prefHeight="460.0" prefWidth="760.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.EliminarCursoController">
+<AnchorPane id="AnchorPane" prefHeight="470.0" prefWidth="760.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.EliminarCursoController">
    <children>
       <Label layoutX="24.0" layoutY="18.0" text="Eliminar / Dar de baja curso">
          <font>
@@ -15,13 +15,14 @@
          </font>
       </Label>
       <Label layoutX="24.0" layoutY="50.0" text="Cursos activos disponibles. Seleccione un curso para darlo de baja logica:" />
-      <TableView fx:id="tblCursosActivos" layoutX="24.0" layoutY="78.0" prefHeight="316.0" prefWidth="712.0">
+      <TableView fx:id="tblCursosActivos" layoutX="24.0" layoutY="78.0" prefHeight="306.0" prefWidth="712.0">
         <columns>
           <TableColumn fx:id="colNombre" prefWidth="190.0" text="Nombre" />
           <TableColumn fx:id="colDescripcion" prefWidth="330.0" text="Descripcion" />
           <TableColumn fx:id="colHorario" prefWidth="190.0" text="Horario" />
         </columns>
       </TableView>
+      <Label fx:id="lblDetalleInscritos" layoutX="24.0" layoutY="416.0" prefWidth="460.0" text="Seleccione un curso para ver sus inscritos." />
       <Button fx:id="btnCerrar" layoutX="516.0" layoutY="410.0" mnemonicParsing="false" onAction="#cerrarVentana" prefHeight="30.0" prefWidth="100.0" text="Cancelar" />
       <Button fx:id="btnDarDeBaja" layoutX="628.0" layoutY="410.0" mnemonicParsing="false" onAction="#darDeBajaCurso" prefHeight="30.0" prefWidth="108.0" text="Dar de baja" />
    </children>

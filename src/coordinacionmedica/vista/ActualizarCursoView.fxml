@@ -9,16 +9,17 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane id="AnchorPane" prefHeight="540.0" prefWidth="780.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.ActualizarCursoController">
+<AnchorPane id="AnchorPane" prefHeight="575.0" prefWidth="780.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.ActualizarCursoController">
    <children>
       <Label layoutX="24.0" layoutY="18.0" text="Actualizar datos de curso">
          <font>
             <Font name="System Bold" size="18.0" />
          </font>
       </Label>
-      <TextField fx:id="txtBuscar" layoutX="24.0" layoutY="56.0" prefHeight="28.0" prefWidth="320.0" promptText="Buscar curso por nombre..." />
-      <Button fx:id="btnBuscar" layoutX="356.0" layoutY="56.0" mnemonicParsing="false" onAction="#buscarCursos" prefHeight="28.0" prefWidth="90.0" text="Buscar" />
-      <TableView fx:id="tblCursos" layoutX="24.0" layoutY="96.0" prefHeight="210.0" prefWidth="732.0">
+      <TextField fx:id="txtBuscar" layoutX="24.0" layoutY="54.0" prefHeight="28.0" prefWidth="320.0" promptText="Buscar curso por nombre..." />
+      <Button fx:id="btnBuscar" layoutX="356.0" layoutY="54.0" mnemonicParsing="false" onAction="#buscarCursos" prefHeight="28.0" prefWidth="90.0" text="Buscar" />
+      <Label fx:id="lblEstadoTabla" layoutX="460.0" layoutY="60.0" prefWidth="296.0" text="" />
+      <TableView fx:id="tblCursos" layoutX="24.0" layoutY="92.0" prefHeight="200.0" prefWidth="732.0">
         <columns>
           <TableColumn fx:id="colNombre" prefWidth="190.0" text="Nombre" />
           <TableColumn fx:id="colDescripcion" prefWidth="280.0" text="Descripcion" />
@@ -26,13 +27,16 @@
           <TableColumn fx:id="colEstado" prefWidth="90.0" text="Estado" />
         </columns>
       </TableView>
-      <Label layoutX="24.0" layoutY="322.0" text="Nombre del curso:" />
-      <TextField fx:id="txtNombre" layoutX="24.0" layoutY="344.0" prefHeight="28.0" prefWidth="340.0" />
-      <Label layoutX="390.0" layoutY="322.0" text="Horario:" />
-      <TextField fx:id="txtHorario" layoutX="390.0" layoutY="344.0" prefHeight="28.0" prefWidth="366.0" />
+      <Label layoutX="24.0" layoutY="306.0" text="Nombre del curso:" />
+      <TextField fx:id="txtNombre" layoutX="24.0" layoutY="326.0" prefHeight="28.0" prefWidth="340.0" />
+      <Label fx:id="lblErrorNombre" layoutX="24.0" layoutY="356.0" prefWidth="340.0" textFill="#c62828" />
+      <Label layoutX="390.0" layoutY="306.0" text="Horario:" />
+      <TextField fx:id="txtHorario" layoutX="390.0" layoutY="326.0" prefHeight="28.0" prefWidth="366.0" />
+      <Label fx:id="lblErrorHorario" layoutX="390.0" layoutY="356.0" prefWidth="366.0" textFill="#c62828" />
       <Label layoutX="24.0" layoutY="382.0" text="Descripcion:" />
-      <TextArea fx:id="txtDescripcion" layoutX="24.0" layoutY="404.0" prefHeight="72.0" prefWidth="732.0" wrapText="true" />
-      <Button fx:id="btnCancelar" layoutX="548.0" layoutY="492.0" mnemonicParsing="false" onAction="#cancelarOperacion" prefHeight="30.0" prefWidth="98.0" text="Cancelar" />
-      <Button fx:id="btnGuardar" layoutX="658.0" layoutY="492.0" mnemonicParsing="false" onAction="#guardarCurso" prefHeight="30.0" prefWidth="98.0" text="Guardar" />
+      <TextArea fx:id="txtDescripcion" layoutX="24.0" layoutY="402.0" prefHeight="80.0" prefWidth="732.0" wrapText="true" />
+      <Label fx:id="lblErrorDescripcion" layoutX="24.0" layoutY="486.0" prefWidth="500.0" textFill="#c62828" />
+      <Button fx:id="btnCancelar" layoutX="548.0" layoutY="522.0" mnemonicParsing="false" onAction="#cancelarOperacion" prefHeight="30.0" prefWidth="98.0" text="Cancelar" />
+      <Button fx:id="btnGuardar" layoutX="658.0" layoutY="522.0" mnemonicParsing="false" onAction="#guardarCurso" prefHeight="30.0" prefWidth="98.0" text="Guardar" />
    </children>
 </AnchorPane>

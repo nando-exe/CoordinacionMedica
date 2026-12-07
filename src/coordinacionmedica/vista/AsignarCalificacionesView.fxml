@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane id="AnchorPane" prefHeight="520.0" prefWidth="780.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.AsignarCalificacionesController">
+<AnchorPane id="AnchorPane" prefHeight="540.0" prefWidth="780.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.AsignarCalificacionesController">
    <children>
       <Label layoutX="24.0" layoutY="18.0" text="Asignar calificaciones de curso">
          <font>
@@ -35,7 +35,8 @@
       <Label layoutX="465.0" layoutY="418.0" text="Calificacion (0 - 10):" />
       <TextField fx:id="txtCalificacion" layoutX="585.0" layoutY="414.0" prefHeight="28.0" prefWidth="75.0" promptText="0 - 10" />
       <Button fx:id="btnAsignarValor" layoutX="668.0" layoutY="414.0" mnemonicParsing="false" onAction="#aplicarCalificacion" prefHeight="28.0" prefWidth="88.0" text="Aplicar" />
-      <Button fx:id="btnCancelar" layoutX="548.0" layoutY="468.0" mnemonicParsing="false" onAction="#cancelarOperacion" prefHeight="30.0" prefWidth="98.0" text="Cancelar" />
-      <Button fx:id="btnGuardar" layoutX="658.0" layoutY="468.0" mnemonicParsing="false" onAction="#guardarCalificaciones" prefHeight="30.0" prefWidth="98.0" text="Guardar" />
+      <Label fx:id="lblErrorCalificacion" layoutX="24.0" layoutY="448.0" prefWidth="500.0" textFill="#c62828" />
+      <Button fx:id="btnCancelar" layoutX="548.0" layoutY="486.0" mnemonicParsing="false" onAction="#cancelarOperacion" prefHeight="30.0" prefWidth="98.0" text="Cancelar" />
+      <Button fx:id="btnGuardar" layoutX="658.0" layoutY="486.0" mnemonicParsing="false" onAction="#guardarCalificaciones" prefHeight="30.0" prefWidth="98.0" text="Guardar" />
    </children>
 </AnchorPane>

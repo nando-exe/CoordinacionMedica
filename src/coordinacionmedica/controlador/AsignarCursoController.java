@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -24,6 +25,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -57,6 +59,8 @@ public class AsignarCursoController implements Initializable {
     @FXML
     private TableColumn<Estudiante, String> colArea;
     @FXML
+    private Label lblSeleccionados;
+    @FXML
     private Button btnCancelar;
     @FXML
     private Button btnAsignar;
@@ -82,13 +86,8 @@ public class AsignarCursoController implements Initializable {
     private void configurarTabla() {
         colMatricula.setCellValueFactory(new PropertyValueFactory<>("matricula"));
         colAnioResidencia.setCellValueFactory(new PropertyValueFactory<>("anioResidencia"));
-        colNombre.setCellValueFactory(celda -> {
-            Estudiante estudiante = celda.getValue();
-            String nombreCompleto = estudiante.getPersona().getNombre() + " "
-                    + estudiante.getPersona().getApellidoPaterno() + " "
-                    + estudiante.getPersona().getApellidoMaterno();
-            return new SimpleStringProperty(nombreCompleto.trim());
-        });
+        colNombre.setCellValueFactory(celda -> new SimpleStringProperty(
+                obtenerNombreCompleto(celda.getValue())));
         colArea.setCellValueFactory(celda -> {
             Estudiante estudiante = celda.getValue();
             String area = (estudiante.getArea() != null)
@@ -96,8 +95,20 @@ public class AsignarCursoController implements Initializable {
             return new SimpleStringProperty(area);
         });
 
+        tblEstudiantes.setPlaceholder(new Label("No se encontraron estudiantes registrados."));
         tblEstudiantes.setItems(listaEstudiantes);
         tblEstudiantes.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        tblEstudiantes.getSelectionModel().getSelectedItems().addListener(
+                (ListChangeListener<Estudiante>) cambio -> lblSeleccionados.setText(
+                        tblEstudiantes.getSelectionModel().getSelectedItems().size()
+                        + " estudiante(s) seleccionado(s)"));
+    }
+
+    private String obtenerNombreCompleto(Estudiante estudiante) {
+        String nombreCompleto = estudiante.getPersona().getNombre() + " "
+                + estudiante.getPersona().getApellidoPaterno() + " "
+                + estudiante.getPersona().getApellidoMaterno();
+        return nombreCompleto.trim();
     }
 
     private void cargarCursosActivos() {
@@ -106,8 +117,15 @@ public class AsignarCursoController implements Initializable {
             cmbCurso.setItems(FXCollections.observableArrayList(cursos));
             if (!cursos.isEmpty()) {
                 cmbCurso.getSelectionModel().selectFirst();
+                btnAsignar.setDisable(false);
+            } else {
+                btnAsignar.setDisable(true);
+                Utilidades.generarAlerta("Sin cursos activos",
+                        "No existen cursos activos disponibles para asignar.",
+                        Alert.AlertType.WARNING);
             }
         } catch (SQLException excepcion) {
+            btnAsignar.setDisable(true);
             Utilidades.generarAlerta("Error", "No se pudieron cargar los cursos activos.",
                     Alert.AlertType.ERROR);
         }
@@ -157,19 +175,29 @@ public class AsignarCursoController implements Initializable {
         try {
             List<Integer> yaInscritos = inscripcionService.obtenerIdsEstudiantesInscritos(
                     curso.getIdCurso(), periodo);
+            StringBuilder nombresRepetidos = new StringBuilder();
+            for (Estudiante estudiante : seleccionados) {
+                if (yaInscritos.contains(estudiante.getIdEstudiante())) {
+                    if (nombresRepetidos.length() > 0) {
+                        nombresRepetidos.append(", ");
+                    }
+                    nombresRepetidos.append(obtenerNombreCompleto(estudiante));
+                }
+            }
+
             int inscritosNuevos = inscripcionService.inscribirEstudiantes(
                     curso.getIdCurso(), periodo, seleccionados);
 
-            int omitidos = seleccionados.size() - inscritosNuevos;
-            if (omitidos > 0 && inscritosNuevos == 0) {
+            /* FA01 - Estudiantes ya inscritos */
+            if (nombresRepetidos.length() > 0 && inscritosNuevos == 0) {
                 Utilidades.generarAlerta("Estudiantes ya inscritos",
-                        "Todos los estudiantes seleccionados ya estaban inscritos en este "
-                        + "curso y periodo.", Alert.AlertType.INFORMATION);
-            } else if (omitidos > 0) {
+                        "Los siguientes estudiantes ya estan inscritos en el curso:\n"
+                        + nombresRepetidos, Alert.AlertType.INFORMATION);
+            } else if (nombresRepetidos.length() > 0) {
                 Utilidades.generarAlerta("Asignacion parcial",
-                        "Se inscribieron " + inscritosNuevos + " estudiante(s). "
-                        + omitidos + " ya estaban inscritos en el curso ("
-                        + yaInscritos.size() + " en total).", Alert.AlertType.INFORMATION);
+                        "Se inscribieron " + inscritosNuevos + " estudiante(s) nuevo(s).\n"
+                        + "Ya estaban inscritos: " + nombresRepetidos,
+                        Alert.AlertType.INFORMATION);
             } else {
                 Utilidades.generarAlerta("Exito",
                         "Se asigno el curso a " + inscritosNuevos

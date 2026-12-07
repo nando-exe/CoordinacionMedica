@@ -22,6 +22,7 @@ import javafx.scene.chart.XYChart;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -57,6 +58,8 @@ public class EstadisticasController implements Initializable {
     @FXML
     private BarChart<String, Number> graficaEstadisticas;
     @FXML
+    private Label lblResumen;
+    @FXML
     private Button btnCerrar;
 
     private EstadisticaService estadisticaService;
@@ -76,16 +79,33 @@ public class EstadisticasController implements Initializable {
         cmbTipoEstadistica.setItems(FXCollections.observableArrayList(
                 "Cursos", "Areas", "Horarios", "Asistencias"));
         cmbTipoEstadistica.getSelectionModel().selectFirst();
+        cmbTipoEstadistica.valueProperty().addListener(
+                (observable, anterior, nuevo) -> actualizarEstadoPeriodo(nuevo));
 
         cmbAnioResidencia.setItems(FXCollections.observableArrayList(
                 "Todos", "1", "2", "3", "4"));
         cmbAnioResidencia.getSelectionModel().selectFirst();
+
+        btnExportar.setDisable(true);
+        actualizarEstadoPeriodo(cmbTipoEstadistica.getValue());
+    }
+
+    private void actualizarEstadoPeriodo(String tipoSeleccionado) {
+        boolean aplicaPeriodo = "Cursos".equals(tipoSeleccionado);
+        txtPeriodo.setDisable(!aplicaPeriodo);
+        if (!aplicaPeriodo) {
+            txtPeriodo.clear();
+            txtPeriodo.setPromptText("Solo aplica a Cursos");
+        } else {
+            txtPeriodo.setPromptText("Ej. 2026-A");
+        }
     }
 
     private void configurarTabla() {
         colCategoria.setCellValueFactory(new PropertyValueFactory<>("categoria"));
         colTotal.setCellValueFactory(new PropertyValueFactory<>("total"));
         colDetalle.setCellValueFactory(new PropertyValueFactory<>("detalle"));
+        tblEstadisticas.setPlaceholder(new Label("No hay estadisticas para mostrar."));
         tblEstadisticas.setItems(listaResultados);
     }
 
@@ -102,14 +122,19 @@ public class EstadisticasController implements Initializable {
 
             listaResultados.setAll(resultados);
             actualizarGrafica(tipo, resultados);
+            btnExportar.setDisable(resultados.isEmpty());
 
             /* FA01 - Sin datos para los filtros */
             if (resultados.isEmpty()) {
+                lblResumen.setText("Sin informacion para los filtros seleccionados.");
                 Utilidades.generarAlerta("Sin resultados",
                         "No hay informacion para los filtros seleccionados.",
                         Alert.AlertType.INFORMATION);
+            } else {
+                lblResumen.setText("Registros encontrados: " + resultados.size());
             }
         } catch (SQLException excepcion) {
+            btnExportar.setDisable(true);
             Utilidades.generarAlerta("Error", "Error en la conexion de la base de datos.",
                     Alert.AlertType.ERROR);
         }

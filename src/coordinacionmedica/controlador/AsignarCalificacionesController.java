@@ -37,6 +37,8 @@ import javafx.stage.Stage;
  */
 public class AsignarCalificacionesController implements Initializable {
 
+    private static final String ESTILO_CAMPO_ERROR = "-fx-border-color: #c62828;";
+
     @FXML
     private ComboBox<Curso> cmbCurso;
     @FXML
@@ -61,6 +63,8 @@ public class AsignarCalificacionesController implements Initializable {
     private TextField txtCalificacion;
     @FXML
     private Button btnAsignarValor;
+    @FXML
+    private Label lblErrorCalificacion;
     @FXML
     private Button btnCancelar;
     @FXML
@@ -97,6 +101,8 @@ public class AsignarCalificacionesController implements Initializable {
             return new SimpleStringProperty(fecha != null ? fecha : "-");
         });
 
+        tblCalificaciones.setPlaceholder(new Label(
+                "No hay estudiantes inscritos para el curso y anio seleccionados."));
         tblCalificaciones.setItems(listaCalificaciones);
         tblCalificaciones.getSelectionModel().selectedItemProperty().addListener(
                 (observable, anterior, nuevo) -> mostrarEstudianteSeleccionado(nuevo));
@@ -115,6 +121,9 @@ public class AsignarCalificacionesController implements Initializable {
             if (!cursos.isEmpty()) {
                 cmbCurso.getSelectionModel().selectFirst();
                 cargarListaEstudiantes();
+            } else {
+                btnCargar.setDisable(true);
+                btnGuardar.setDisable(true);
             }
         } catch (SQLException excepcion) {
             Utilidades.generarAlerta("Error", "No se pudieron cargar los cursos.",
@@ -124,14 +133,27 @@ public class AsignarCalificacionesController implements Initializable {
 
     private void mostrarEstudianteSeleccionado(Calificacion calificacion) {
         filaSeleccionada = calificacion;
+        limpiarErrorCalificacion();
         if (calificacion == null) {
             lblEstudianteSeleccionado.setText("Ninguno");
             txtCalificacion.clear();
             return;
         }
-        lblEstudianteSeleccionado.setText(calificacion.getNombreEstudiante());
+        String etiquetaModo = (calificacion.getValor() != null)
+                ? " (Editando calificacion)" : " (Nueva)";
+        lblEstudianteSeleccionado.setText(calificacion.getNombreEstudiante() + etiquetaModo);
         txtCalificacion.setText(calificacion.getValor() != null
                 ? String.valueOf(calificacion.getValor()) : "");
+    }
+
+    private void limpiarErrorCalificacion() {
+        txtCalificacion.setStyle("");
+        lblErrorCalificacion.setText("");
+    }
+
+    private void marcarErrorCalificacion(String mensaje) {
+        txtCalificacion.setStyle(ESTILO_CAMPO_ERROR);
+        lblErrorCalificacion.setText(mensaje);
     }
 
     @FXML
@@ -149,6 +171,7 @@ public class AsignarCalificacionesController implements Initializable {
             List<Calificacion> registros = calificacionService.obtenerCalificacionesPorCurso(
                     curso.getIdCurso(), anio);
             listaCalificaciones.setAll(registros);
+            btnGuardar.setDisable(registros.isEmpty());
         } catch (SQLException excepcion) {
             Utilidades.generarAlerta("Error", "Error al cargar los estudiantes inscritos.",
                     Alert.AlertType.ERROR);
@@ -171,28 +194,25 @@ public class AsignarCalificacionesController implements Initializable {
                     Alert.AlertType.WARNING);
             return;
         }
+        limpiarErrorCalificacion();
         String textoValor = txtCalificacion.getText() != null
                 ? txtCalificacion.getText().trim() : "";
         /* FA01 - Calificación inválida */
         if (textoValor.isEmpty()) {
-            Utilidades.generarAlerta("Calificacion invalida",
-                    "Ingrese una calificacion entre 0 y 10.", Alert.AlertType.WARNING);
+            marcarErrorCalificacion("Ingrese una calificacion numerica entre 0 y 10.");
             return;
         }
         try {
             double valor = Double.parseDouble(textoValor);
             if (!calificacionService.esCalificacionValida(valor)) {
-                Utilidades.generarAlerta("Calificacion invalida",
-                        "La calificacion debe estar entre 0 y 10.", Alert.AlertType.WARNING);
+                marcarErrorCalificacion("La calificacion debe estar entre 0 y 10.");
                 return;
             }
             filaSeleccionada.setValor(valor);
             filaSeleccionada.setFechaRegistro(LocalDate.now().toString());
             tblCalificaciones.refresh();
         } catch (NumberFormatException excepcion) {
-            Utilidades.generarAlerta("Calificacion invalida",
-                    "La calificacion debe ser un valor numerico valido.",
-                    Alert.AlertType.WARNING);
+            marcarErrorCalificacion("La calificacion debe ser un valor numerico valido.");
         }
     }
 
