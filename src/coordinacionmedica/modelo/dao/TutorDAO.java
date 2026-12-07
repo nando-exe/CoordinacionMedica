@@ -21,8 +21,14 @@ import java.util.List;
 public class TutorDAO implements ITutorRepository {
 
     private static final String CONSULTA_OBTENER_TUTORES =
-            "SELECT idTutor, nombre, apellidoPaterno, apellidoMaterno, especialidad "
-            + "FROM Tutores ORDER BY nombre, apellidoPaterno";
+            "SELECT tutor.idTutor, tutor.nombre, tutor.apellidoPaterno, "
+            + "tutor.apellidoMaterno, tutor.especialidad FROM Tutores tutor "
+            + "LEFT JOIN Personal personal ON personal.idPersonal = tutor.idPersonal "
+            + "LEFT JOIN Personas persona ON persona.idPersona = personal.idPersona "
+            + "LEFT JOIN Usuarios usuario ON usuario.idUsuario = persona.idUsuario "
+            + "WHERE tutor.idPersonal IS NULL "
+            + "OR (personal.rolPersonal = 'TUTOR' AND usuario.estaActivo = 1) "
+            + "ORDER BY tutor.nombre, tutor.apellidoPaterno";
 
     @Override
     public List<Tutor> obtenerTutores() throws SQLException {

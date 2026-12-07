@@ -1,7 +1,7 @@
 package coordinacionmedica.controlador;
 
 import coordinacionmedica.modelo.correo.CorreoSimulado;
-import coordinacionmedica.modelo.dao.PersonalMemoriaDAO;
+import coordinacionmedica.modelo.dao.GestionPersonalDAO;
 import coordinacionmedica.servicio.PersonalService;
 import coordinacionmedica.servicio.pojo.IntegrantePersonal;
 import coordinacionmedica.utilidades.Utilidades;
@@ -54,7 +54,7 @@ public class ListadoPersonalController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle recursos) {
         // Al existir la base de datos y el servidor de correo solo se cambian estas dos clases
-        personalService = new PersonalService(new PersonalMemoriaDAO(), new CorreoSimulado());
+        personalService = new PersonalService(new GestionPersonalDAO(), new CorreoSimulado());
         configurarColumnas();
         cargarPersonal();
     }

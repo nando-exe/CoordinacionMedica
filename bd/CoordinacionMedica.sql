@@ -573,3 +573,22 @@ INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, horaSalida, estado)
     CROSS JOIN (SELECT '2026-11-30' AS fecha, '08:57' AS entrada UNION ALL SELECT '2026-12-01', '09:02'
                 UNION ALL SELECT '2026-12-02', '08:55' UNION ALL SELECT '2026-12-03', '09:01') f
     WHERE e.matricula = 'S24000002';
+
+-- ---------------------------------------------------------------------
+-- Cursos de ejemplo (CU-11 a CU-15)
+-- ---------------------------------------------------------------------
+INSERT INTO Cursos (nombre, descripcion, horario, estaActivo) VALUES
+    ('Primeros auxilios', 'Atencion inmediata de emergencias basicas', 'Lunes y miercoles 10:00-12:00', 1),
+    ('Reanimacion cardiopulmonar', 'Tecnicas de RCP en adultos y pediatria', 'Martes y jueves 09:00-11:00', 1),
+    ('Bioseguridad hospitalaria', 'Manejo de riesgos biologicos y residuos', 'Viernes 08:00-12:00', 1),
+    ('Curso anterior (inactivo)', 'Curso dado de baja, solo para pruebas', 'Sabado 09:00-11:00', 0);
+
+INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, estaActiva)
+    SELECT e.idEstudiante, c.idCurso, '2026-A', 1
+    FROM Estudiantes e JOIN Cursos c ON c.nombre = 'Primeros auxilios'
+    WHERE e.matricula IN ('S24000001', 'S24000002');
+
+INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, estaActiva)
+    SELECT e.idEstudiante, c.idCurso, '2026-A', 1
+    FROM Estudiantes e JOIN Cursos c ON c.nombre = 'Reanimacion cardiopulmonar'
+    WHERE e.matricula = 'S24000003';
