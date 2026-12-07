@@ -5,12 +5,7 @@ import coordinacionmedica.servicio.pojo.Asignacion;
 import java.time.LocalDate;
 import java.util.Optional;
 
-/**
- * Repositorio falso para las pruebas: no usa la base de datos,
- * regresa la asignacion que se le indique (o ninguna).
- *
- * @author andre
- */
+
 public class AsignacionRepositoryFalso implements IAsignacionRepository {
     private Asignacion asignacion;
 
