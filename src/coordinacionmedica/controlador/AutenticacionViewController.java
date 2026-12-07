@@ -40,7 +40,7 @@ import javafx.stage.Stage;
  * @author andre
  */
 public class AutenticacionViewController implements Initializable {
-    
+
     @FXML
     private Label lblErrorUsuario;
     @FXML
@@ -102,6 +102,11 @@ public class AutenticacionViewController implements Initializable {
         }
     }
     
+    /**
+     * Carga el estudiante o el personal segun el rol y llena la sesion.
+     *
+     * @return false si no existe el registro de estudiante o personal del usuario
+     */
     private boolean iniciarSesion(Usuario usuario) throws SQLException {
         int idPersona = usuario.getPersona().getIdPersona();
         Estudiante estudiante = null;
@@ -140,18 +145,10 @@ public class AutenticacionViewController implements Initializable {
     private void irPantallaPrincipal(Usuario usuario ){
         try{
             Stage escenario = (Stage) tftUsuario.getScene().getWindow();
-            Parent vista;
-            if(usuario.getRol() == Rol.ESTUDIANTE){
-                FXMLLoader loader = new FXMLLoader(CoordinacionMedica.class.getResource("vista/PrincipalEstudianteView.fxml"));
-                vista = loader.load();
-                PrincipalEstudianteViewController controlador = loader.getController();
-                controlador.inicializarInformacion(usuario);
-            }else{
-                FXMLLoader loader = new FXMLLoader(CoordinacionMedica.class.getResource("vista/PrincipalView.fxml"));
-                vista = loader.load();
-                PrincipalViewController controlador = loader.getController();
-                controlador.inicializarInformacion(usuario);
-            }
+            FXMLLoader loader = new FXMLLoader(CoordinacionMedica.class.getResource("vista/PrincipalView.fxml"));
+            Parent vista = loader.load();
+            PrincipalViewController controlador = loader.getController();
+            controlador.inicializarInformacion(usuario);
             Scene escena = new Scene(vista);
             escenario.setScene(escena);
             escenario.setTitle("Coordinacion Medica");

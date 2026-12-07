@@ -41,13 +41,9 @@ public class EstudianteService {
     public boolean asignarTutor(int idEstudiante, int idTutor) throws SQLException {
         return estudianteRepository.asignarTutor(idEstudiante, idTutor);
     }
-    // SI el campo de busqueda es vacio, se regresan todos los estudiantes registrados
+
     public List<Estudiante> buscarEstudiantes(String criterio) throws SQLException {
         return estudianteRepository.buscarEstudiantes(criterio);
-    }
-
-    public List<Estudiante> obtenerEstudiantes() throws SQLException {
-        return estudianteRepository.buscarEstudiantes("");
     }
 
     public boolean asignarArea(int idEstudiante, int idArea) throws SQLException {
@@ -57,6 +53,16 @@ public class EstudianteService {
     public boolean existeMatricula(String matricula) throws SQLException {
         return estudianteRepository.existeMatricula(matricula);
     }
+
+    /**
+     * Registra al estudiante junto con su usuario y su persona. El nombre de usuario
+     * se genera (jperez, jperez2...) y la contrasenia se guarda cifrada.
+     *
+     * @param contrasenia contrasenia capturada por la coordinadora, sin cifrar
+     * @param estudiante datos del estudiante, con su persona (nombre y apellidos)
+     * @return el estudiante con los ids generados; el nombre de usuario se consulta
+     *         con UsuarioService.obtenerNombreUsuario(persona.getIdUsuario())
+     */
     public Estudiante registrarEstudiante(String contrasenia, Estudiante estudiante) throws SQLException {
         Persona persona = estudiante.getPersona();
         String base = GeneradorNombreUsuario.generarBase(persona.getNombre(),

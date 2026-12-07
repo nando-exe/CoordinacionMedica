@@ -66,8 +66,4 @@ public class Tutor {
     public void setEspecialidad(String especialidad) {
         this.especialidad = especialidad;
     }
-
-    public String getNombreCompleto() {
-        return nombre + " " + apellidoPaterno;
-    }
 }

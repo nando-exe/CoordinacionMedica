@@ -75,6 +75,10 @@ public class AsignacionDAO implements IAsignacionRepository {
             }
         }
     }
+    
+    
+    
+    
     private Asignacion mapearAsignacion(ResultSet resultado) throws SQLException {
         Asignacion asignacion = new Asignacion();
         asignacion.setIdAsignacion(resultado.getInt("idAsignacion"));

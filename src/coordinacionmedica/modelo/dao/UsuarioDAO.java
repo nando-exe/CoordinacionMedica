@@ -33,7 +33,7 @@ public class UsuarioDAO implements IUsuarioRepository {
             SELECT_USUARIO_CON_PERSONA
             + "WHERE usuario.nombreUsuario = ? AND usuario.contrasenia = ?";
 
-    
+    // La base exacta (jperez) o la base seguida de numeros (jperez2, jperez3...)
     private static final String CONSULTA_NOMBRES_SIMILARES =
             "SELECT nombreUsuario FROM Usuarios "
             + "WHERE nombreUsuario = ? OR nombreUsuario REGEXP ?";
