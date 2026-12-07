@@ -67,7 +67,7 @@ public class FormularioEstudianteViewController implements Initializable {
 
     @FXML
     private void handleBtnGuardarRegistro(ActionEvent event) {
-        if(sonCamposVacios() && esMayorDeEdad() && esAnioResidenciaValido()){
+        if(sonCamposVacios() && esMayorDeEdad() && esAnioResidenciaValido() && esTelefonoValido()){
             registrarEstudiante(event);
         }
     }
@@ -188,6 +188,16 @@ public class FormularioEstudianteViewController implements Initializable {
                     "El año de residencia debe ser un numero", Alert.AlertType.WARNING);
             return false;
         }
+    }
+
+    private boolean esTelefonoValido(){
+        if(!tfTelefono.getText().matches("[0-9]{10}")){
+            Utilidades.generarAlerta("Telefono invalido",
+                    "El telefono debe tener 10 numeros, sin espacios ni guiones",
+                    Alert.AlertType.WARNING);
+            return false;
+        }
+        return true;
     }
 
 }
