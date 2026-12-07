@@ -64,7 +64,8 @@ public class DetallesEstudianteViewController implements Initializable {
     }    
     public void inicializarInformacion(Estudiante estudiante){
         this.estudiante = estudiante;
-        mostrarInformacion();
+        // Se consulta la BD para no mostrar una copia desactualizada del estudiante
+        recargarEstudiante();
     }
     private void mostrarInformacion(){
         tfNombre.setText(estudiante.getNombre());
@@ -162,12 +163,12 @@ public class DetallesEstudianteViewController implements Initializable {
                     estudianteService.obtenerEstudiante(estudiante.getIdEstudiante());
             if(estudianteActualizado.isPresent()){
                 estudiante = estudianteActualizado.get();
-                mostrarInformacion();
             }
         }catch(SQLException ex){
             Utilidades.generarAlerta("Error",
                 "No se pudo actualizar la informacion del estudiante", Alert.AlertType.ERROR);
         }
+        mostrarInformacion();
     }
 
     @FXML

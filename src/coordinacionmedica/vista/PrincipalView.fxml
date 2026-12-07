@@ -9,18 +9,6 @@
 
 <AnchorPane id="AnchorPane" prefHeight="750.0" prefWidth="950.0" style="-fx-background-color: #F2F2F2;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.PrincipalViewController">
    <children>
-<<<<<<< HEAD
-      <Button layoutX="235.0" layoutY="53.0" mnemonicParsing="false" onAction="#handleEstudiantes" text="Consultar estudiantes" />
-      <Button fx:id="btnRegistrarGuardia" layoutX="235.0" layoutY="90.0" mnemonicParsing="false" onAction="#registrarGuardia" text="Registrar guardia" />
-      <Button fx:id="btnGestionarGuardias" layoutX="235.0" layoutY="127.0" mnemonicParsing="false" onAction="#gestionarGuardias" text="Gestión de guardias" />
-      <Button fx:id="btnRegistrarPersonal" layoutX="235.0" layoutY="164.0" mnemonicParsing="false" onAction="#registrarPersonal" text="Registrar personal" />
-      <Button fx:id="btnGestionarPersonal" layoutX="235.0" layoutY="201.0" mnemonicParsing="false" onAction="#gestionarPersonal" text="Gestión de personal" />
-      <Button fx:id="btnValidarConstancias" layoutX="235.0" layoutY="238.0" mnemonicParsing="false" onAction="#validarConstancias" text="Validar constancias" />
-      <Label fx:id="lblMatricula" layoutX="61.0" layoutY="285.0" text="Matricula" />
-      <Label fx:id="lblNombre" layoutX="61.0" layoutY="310.0" text="Nombre" />
-      <Label fx:id="respuesta" layoutX="61.0" layoutY="340.0" />
-      <Label fx:id="respeuestaaa" layoutX="61.0" layoutY="365.0" />
-=======
       <Pane prefHeight="56.0" prefWidth="950.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC; -fx-border-width: 0 0 1 0;" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>
             <Label layoutX="40.0" layoutY="15.0" text="SISTEMA DE GESTIÓN MÉDICA">
@@ -112,6 +100,5 @@
             <Font size="11.0" />
          </font>
       </Label>
->>>>>>> main
    </children>
 </AnchorPane>

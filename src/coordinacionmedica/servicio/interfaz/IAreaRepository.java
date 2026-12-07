@@ -13,16 +13,5 @@ import java.util.List;
  * @author andre
  */
 public interface IAreaRepository {
-<<<<<<< HEAD
-
-    public List<Area> obtenerAreas();
-
-    public List<Area> consultarAreas() throws SQLException;
-
-    public boolean existeNombreArea(String nombre) throws SQLException;
-
-    public void registrarArea(Area area) throws SQLException;
-=======
     public List <Area> obtenerAreas() throws SQLException;
->>>>>>> main
 }

@@ -16,28 +16,6 @@ import java.util.List;
 
 /**
  *
-<<<<<<< HEAD
- * @author Mgg12
- */
-public class AreaDAO implements IAreaRepository {
-
-    @Override
-    public List<Area> obtenerAreas() {
-        try {
-            return consultarAreas();
-        } catch (SQLException excepcion) {
-            throw new IllegalStateException("Error al consultar las areas", excepcion);
-        }
-    }
-
-    @Override
-    public List<Area> consultarAreas() throws SQLException {
-        List<Area> areas = new ArrayList<>();
-        String consulta = "SELECT idArea, nombre, descripcion FROM Areas ORDER BY nombre";
-        try (Connection conexion = ConexionBD.obtenerConexion();
-                PreparedStatement sentencia = conexion.prepareStatement(consulta);
-                ResultSet resultado = sentencia.executeQuery()) {
-=======
  * @author andre
  */
 public class AreaDAO implements IAreaRepository {
@@ -52,7 +30,6 @@ public class AreaDAO implements IAreaRepository {
             ResultSet resultado = consulta.executeQuery()) {
 
             List<Area> areas = new ArrayList<>();
->>>>>>> main
             while (resultado.next()) {
                 Area area = new Area();
                 area.setIdArea(resultado.getInt("idArea"));
@@ -60,37 +37,7 @@ public class AreaDAO implements IAreaRepository {
                 area.setDescripcion(resultado.getString("descripcion"));
                 areas.add(area);
             }
-<<<<<<< HEAD
-        }
-        return areas;
-    }
-
-    @Override
-    public boolean existeNombreArea(String nombre) throws SQLException {
-        String consulta = "SELECT COUNT(*) FROM Areas WHERE nombre = ?";
-        try (Connection conexion = ConexionBD.obtenerConexion();
-                PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            sentencia.setString(1, nombre);
-            try (ResultSet resultado = sentencia.executeQuery()) {
-                if (resultado.next()) {
-                    return resultado.getInt(1) > 0;
-                }
-                return false;
-            }
-        }
-    }
-
-    @Override
-    public void registrarArea(Area area) throws SQLException {
-        String consulta = "INSERT INTO Areas (nombre, descripcion) VALUES (?, ?)";
-        try (Connection conexion = ConexionBD.obtenerConexion();
-                PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            sentencia.setString(1, area.getNombre());
-            sentencia.setString(2, area.getDescripcion());
-            sentencia.executeUpdate();
-=======
             return areas;
->>>>>>> main
         }
     }
 }

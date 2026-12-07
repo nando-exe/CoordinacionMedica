@@ -1,1 +1,11 @@
+# Archivos generados al compilar (NetBeans/Ant)
+/build/
 /dist/
+
+# Configuración local de NetBeans de cada desarrollador
+/nbproject/private/
+
+# Archivos del sistema operativo
+Thumbs.db
+desktop.ini
+.DS_Store
