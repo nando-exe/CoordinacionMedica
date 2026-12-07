@@ -16,6 +16,8 @@ import java.sql.SQLException;
 import java.sql.Time;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -28,6 +30,12 @@ public class AsistenciaDAO implements IAsistenciaRepository {
             "SELECT idAsistencia, idAsignacion, fecha, horaEntrada, horaSalida, estado, idSupervisor "
             + "FROM Asistencias "
             + "WHERE idAsignacion = ? AND fecha = ?";
+
+    private static final String CONSULTA_OBTENER_HISTORIAL =
+            "SELECT idAsistencia, idAsignacion, fecha, horaEntrada, horaSalida, estado, idSupervisor "
+            + "FROM Asistencias "
+            + "WHERE idAsignacion = ? "
+            + "ORDER BY fecha DESC";
 
     private static final String CONSULTA_REGISTRAR_ENTRADA =
             "INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, estado) "
@@ -59,6 +67,21 @@ public class AsistenciaDAO implements IAsistenciaRepository {
                     return Optional.of(mapearAsistencia(resultado));
                 }
                 return Optional.empty();
+            }
+        }
+    }
+
+    @Override
+    public List<Asistencia> obtenerAsistencias(int idAsignacion) throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_OBTENER_HISTORIAL)) {
+            consulta.setInt(1, idAsignacion);
+            try (ResultSet resultado = consulta.executeQuery()) {
+                List<Asistencia> asistencias = new ArrayList<>();
+                while (resultado.next()) {
+                    asistencias.add(mapearAsistencia(resultado));
+                }
+                return asistencias;
             }
         }
     }
@@ -120,8 +143,6 @@ public class AsistenciaDAO implements IAsistenciaRepository {
             return consulta.executeUpdate() == 1;
         }
     }
-
-    //Metodos auxiliares para mappear pojos
 
     private Asistencia mapearAsistencia(ResultSet resultado) throws SQLException {
         Asistencia asistencia = new Asistencia();

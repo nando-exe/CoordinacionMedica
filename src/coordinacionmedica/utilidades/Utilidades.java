@@ -7,7 +7,9 @@ package coordinacionmedica.utilidades;
 import java.io.UnsupportedEncodingException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Optional;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 
 /**
  *
@@ -41,5 +43,15 @@ public class Utilidades {
         alerta.setContentText(contenidoAlerta);
         alerta.showAndWait();
     }
-    
+
+    // Regresa true si el usuario oprime "Aceptar" y false si cancela
+    public static boolean mostrarConfirmacion(String tituloAlerta, String contenidoAlerta){
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+        alerta.setTitle(tituloAlerta);
+        alerta.setHeaderText(null);
+        alerta.setContentText(contenidoAlerta);
+        Optional<ButtonType> respuesta = alerta.showAndWait();
+        return respuesta.isPresent() && respuesta.get() == ButtonType.OK;
+    }
+
 }

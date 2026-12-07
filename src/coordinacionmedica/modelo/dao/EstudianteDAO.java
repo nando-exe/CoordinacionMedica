@@ -68,7 +68,7 @@ public class EstudianteDAO implements IEstudianteRepository{
 
     private static final String CONSULTA_ASIGNAR_TUTOR =
             "UPDATE Estudiantes SET idTutor = ? "
-            + "WHERE idEstudiante = ? AND idTutor IS NULL";
+            + "WHERE idEstudiante = ?";
 
     private static final String CONSULTA_ASIGNAR_AREA =
             "INSERT INTO AreaEstudiante (idArea, idEstudiante) "
@@ -99,17 +99,16 @@ public class EstudianteDAO implements IEstudianteRepository{
     @Override
     public Optional<Estudiante> obtenerEstudiante(int idEstudiante) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
-            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_OBTENER_POR_ID)) {
+         PreparedStatement consulta = conexion.prepareStatement(CONSULTA_OBTENER_POR_ID)) {
 
-            consulta.setInt(1, idEstudiante);
+        consulta.setInt(1, idEstudiante);
+        ResultSet resultado = consulta.executeQuery();
 
-            try (ResultSet resultado = consulta.executeQuery()) {
-                if (resultado.next()) {
-                    return Optional.of(mapearEstudiante(resultado));
-                }
-                return Optional.empty();
-            }
+        if (resultado.next()) {
+            return Optional.of(mapearEstudiante(resultado));
         }
+        return Optional.empty();
+    }
     }
 
     @Override
@@ -142,7 +141,7 @@ public class EstudianteDAO implements IEstudianteRepository{
 
     @Override
     public List<Estudiante> buscarEstudiantes(String criterio) throws SQLException {
-        String patron = "%" + escaparComodines(criterio.trim()) + "%";
+        String patron = "%" + criterio.trim() + "%";
         try (Connection conexion = ConexionBD.obtenerConexion();
             PreparedStatement consulta = conexion.prepareStatement(CONSULTA_BUSCAR)) {
 
@@ -176,7 +175,7 @@ public class EstudianteDAO implements IEstudianteRepository{
     @Override
     public Estudiante registrarEstudiante(Usuario usuario, Estudiante estudiante) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion()) {
-            // Los tres INSERT dependen entre si: se guardan todos o ninguno
+            
             conexion.setAutoCommit(false);
             try {
                 int idUsuario = insertarUsuario(conexion, usuario);
@@ -262,11 +261,6 @@ public class EstudianteDAO implements IEstudianteRepository{
         }
     }
 
-    private String escaparComodines(String texto) {
-        return texto.replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_");
-    }
 
     //Metodos auxiliares para mappear pojos
 
