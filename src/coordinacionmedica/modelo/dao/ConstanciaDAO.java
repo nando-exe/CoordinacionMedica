@@ -1,144 +1,181 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package coordinacionmedica.modelo.dao;
 
 import coordinacionmedica.modelo.ConexionBD;
-import coordinacionmedica.servicio.interfaz.IConstanciaRepository;
-import coordinacionmedica.servicio.pojo.Constancia;
-import coordinacionmedica.servicio.pojo.ConstanciaEstado;
+import coordinacionmedica.servicio.entidad.Constancia;
+import coordinacionmedica.servicio.entidad.enumeracion.EstadoValidacionConstancia;
+import coordinacionmedica.servicio.excepcion.ConfirmacionTransaccionExcepcion;
+import coordinacionmedica.servicio.interfaz.IConstanciaRepositorio;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- *
  * @author Mgg12
  */
-public class ConstanciaDAO implements IConstanciaRepository {
+public class ConstanciaDAO implements IConstanciaRepositorio {
 
-    private static final String CONSULTA_BASE_CONSTANCIA =
-            "SELECT Constancias.idConstancia, Constancias.idInscripcion, Constancias.folio, "
-            + "Constancias.fechaEmision, Constancias.nombreCurso, Constancias.nombreEstudiante, "
-            + "Constancias.periodo, Constancias.estado, Inscripciones.idEstudiante "
-            + "FROM Constancias "
-            + "INNER JOIN Inscripciones ON Inscripciones.idInscripcion = Constancias.idInscripcion "
-            + "WHERE Inscripciones.idCurso = ? AND Inscripciones.idEstudiante IN (";
+    /* Sección: consultas SQL de constancias */
+    /* Si la constancia ya existe se muestran los nombres que se guardaron al generarla, para
+       que el documento no cambie aunque despues se corrijan los datos del estudiante */
+    private static final String SELECCION_CONSTANCIA =
+            "SELECT inscripcion.idInscripcion, inscripcion.periodo, " +
+            "COALESCE(constancia.idConstancia, 0) AS idConstancia, constancia.folio, " +
+            "constancia.fechaEmision, constancia.estado, estudiante.matricula, " +
+            "COALESCE(NULLIF(constancia.nombreEstudiante, ''), CONCAT_WS(' ', " +
+            "persona.nombre, persona.apellidoPaterno, persona.apellidoMaterno)) " +
+            "AS nombreEstudiante, " +
+            "COALESCE(NULLIF(constancia.nombreCurso, ''), curso.nombre) AS nombreCurso, " +
+            "curso.horario AS horarioCurso " +
+            "FROM Inscripciones inscripcion " +
+            "JOIN Estudiantes estudiante ON estudiante.idEstudiante = inscripcion.idEstudiante " +
+            "JOIN Personas persona ON persona.idPersona = estudiante.idPersona " +
+            "JOIN Cursos curso ON curso.idCurso = inscripcion.idCurso " +
+            "LEFT JOIN Constancias constancia " +
+            "ON constancia.idInscripcion = inscripcion.idInscripcion ";
+    private static final String CONSULTA_CONSTANCIAS_DEL_CURSO =
+            SELECCION_CONSTANCIA + "WHERE inscripcion.idCurso = ? AND inscripcion.estaActiva = 1 " +
+            "ORDER BY nombreEstudiante";
+    private static final String CONSULTA_CONSTANCIAS_PENDIENTES =
+            SELECCION_CONSTANCIA + "WHERE constancia.estado = 'PENDIENTE_DE_VALIDAR' " +
+            "ORDER BY constancia.fechaEmision, constancia.folio";
+    private static final String CONSULTA_CONSTANCIA_POR_ID =
+            SELECCION_CONSTANCIA + "WHERE constancia.idConstancia = ?";
+    private static final String INSERTAR_CONSTANCIA =
+            "INSERT INTO Constancias (idInscripcion, folio, fechaEmision, nombreCurso, " +
+            "nombreEstudiante, periodo, estado) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
+    /* La condicion sobre el estado evita validar dos veces la misma constancia si dos
+       sesiones la validan al mismo tiempo */
+    private static final String VALIDAR_CONSTANCIA =
+            "UPDATE Constancias SET estado = 'VALIDADA' " +
+            "WHERE idConstancia = ? AND estado = 'PENDIENTE_DE_VALIDAR'";
+
+    /* Sección: generación de constancias */
     @Override
-    public List<Integer> consultarIdsEstudiantesConConstancia(int idCurso,
-            List<Integer> idsEstudiantes) throws SQLException {
-        List<Integer> idsConConstancia = new ArrayList<>();
-        if (idsEstudiantes == null || idsEstudiantes.isEmpty()) {
-            return idsConConstancia;
-        }
-        String consulta = CONSULTA_BASE_CONSTANCIA + construirMarcadores(idsEstudiantes.size())
-                + ")";
+    public List<Constancia> consultarConstanciasDelCurso(int idCurso) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
-                PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            asignarParametros(sentencia, idCurso, idsEstudiantes);
-            try (ResultSet resultado = sentencia.executeQuery()) {
-                while (resultado.next()) {
-                    idsConConstancia.add(resultado.getInt("idEstudiante"));
-                }
+                PreparedStatement consulta =
+                conexion.prepareStatement(CONSULTA_CONSTANCIAS_DEL_CURSO)) {
+            consulta.setInt(1, idCurso);
+            try (ResultSet resultado = consulta.executeQuery()) {
+                return mapearConstancias(resultado);
             }
         }
-        return idsConConstancia;
     }
 
     @Override
-    public List<Constancia> consultarConstanciasPorEstudiantes(int idCurso,
-            List<Integer> idsEstudiantes) throws SQLException {
-        List<Constancia> constancias = new ArrayList<>();
-        if (idsEstudiantes == null || idsEstudiantes.isEmpty()) {
-            return constancias;
-        }
-        String consulta = CONSULTA_BASE_CONSTANCIA + construirMarcadores(idsEstudiantes.size())
-                + ")";
-        try (Connection conexion = ConexionBD.obtenerConexion();
-                PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            asignarParametros(sentencia, idCurso, idsEstudiantes);
-            try (ResultSet resultado = sentencia.executeQuery()) {
-                while (resultado.next()) {
-                    constancias.add(construirConstancia(resultado));
+    public void registrarConstancias(List<Constancia> constancias) throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion()) {
+            conexion.setAutoCommit(false);
+            try (PreparedStatement consulta = conexion.prepareStatement(INSERTAR_CONSTANCIA)) {
+                for (Constancia constancia : constancias) {
+                    consulta.setInt(1, constancia.obtenerIdInscripcion());
+                    consulta.setString(2, constancia.obtenerFolio());
+                    consulta.setDate(3, Date.valueOf(LocalDate.parse(
+                            constancia.obtenerFechaEmision())));
+                    consulta.setString(4, constancia.obtenerNombreCurso());
+                    consulta.setString(5, constancia.obtenerNombreEstudiante());
+                    consulta.setString(6, constancia.obtenerPeriodo());
+                    consulta.setString(7, constancia.obtenerEstado().name());
+                    consulta.addBatch();
                 }
+                consulta.executeBatch();
+                confirmarTransaccion(conexion);
+            } catch (ConfirmacionTransaccionExcepcion excepcion) {
+                throw excepcion;
+            } catch (SQLException excepcion) {
+                conexion.rollback();
+                throw excepcion;
             }
+        }
+    }
+
+    /* Sección: validación de constancias */
+    @Override
+    public List<Constancia> obtenerConstanciasPendientes() throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                PreparedStatement consulta =
+                conexion.prepareStatement(CONSULTA_CONSTANCIAS_PENDIENTES);
+                ResultSet resultado = consulta.executeQuery()) {
+            return mapearConstancias(resultado);
+        }
+    }
+
+    @Override
+    public Constancia obtenerConstanciaPorId(int idConstancia) throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                PreparedStatement consulta =
+                conexion.prepareStatement(CONSULTA_CONSTANCIA_POR_ID)) {
+            consulta.setInt(1, idConstancia);
+            try (ResultSet resultado = consulta.executeQuery()) {
+                if (resultado.next()) {
+                    return mapearConstancia(resultado);
+                }
+                return null;
+            }
+        }
+    }
+
+    @Override
+    public void validarConstancia(int idConstancia) throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion()) {
+            conexion.setAutoCommit(false);
+            try (PreparedStatement consulta = conexion.prepareStatement(VALIDAR_CONSTANCIA)) {
+                consulta.setInt(1, idConstancia);
+                consulta.executeUpdate();
+                confirmarTransaccion(conexion);
+            } catch (ConfirmacionTransaccionExcepcion excepcion) {
+                throw excepcion;
+            } catch (SQLException excepcion) {
+                conexion.rollback();
+                throw excepcion;
+            }
+        }
+    }
+
+    /* Sección: confirmación de la transacción */
+    private void confirmarTransaccion(Connection conexion) throws SQLException {
+        try {
+            conexion.commit();
+        } catch (SQLException excepcion) {
+            try {
+                conexion.rollback();
+            } catch (SQLException excepcionAlRevertir) {
+                excepcion.addSuppressed(excepcionAlRevertir);
+            }
+            throw new ConfirmacionTransaccionExcepcion(
+                    "No se pudo confirmar la transaccion", excepcion);
+        }
+    }
+
+    /* Sección: conversión de cada fila del resultado a su entidad */
+    private List<Constancia> mapearConstancias(ResultSet resultado) throws SQLException {
+        List<Constancia> constancias = new ArrayList<>();
+        while (resultado.next()) {
+            constancias.add(mapearConstancia(resultado));
         }
         return constancias;
     }
 
-    /* Sección: registro de constancias
-       Se guardan todas en una sola transacción: si alguna falla no se genera ninguna */
-    @Override
-    public void registrarConstancias(List<Constancia> constancias) throws SQLException {
-        if (constancias == null || constancias.isEmpty()) {
-            return;
-        }
-        String consulta = "INSERT INTO Constancias (idInscripcion, folio, fechaEmision, "
-                + "nombreCurso, nombreEstudiante, periodo, estado) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (Connection conexion = ConexionBD.obtenerConexion()) {
-            conexion.setAutoCommit(false);
-            try (PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-                for (Constancia constancia : constancias) {
-                    sentencia.setInt(1, constancia.getIdInscripcion());
-                    sentencia.setString(2, constancia.getFolio());
-                    sentencia.setDate(3, Date.valueOf(constancia.getFechaEmision()));
-                    sentencia.setString(4, constancia.getNombreCurso());
-                    sentencia.setString(5, constancia.getNombreEstudiante());
-                    sentencia.setString(6, constancia.getPeriodo());
-                    sentencia.setString(7, constancia.getEstado().name());
-                    sentencia.addBatch();
-                }
-                sentencia.executeBatch();
-                conexion.commit();
-            } catch (SQLException excepcion) {
-                conexion.rollback();
-                throw excepcion;
-            } finally {
-                conexion.setAutoCommit(true);
-            }
-        }
-    }
-
-    private String construirMarcadores(int cantidad) {
-        StringBuilder marcadores = new StringBuilder();
-        for (int indice = 0; indice < cantidad; indice++) {
-            if (indice > 0) {
-                marcadores.append(", ");
-            }
-            marcadores.append("?");
-        }
-        return marcadores.toString();
-    }
-
-    private void asignarParametros(PreparedStatement sentencia, int idCurso,
-            List<Integer> idsEstudiantes) throws SQLException {
-        sentencia.setInt(1, idCurso);
-        for (int indice = 0; indice < idsEstudiantes.size(); indice++) {
-            sentencia.setInt(indice + 2, idsEstudiantes.get(indice));
-        }
-    }
-
-    private Constancia construirConstancia(ResultSet resultado) throws SQLException {
+    private Constancia mapearConstancia(ResultSet resultado) throws SQLException {
         Constancia constancia = new Constancia();
-        constancia.setIdConstancia(resultado.getInt("idConstancia"));
-        constancia.setIdInscripcion(resultado.getInt("idInscripcion"));
-        constancia.setFolio(resultado.getString("folio"));
-        Date fechaEmision = resultado.getDate("fechaEmision");
-        if (fechaEmision != null) {
-            constancia.setFechaEmision(fechaEmision.toString());
-        }
-        constancia.setNombreCurso(resultado.getString("nombreCurso"));
-        constancia.setNombreEstudiante(resultado.getString("nombreEstudiante"));
-        constancia.setPeriodo(resultado.getString("periodo"));
+        constancia.establecerIdConstancia(resultado.getInt("idConstancia"));
+        constancia.establecerIdInscripcion(resultado.getInt("idInscripcion"));
+        constancia.establecerFolio(resultado.getString("folio"));
+        constancia.establecerFechaEmision(resultado.getString("fechaEmision"));
+        constancia.establecerNombreEstudiante(resultado.getString("nombreEstudiante"));
+        constancia.establecerMatricula(resultado.getString("matricula"));
+        constancia.establecerNombreCurso(resultado.getString("nombreCurso"));
+        constancia.establecerHorarioCurso(resultado.getString("horarioCurso"));
+        constancia.establecerPeriodo(resultado.getString("periodo"));
         String estado = resultado.getString("estado");
         if (estado != null) {
-            constancia.setEstado(ConstanciaEstado.valueOf(estado));
+            constancia.establecerEstado(EstadoValidacionConstancia.valueOf(estado));
         }
         return constancia;
     }

@@ -1,17 +1,17 @@
 package coordinacionmedica.controlador;
 
 import coordinacionmedica.modelo.correo.CorreoSimulado;
-import coordinacionmedica.modelo.dao.GestionPersonalDAO;
-import coordinacionmedica.servicio.PersonalService;
-import coordinacionmedica.servicio.excepcion.ConfirmacionTransaccionException;
-import coordinacionmedica.servicio.pojo.IntegrantePersonal;
-import coordinacionmedica.servicio.pojo.enumeraciones.CampoPersonal;
-import coordinacionmedica.servicio.pojo.enumeraciones.ResultadoBajaPersonal;
-import coordinacionmedica.servicio.pojo.enumeraciones.ResultadoEnvioCredenciales;
-import coordinacionmedica.servicio.pojo.enumeraciones.ResultadoModificacionPersonal;
-import coordinacionmedica.servicio.pojo.enumeraciones.ResultadoRegistroPersonal;
-import coordinacionmedica.servicio.pojo.enumeraciones.RolPersonal;
-import coordinacionmedica.utilidades.Utilidades;
+import coordinacionmedica.modelo.dao.IntegrantePersonalDAO;
+import coordinacionmedica.servicio.PersonalServicio;
+import coordinacionmedica.servicio.excepcion.ConfirmacionTransaccionExcepcion;
+import coordinacionmedica.servicio.entidad.IntegrantePersonal;
+import coordinacionmedica.servicio.entidad.enumeracion.CampoPersonal;
+import coordinacionmedica.servicio.entidad.enumeracion.ResultadoBajaPersonal;
+import coordinacionmedica.servicio.entidad.enumeracion.ResultadoEnvioCredenciales;
+import coordinacionmedica.servicio.entidad.enumeracion.ResultadoModificacionPersonal;
+import coordinacionmedica.servicio.entidad.enumeracion.ResultadoRegistroPersonal;
+import coordinacionmedica.servicio.entidad.enumeracion.RolPersonal;
+import coordinacionmedica.utilidad.Utilidad;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.List;
@@ -32,10 +32,7 @@ import javafx.scene.control.TextInputControl;
 import javafx.stage.Stage;
 
 /**
- * Controlador de GestionarPersonalView. Funciona en modo registro (CU-19) o en modo edicion
- * (CU-20), segun se llame o no a inicializarEdicion.
- *
- * @author Lily Reyes Javier Yajseel
+ * @author yajseel
  */
 public class GestionarPersonalController implements Initializable {
 
@@ -53,7 +50,7 @@ public class GestionarPersonalController implements Initializable {
     @FXML
     private TextField txtCorreo;
     @FXML
-    private ComboBox<RolPersonal> cbRol;
+    private ComboBox<RolPersonal> cmbRol;
     @FXML
     private TextField txtEspecialidad;
     @FXML
@@ -75,17 +72,18 @@ public class GestionarPersonalController implements Initializable {
     @FXML
     private Button btnDarDeBaja;
 
-    private PersonalService personalService;
+    private PersonalServicio personalServicio;
     private IntegrantePersonal personalRegistrado;
     private IntegrantePersonal personalOriginal;
     private String nombreUsuarioEnSesion;
 
+    /* Sección: inicialización y modo de edición */
     @Override
-    public void initialize(URL url, ResourceBundle recursos) {
-        // Al existir la base de datos y el servidor de correo solo se cambian estas dos clases
-        personalService = new PersonalService(new GestionPersonalDAO(), new CorreoSimulado());
-        cbRol.setItems(FXCollections.observableArrayList(RolPersonal.values()));
-        cbRol.valueProperty().addListener((observable, anterior, nuevo) ->
+    public void initialize(URL ubicacion, ResourceBundle recursos) {
+        // El correo es simulado; para enviar correos reales solo se cambia CorreoSimulado
+        personalServicio = new PersonalServicio(new IntegrantePersonalDAO(), new CorreoSimulado());
+        cmbRol.setItems(FXCollections.observableArrayList(RolPersonal.values()));
+        cmbRol.valueProperty().addListener((observable, anterior, nuevo) ->
                 habilitarEspecialidadSoloParaTutor(nuevo));
         limitarLongitud(txtNombre, IntegrantePersonal.LONGITUD_MAXIMA_NOMBRE);
         limitarLongitud(txtApellidoPaterno, IntegrantePersonal.LONGITUD_MAXIMA_APELLIDO);
@@ -94,9 +92,6 @@ public class GestionarPersonalController implements Initializable {
         limitarLongitud(txtEspecialidad, IntegrantePersonal.LONGITUD_MAXIMA_ESPECIALIDAD);
     }
 
-    /**
-     * Pone el formulario en modo edicion con los datos actuales del integrante (CU-20).
-     */
     public void inicializarEdicion(IntegrantePersonal personal, String nombreUsuarioEnSesion) {
         personalOriginal = personal;
         this.nombreUsuarioEnSesion = nombreUsuarioEnSesion;
@@ -105,27 +100,28 @@ public class GestionarPersonalController implements Initializable {
         txtApellidoPaterno.setText(personal.obtenerApellidoPaterno());
         txtApellidoMaterno.setText(personal.obtenerApellidoMaterno());
         txtCorreo.setText(personal.obtenerCorreo());
-        cbRol.setValue(personal.obtenerRol());
+        cmbRol.setValue(personal.obtenerRol());
         txtEspecialidad.setText(personal.obtenerEspecialidad());
         btnRegistrar.setText("Guardar");
         btnDarDeBaja.setVisible(true);
         btnDarDeBaja.setManaged(true);
     }
 
+    /* Sección: acciones de los botones */
     @FXML
     private void guardarPersonal(ActionEvent evento) {
         limpiarErrores();
         IntegrantePersonal personal = construirPersonalDesdeFormulario();
         try {
             if (personalOriginal == null) {
-                procesarResultadoDeRegistro(personalService.registrarPersonal(personal),
+                procesarResultadoDeRegistro(personalServicio.registrarPersonal(personal),
                         personal);
             } else {
                 procesarResultadoDeModificacion(
-                        personalService.modificarPersonal(personalOriginal, personal),
+                        personalServicio.modificarPersonal(personalOriginal, personal),
                         personal);
             }
-        } catch (ConfirmacionTransaccionException excepcion) {
+        } catch (ConfirmacionTransaccionExcepcion excepcion) {
             informarErrorAlConfirmar();
         } catch (SQLException excepcion) {
             informarErrorDeBaseDeDatos();
@@ -138,10 +134,10 @@ public class GestionarPersonalController implements Initializable {
             return;
         }
         try {
-            ResultadoBajaPersonal resultado = personalService.darDeBajaPersonal(
+            ResultadoBajaPersonal resultado = personalServicio.darDeBajaPersonal(
                     personalOriginal.obtenerIdPersonal(), nombreUsuarioEnSesion);
             procesarResultadoDeBaja(resultado);
-        } catch (ConfirmacionTransaccionException excepcion) {
+        } catch (ConfirmacionTransaccionExcepcion excepcion) {
             informarErrorAlConfirmar();
         } catch (SQLException excepcion) {
             informarErrorDeBaseDeDatos();
@@ -152,9 +148,9 @@ public class GestionarPersonalController implements Initializable {
     private void reenviarCredenciales(ActionEvent evento) {
         try {
             ResultadoEnvioCredenciales resultado =
-                    personalService.reenviarCredenciales(personalRegistrado);
+                    personalServicio.reenviarCredenciales(personalRegistrado);
             if (resultado == ResultadoEnvioCredenciales.ENVIADAS) {
-                Utilidades.generarAlerta(obtenerTituloDeAlertas(),
+                Utilidad.generarAlerta(obtenerTituloDeAlertas(),
                         "Credenciales enviadas con éxito", Alert.AlertType.INFORMATION);
                 cerrarVentana();
             } else {
@@ -169,12 +165,13 @@ public class GestionarPersonalController implements Initializable {
     private void cancelarRegistro(ActionEvent evento) {
         if (personalRegistrado == null) {
             limpiarFormulario();
-            Utilidades.generarAlerta(obtenerTituloDeAlertas(), "Operación cancelada",
+            Utilidad.generarAlerta(obtenerTituloDeAlertas(), "Operación cancelada",
                     Alert.AlertType.INFORMATION);
         }
         cerrarVentana();
     }
 
+    /* Sección: resultados del registro, la modificación y la baja */
     private void procesarResultadoDeRegistro(ResultadoRegistroPersonal resultado,
             IntegrantePersonal personal) {
         switch (resultado) {
@@ -185,13 +182,13 @@ public class GestionarPersonalController implements Initializable {
                 marcarCampoConError(txtCorreo, lblErrorCorreo, "Ingresa un correo válido");
                 break;
             case CORREO_DUPLICADO:
-                Utilidades.generarAlerta("Correo duplicado",
-                        "El correo ya está registrado en otra cuenta."
-                        + "\nCorrígelo e inténtalo nuevamente.", Alert.AlertType.WARNING);
+                Utilidad.generarAlerta("Correo duplicado",
+                        "El correo ya está registrado en otra cuenta." +
+                        "\nCorrígelo e inténtalo nuevamente.", Alert.AlertType.WARNING);
                 marcarCampoConError(txtCorreo, lblErrorCorreo, "Correo ya registrado");
                 break;
             case REGISTRADO:
-                Utilidades.generarAlerta(obtenerTituloDeAlertas(),
+                Utilidad.generarAlerta(obtenerTituloDeAlertas(),
                         "Personal registrado con éxito", Alert.AlertType.INFORMATION);
                 cerrarVentana();
                 break;
@@ -215,18 +212,18 @@ public class GestionarPersonalController implements Initializable {
                 marcarCampoConError(txtCorreo, lblErrorCorreo, "Ingresa un correo válido");
                 break;
             case CORREO_DUPLICADO:
-                Utilidades.generarAlerta("Correo duplicado",
+                Utilidad.generarAlerta("Correo duplicado",
                         "El correo pertenece a otra cuenta.\nCorrígelo e inténtalo nuevamente.",
                         Alert.AlertType.WARNING);
                 marcarCampoConError(txtCorreo, lblErrorCorreo, "Correo ya registrado");
                 break;
             case TUTOR_CON_ESTUDIANTES:
-                Utilidades.generarAlerta("Estudiantes asignados",
-                        "Este Tutor tiene estudiantes activos asignados."
-                        + "\nReasígnalos antes de cambiar su rol.", Alert.AlertType.WARNING);
+                Utilidad.generarAlerta("Estudiantes asignados",
+                        "Este Tutor tiene estudiantes activos asignados." +
+                        "\nReasígnalos antes de cambiar su rol.", Alert.AlertType.WARNING);
                 break;
             case MODIFICADO:
-                Utilidades.generarAlerta(obtenerTituloDeAlertas(),
+                Utilidad.generarAlerta(obtenerTituloDeAlertas(),
                         "Datos actualizados correctamente", Alert.AlertType.INFORMATION);
                 cerrarVentana();
                 break;
@@ -238,19 +235,19 @@ public class GestionarPersonalController implements Initializable {
     private void procesarResultadoDeBaja(ResultadoBajaPersonal resultado) {
         switch (resultado) {
             case DADO_DE_BAJA:
-                Utilidades.generarAlerta(obtenerTituloDeAlertas(),
+                Utilidad.generarAlerta(obtenerTituloDeAlertas(),
                         "Baja realizada con éxito", Alert.AlertType.INFORMATION);
                 break;
             case PERSONAL_NO_DISPONIBLE:
-                Utilidades.generarAlerta("Personal no disponible",
+                Utilidad.generarAlerta("Personal no disponible",
                         "La cuenta ya no está activa.", Alert.AlertType.WARNING);
                 break;
             case CUENTA_PROPIA:
-                Utilidades.generarAlerta("Operación no permitida",
+                Utilidad.generarAlerta("Operación no permitida",
                         "No puedes dar de baja tu propia cuenta.", Alert.AlertType.WARNING);
                 break;
             case TUTOR_CON_ESTUDIANTES:
-                Utilidades.generarAlerta("Estudiantes asignados",
+                Utilidad.generarAlerta("Estudiantes asignados",
                         "Deben reasignarse los estudiantes del Tutor antes de la baja.",
                         Alert.AlertType.WARNING);
                 break;
@@ -264,9 +261,9 @@ public class GestionarPersonalController implements Initializable {
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
         confirmacion.setTitle("Baja de personal");
         confirmacion.setHeaderText(null);
-        confirmacion.setContentText("¿Seguro que deseas dar de baja a "
-                + personalOriginal.obtenerNombre() + " "
-                + personalOriginal.obtenerApellidoPaterno() + "?");
+        confirmacion.setContentText("¿Seguro que deseas dar de baja a " +
+                personalOriginal.obtenerNombre() + " " +
+                personalOriginal.obtenerApellidoPaterno() + "?");
         Optional<ButtonType> respuesta = confirmacion.showAndWait();
         return respuesta.isPresent() && respuesta.get() == ButtonType.OK;
     }
@@ -277,9 +274,9 @@ public class GestionarPersonalController implements Initializable {
 
     // EX03: la cuenta ya existe, solo falta enviar las credenciales
     private void informarEnvioPendiente() {
-        Utilidades.generarAlerta("Credenciales pendientes",
-                "El personal fue registrado, pero no se pudieron enviar las credenciales al "
-                + "correo.\nPuedes reenviarlas con el botón «Reenviar credenciales».",
+        Utilidad.generarAlerta("Credenciales pendientes",
+                "El personal fue registrado, pero no se pudieron enviar las credenciales al " +
+                "correo.\nPuedes reenviarlas con el botón «Reenviar credenciales».",
                 Alert.AlertType.WARNING);
     }
 
@@ -288,7 +285,7 @@ public class GestionarPersonalController implements Initializable {
         txtApellidoPaterno.setDisable(true);
         txtApellidoMaterno.setDisable(true);
         txtCorreo.setDisable(true);
-        cbRol.setDisable(true);
+        cmbRol.setDisable(true);
         txtEspecialidad.setDisable(true);
         btnRegistrar.setDisable(true);
         btnCancelar.setText("Cerrar");
@@ -296,6 +293,7 @@ public class GestionarPersonalController implements Initializable {
         btnReenviar.setManaged(true);
     }
 
+    /* Sección: lectura y validación del formulario */
     private void habilitarEspecialidadSoloParaTutor(RolPersonal rol) {
         boolean esTutor = rol == RolPersonal.TUTOR;
         txtEspecialidad.setDisable(!esTutor);
@@ -316,13 +314,13 @@ public class GestionarPersonalController implements Initializable {
         personal.establecerApellidoPaterno(txtApellidoPaterno.getText());
         personal.establecerApellidoMaterno(txtApellidoMaterno.getText());
         personal.establecerCorreo(txtCorreo.getText());
-        personal.establecerRol(cbRol.getValue());
+        personal.establecerRol(cmbRol.getValue());
         personal.establecerEspecialidad(txtEspecialidad.getText());
         return personal;
     }
 
     private void resaltarCamposIncompletos(IntegrantePersonal personal) {
-        List<CampoPersonal> campos = personalService.obtenerCamposIncompletos(personal);
+        List<CampoPersonal> campos = personalServicio.obtenerCamposIncompletos(personal);
         if (campos.contains(CampoPersonal.NOMBRE)) {
             marcarCampoConError(txtNombre, lblErrorNombre, MENSAJE_CAMPO_OBLIGATORIO);
         }
@@ -334,7 +332,7 @@ public class GestionarPersonalController implements Initializable {
             marcarCampoConError(txtCorreo, lblErrorCorreo, MENSAJE_CAMPO_OBLIGATORIO);
         }
         if (campos.contains(CampoPersonal.ROL)) {
-            cbRol.setStyle(ESTILO_CAMPO_CON_ERROR);
+            cmbRol.setStyle(ESTILO_CAMPO_CON_ERROR);
             lblErrorRol.setText(MENSAJE_CAMPO_OBLIGATORIO);
         }
         if (campos.contains(CampoPersonal.ESPECIALIDAD)) {
@@ -353,7 +351,7 @@ public class GestionarPersonalController implements Initializable {
         txtNombre.setStyle("");
         txtApellidoPaterno.setStyle("");
         txtCorreo.setStyle("");
-        cbRol.setStyle("");
+        cmbRol.setStyle("");
         txtEspecialidad.setStyle("");
         lblErrorNombre.setText("");
         lblErrorApellidoPaterno.setText("");
@@ -368,7 +366,7 @@ public class GestionarPersonalController implements Initializable {
         txtApellidoPaterno.clear();
         txtApellidoMaterno.clear();
         txtCorreo.clear();
-        cbRol.setValue(null);
+        cmbRol.setValue(null);
         txtEspecialidad.clear();
     }
 
@@ -377,15 +375,16 @@ public class GestionarPersonalController implements Initializable {
                 cambio.getControlNewText().length() <= longitudMaxima ? cambio : null));
     }
 
+    /* Sección: avisos de error y cierre */
     private void informarErrorDeBaseDeDatos() {
-        Utilidades.generarAlerta("Error",
+        Utilidad.generarAlerta("Error",
                 "Error de base de datos. La operación no fue realizada.",
                 Alert.AlertType.ERROR);
         cerrarVentana();
     }
 
     private void informarErrorAlConfirmar() {
-        Utilidades.generarAlerta("Error",
+        Utilidad.generarAlerta("Error",
                 "No se pudo confirmar el registro. Los cambios fueron revertidos.",
                 Alert.AlertType.ERROR);
         cerrarVentana();

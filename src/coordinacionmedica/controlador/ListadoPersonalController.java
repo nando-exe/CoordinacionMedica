@@ -1,10 +1,11 @@
 package coordinacionmedica.controlador;
 
 import coordinacionmedica.modelo.correo.CorreoSimulado;
-import coordinacionmedica.modelo.dao.GestionPersonalDAO;
-import coordinacionmedica.servicio.PersonalService;
-import coordinacionmedica.servicio.pojo.IntegrantePersonal;
-import coordinacionmedica.utilidades.Utilidades;
+import coordinacionmedica.modelo.dao.IntegrantePersonalDAO;
+import coordinacionmedica.servicio.PersonalServicio;
+import coordinacionmedica.servicio.entidad.IntegrantePersonal;
+import coordinacionmedica.utilidad.Navegador;
+import coordinacionmedica.utilidad.Utilidad;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
@@ -16,24 +17,19 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 /**
- * Controlador de ListadoPersonalView: listado de personal activo (CU-20).
- *
- * @author Lily Reyes Javier Yajseel
+ * @author yajseel
  */
 public class ListadoPersonalController implements Initializable {
 
     @FXML
-    private TableView<IntegrantePersonal> tvPersonal;
+    private TableView<IntegrantePersonal> tblPersonal;
     @FXML
     private TableColumn<IntegrantePersonal, String> colNombre;
     @FXML
@@ -47,38 +43,37 @@ public class ListadoPersonalController implements Initializable {
     @FXML
     private Button btnCerrar;
 
-    private PersonalService personalService;
+    private PersonalServicio personalServicio;
     private String nombreUsuarioEnSesion;
     private boolean hayPersonalParaMostrar;
 
+    /* Sección: inicialización de la pantalla */
     @Override
-    public void initialize(URL url, ResourceBundle recursos) {
-        // Al existir la base de datos y el servidor de correo solo se cambian estas dos clases
-        personalService = new PersonalService(new GestionPersonalDAO(), new CorreoSimulado());
+    public void initialize(URL ubicacion, ResourceBundle recursos) {
+        // El correo es simulado; para enviar correos reales solo se cambia CorreoSimulado
+        personalServicio = new PersonalServicio(new IntegrantePersonalDAO(), new CorreoSimulado());
         configurarColumnas();
         cargarPersonal();
     }
 
-    /**
-     * Guarda el usuario en sesion para impedir que la Coordinadora se de de baja a si misma.
-     */
+    // Se necesita la cuenta en sesion para impedir que la Coordinadora
+    // se de de baja a si misma
     public void inicializarSesion(String nombreUsuarioEnSesion) {
         this.nombreUsuarioEnSesion = nombreUsuarioEnSesion;
     }
 
-    /**
-     * Indica si el listado se pudo cargar y tiene personal activo. Quien abre la ventana debe
-     * consultarlo antes de mostrarla (el aviso al usuario ya se dio al cargar).
-     */
+    // Se consulta antes de mostrar la ventana para no abrir un listado vacio;
+    // el aviso ya se dio al cargar
     public boolean verificarSiHayPersonalParaMostrar() {
         return hayPersonalParaMostrar;
     }
 
+    /* Sección: acciones de los botones */
     @FXML
     private void editarPersonal(ActionEvent evento) {
-        IntegrantePersonal seleccionado = tvPersonal.getSelectionModel().getSelectedItem();
+        IntegrantePersonal seleccionado = tblPersonal.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
-            Utilidades.generarAlerta("Selección requerida",
+            Utilidad.generarAlerta("Selección requerida",
                     "Selecciona a un integrante del personal para editarlo.",
                     Alert.AlertType.WARNING);
             return;
@@ -94,22 +89,17 @@ public class ListadoPersonalController implements Initializable {
 
     private void abrirFormularioDeEdicion(IntegrantePersonal personal) {
         try {
-            FXMLLoader cargador = new FXMLLoader(getClass().getResource(
-                    "/coordinacionmedica/vista/GestionarPersonalView.fxml"));
-            Parent vista = cargador.load();
+            FXMLLoader cargador = Navegador.cargarVista("GestionarPersonalView");
             GestionarPersonalController controlador = cargador.getController();
             controlador.inicializarEdicion(personal, nombreUsuarioEnSesion);
-            Stage escenario = new Stage();
-            escenario.setScene(new Scene(vista));
-            escenario.setTitle("Editar personal");
-            escenario.initModality(Modality.APPLICATION_MODAL);
-            escenario.showAndWait();
+            Navegador.mostrarVentana(cargador, "Editar personal", tblPersonal);
         } catch (IOException excepcion) {
-            Utilidades.generarAlerta("Error", "No se pudo abrir la pantalla de edición.",
+            Utilidad.generarAlerta("Error", "No se pudo abrir la pantalla de edición.",
                     Alert.AlertType.ERROR);
         }
     }
 
+    /* Sección: carga del listado de personal */
     // Despues de editar o dar de baja, el listado se refresca y puede quedar vacio
     private void recargarPersonal() {
         cargarPersonal();
@@ -121,15 +111,15 @@ public class ListadoPersonalController implements Initializable {
     private void cargarPersonal() {
         hayPersonalParaMostrar = false;
         try {
-            List<IntegrantePersonal> personalActivo = personalService.obtenerPersonalActivo();
-            tvPersonal.setItems(FXCollections.observableArrayList(personalActivo));
+            List<IntegrantePersonal> personalActivo = personalServicio.obtenerPersonalActivo();
+            tblPersonal.setItems(FXCollections.observableArrayList(personalActivo));
             hayPersonalParaMostrar = !personalActivo.isEmpty();
             if (!hayPersonalParaMostrar) {
-                Utilidades.generarAlerta("Gestión de personal", "No hay personal activo",
+                Utilidad.generarAlerta("Gestión de personal", "No hay personal activo",
                         Alert.AlertType.INFORMATION);
             }
         } catch (SQLException excepcion) {
-            Utilidades.generarAlerta("Error",
+            Utilidad.generarAlerta("Error",
                     "Error de base de datos. No se pudo consultar el listado de personal.",
                     Alert.AlertType.ERROR);
         }
@@ -147,8 +137,8 @@ public class ListadoPersonalController implements Initializable {
     }
 
     private String armarNombreCompleto(IntegrantePersonal personal) {
-        return (personal.obtenerNombre() + " " + personal.obtenerApellidoPaterno() + " "
-                + personal.obtenerApellidoMaterno()).trim();
+        return (personal.obtenerNombre() + " " + personal.obtenerApellidoPaterno() + " " +
+                personal.obtenerApellidoMaterno()).trim();
     }
 
     private void cerrarVentana() {

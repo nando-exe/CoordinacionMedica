@@ -136,19 +136,6 @@ CREATE TABLE Inscripciones(
     UNIQUE (idEstudiante, idCurso, periodo)
 );
 
--- Una fila por asignacion en AreaEstudiante; idAreaEstudiante es UNIQUE para
--- permitir reemplazar la calificacion existente con ON DUPLICATE KEY UPDATE.
-CREATE TABLE Practicas(
-    idPractica INT NOT NULL AUTO_INCREMENT,
-    idAreaEstudiante INT NOT NULL UNIQUE,
-    calificacion DECIMAL(4, 2) NOT NULL,
-    periodo VARCHAR(30) NOT NULL,
-    fechaRegistro DATE NOT NULL,
-    idResponsable INT NOT NULL,
-    PRIMARY KEY(idPractica),
-    CHECK (calificacion BETWEEN 0 AND 10)
-);
-
 CREATE TABLE Calificaciones(
     idCalificacion INT NOT NULL AUTO_INCREMENT,
     idInscripcion INT NOT NULL UNIQUE,
@@ -167,8 +154,8 @@ CREATE TABLE Constancias(
     nombreCurso VARCHAR(100) NOT NULL DEFAULT '',
     nombreEstudiante VARCHAR(150) NOT NULL DEFAULT '',
     periodo VARCHAR(30) NOT NULL DEFAULT '',
-    estado ENUM('PENDIENTE_DE_VALIDAR', 'VALIDADA', 'VALIDA', 'NO_VALIDA') NOT NULL
-        DEFAULT 'VALIDA',
+    -- CU-15 genera la constancia pendiente y CU-18 la valida
+    estado ENUM('PENDIENTE_DE_VALIDAR', 'VALIDADA') NOT NULL DEFAULT 'PENDIENTE_DE_VALIDAR',
     PRIMARY KEY(idConstancia)
 );
 
@@ -212,12 +199,6 @@ ADD FOREIGN KEY (idEstudiante) REFERENCES Estudiantes(idEstudiante);
 
 ALTER TABLE Inscripciones
 ADD FOREIGN KEY (idCurso) REFERENCES Cursos(idCurso);
-
-ALTER TABLE Practicas
-ADD FOREIGN KEY (idAreaEstudiante) REFERENCES AreaEstudiante(idAreaEstudiante);
-
-ALTER TABLE Practicas
-ADD FOREIGN KEY (idResponsable) REFERENCES Usuarios(idUsuario);
 
 ALTER TABLE Calificaciones
 ADD FOREIGN KEY (idInscripcion) REFERENCES Inscripciones(idInscripcion);
@@ -592,3 +573,33 @@ INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, estaActiva)
     SELECT e.idEstudiante, c.idCurso, '2026-A', 1
     FROM Estudiantes e JOIN Cursos c ON c.nombre = 'Reanimacion cardiopulmonar'
     WHERE e.matricula = 'S24000003';
+
+-- Inscritos sin constancia, para probar el CU-15
+INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, estaActiva)
+    SELECT e.idEstudiante, c.idCurso, '2026-A', 1
+    FROM Estudiantes e JOIN Cursos c ON c.nombre = 'Primeros auxilios'
+    WHERE e.matricula IN ('S24000101', 'S24000102', 'S24000103');
+
+-- ---------------------------------------------------------------------
+-- Guardias de ejemplo (CU-16 y CU-17)
+-- ---------------------------------------------------------------------
+INSERT INTO Guardias (nombre, descripcion, horario, estaActiva) VALUES
+    ('Guardia de urgencias', 'Atencion en el area de urgencias adultos', 'Lunes a viernes 08:00-16:00', 1),
+    ('Guardia nocturna', 'Cobertura de hospitalizacion durante la noche', 'Lunes a domingo 20:00-08:00', 1),
+    ('Guardia de pediatria', 'Apoyo en urgencias pediatricas', 'Sabado y domingo 08:00-20:00', 1),
+    ('Guardia anterior (inactiva)', 'Guardia dada de baja, solo para pruebas', 'Viernes 16:00-24:00', 0);
+
+-- ---------------------------------------------------------------------
+-- Constancias de ejemplo (CU-15 y CU-18)
+-- Dos quedan pendientes de validar y una ya validada, que no debe salir en el listado
+-- ---------------------------------------------------------------------
+INSERT INTO Constancias (idInscripcion, folio, fechaEmision, nombreCurso, nombreEstudiante,
+        periodo, estado)
+    SELECT i.idInscripcion, CONCAT('CONS-', LPAD(i.idInscripcion, 4, '0')), '2026-11-20',
+        c.nombre, CONCAT_WS(' ', p.nombre, p.apellidoPaterno, p.apellidoMaterno), i.periodo,
+        IF(e.matricula = 'S24000003', 'VALIDADA', 'PENDIENTE_DE_VALIDAR')
+    FROM Inscripciones i
+    JOIN Cursos c ON c.idCurso = i.idCurso
+    JOIN Estudiantes e ON e.idEstudiante = i.idEstudiante
+    JOIN Personas p ON p.idPersona = e.idPersona
+    WHERE e.matricula IN ('S24000001', 'S24000002', 'S24000003');

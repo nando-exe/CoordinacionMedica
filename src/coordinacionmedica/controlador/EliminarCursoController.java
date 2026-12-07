@@ -1,14 +1,15 @@
 package coordinacionmedica.controlador;
 
 import coordinacionmedica.modelo.dao.CursoDAO;
-import coordinacionmedica.servicio.CursoService;
-import coordinacionmedica.servicio.pojo.Curso;
-import coordinacionmedica.utilidades.Utilidades;
+import coordinacionmedica.servicio.CursoServicio;
+import coordinacionmedica.servicio.entidad.Curso;
+import coordinacionmedica.utilidad.Utilidad;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -20,12 +21,9 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 
 /**
- * Controlador para dar de baja logica un curso activo (CU-13).
- *
  * @author Mgg12
  */
 public class EliminarCursoController implements Initializable {
@@ -45,12 +43,13 @@ public class EliminarCursoController implements Initializable {
     @FXML
     private Button btnDarDeBaja;
 
-    private CursoService cursoService;
+    private CursoServicio cursoServicio;
     private ObservableList<Curso> listaCursos;
 
+    /* Sección: inicialización de la pantalla */
     @Override
-    public void initialize(URL url, ResourceBundle recursos) {
-        cursoService = new CursoService(new CursoDAO());
+    public void initialize(URL ubicacion, ResourceBundle recursos) {
+        cursoServicio = new CursoServicio(new CursoDAO());
         listaCursos = FXCollections.observableArrayList();
         configurarTabla();
         cargarCursosActivos();
@@ -58,9 +57,12 @@ public class EliminarCursoController implements Initializable {
 
     /* Sección: configuración y carga de cursos activos */
     private void configurarTabla() {
-        colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
-        colDescripcion.setCellValueFactory(new PropertyValueFactory<>("descripcion"));
-        colHorario.setCellValueFactory(new PropertyValueFactory<>("horario"));
+        colNombre.setCellValueFactory(celda -> new SimpleStringProperty(
+                celda.getValue().obtenerNombre()));
+        colDescripcion.setCellValueFactory(celda -> new SimpleStringProperty(
+                celda.getValue().obtenerDescripcion()));
+        colHorario.setCellValueFactory(celda -> new SimpleStringProperty(
+                celda.getValue().obtenerHorario()));
 
         tblCursosActivos.setPlaceholder(new Label("No existen cursos activos disponibles."));
         tblCursosActivos.setItems(listaCursos);
@@ -70,7 +72,7 @@ public class EliminarCursoController implements Initializable {
 
     private void cargarCursosActivos() {
         try {
-            List<Curso> cursos = cursoService.obtenerCursosActivos();
+            List<Curso> cursos = cursoServicio.obtenerCursosActivos();
             listaCursos.setAll(cursos);
             btnDarDeBaja.setDisable(cursos.isEmpty());
             if (cursos.isEmpty()) {
@@ -80,7 +82,7 @@ public class EliminarCursoController implements Initializable {
             }
         } catch (SQLException excepcion) {
             btnDarDeBaja.setDisable(true);
-            Utilidades.generarAlerta("Error", "Error al cargar los cursos activos.",
+            Utilidad.generarAlerta("Error", "Error al cargar los cursos activos.",
                     Alert.AlertType.ERROR);
         }
     }
@@ -91,7 +93,7 @@ public class EliminarCursoController implements Initializable {
             return;
         }
         try {
-            int inscritos = cursoService.contarEstudiantesInscritos(curso.getIdCurso());
+            int inscritos = cursoServicio.contarEstudiantesInscritos(curso.obtenerIdCurso());
             lblDetalleInscritos.setText("Estudiantes inscritos en proceso: " + inscritos);
         } catch (SQLException excepcion) {
             lblDetalleInscritos.setText("No se pudo consultar el total de inscritos.");
@@ -103,19 +105,20 @@ public class EliminarCursoController implements Initializable {
     private void darDeBajaCurso(ActionEvent evento) {
         Curso curso = tblCursosActivos.getSelectionModel().getSelectedItem();
         if (curso == null) {
-            Utilidades.generarAlerta("Aviso", "Seleccione un curso activo para darlo de baja.",
+            Utilidad.generarAlerta("Aviso", "Seleccione un curso activo para darlo de baja.",
                     Alert.AlertType.WARNING);
             return;
         }
 
         try {
-            int inscritos = cursoService.contarEstudiantesInscritos(curso.getIdCurso());
-            String mensaje = "¿Esta seguro de dar de baja el curso \"" + curso.getNombre() + "\"?";
+            int inscritos = cursoServicio.contarEstudiantesInscritos(curso.obtenerIdCurso());
+            String mensaje = "¿Esta seguro de dar de baja el curso \"" + curso.obtenerNombre() +
+                    "\"?";
             /* FA01 - Curso con estudiantes inscritos en proceso */
             if (inscritos > 0) {
-                mensaje += "\n\nAdvertencia: hay " + inscritos
-                        + " estudiante(s) inscritos en proceso. Conservaran su historial, "
-                        + "pero el curso dejara de estar disponible para nuevas asignaciones.";
+                mensaje += "\n\nAdvertencia: hay " + inscritos +
+                        " estudiante(s) inscritos en proceso. Conservaran su historial, " +
+                        "pero el curso dejara de estar disponible para nuevas asignaciones.";
             }
 
             Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
@@ -130,13 +133,13 @@ public class EliminarCursoController implements Initializable {
                 return;
             }
 
-            cursoService.darDeBajaCurso(curso.getIdCurso());
-            Utilidades.generarAlerta("Baja exitosa",
+            cursoServicio.darDeBajaCurso(curso.obtenerIdCurso());
+            Utilidad.generarAlerta("Baja exitosa",
                     "El curso paso a estado inactivo correctamente.",
                     Alert.AlertType.INFORMATION);
-            cargarCursosActivos();
+            cerrarVentana(evento);
         } catch (SQLException excepcion) {
-            Utilidades.generarAlerta("Error", "Error en la conexion de la base de datos.",
+            Utilidad.generarAlerta("Error", "Error en la conexion de la base de datos.",
                     Alert.AlertType.ERROR);
         }
     }

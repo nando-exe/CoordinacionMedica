@@ -1,15 +1,11 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package coordinacionmedica.modelo.dao;
 
 import coordinacionmedica.modelo.ConexionBD;
-import coordinacionmedica.servicio.interfaz.IAsignacionRepository;
-import coordinacionmedica.servicio.pojo.Asignacion;
-import coordinacionmedica.servicio.pojo.Horario;
-import coordinacionmedica.servicio.pojo.enumeraciones.DiaSemana;
-import coordinacionmedica.servicio.pojo.enumeraciones.EstatusAsignacion;
+import coordinacionmedica.servicio.interfaz.IAsignacionRepositorio;
+import coordinacionmedica.servicio.entidad.Asignacion;
+import coordinacionmedica.servicio.entidad.Horario;
+import coordinacionmedica.servicio.entidad.enumeracion.DiaSemana;
+import coordinacionmedica.servicio.entidad.enumeracion.EstatusAsignacion;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -21,30 +17,32 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- *
  * @author andre
  */
-public class AsignacionDAO implements IAsignacionRepository {
+public class AsignacionDAO implements IAsignacionRepositorio {
 
+    /* Sección: consultas SQL de asignaciones */
     private static final String CONSULTA_OBTENER_ACTIVA =
-            "SELECT idAsignacion, idEstudiante, fechaInicio, fechaFin, estatus "
-            + "FROM Asignaciones "
-            + "WHERE idEstudiante = ? AND estatus = 'ACTIVA' "
-            + "AND fechaInicio <= ? AND (fechaFin IS NULL OR fechaFin >= ?) "
-            + "ORDER BY fechaInicio DESC "
-            + "LIMIT 1";
+            "SELECT idAsignacion, idEstudiante, fechaInicio, fechaFin, estatus " +
+            "FROM Asignaciones " +
+            "WHERE idEstudiante = ? AND estatus = 'ACTIVA' " +
+            "AND fechaInicio <= ? AND (fechaFin IS NULL OR fechaFin >= ?) " +
+            "ORDER BY fechaInicio DESC " +
+            "LIMIT 1";
 
-    //Se usa order by para ordenar los dias de LUNES a DOMINGO
+    // Se ordena por dia para que el horario salga de lunes a domingo
     private static final String CONSULTA_OBTENER_HORARIOS =
-            "SELECT idHorario, idAsignacion, diaDeLaSemana, horaEntrada, horaSalida "
-            + "FROM Horarios "
-            + "WHERE idAsignacion = ? "
-            + "ORDER BY diaDeLaSemana";
+            "SELECT idHorario, idAsignacion, diaDeLaSemana, horaEntrada, horaSalida " +
+            "FROM Horarios " +
+            "WHERE idAsignacion = ? " +
+            "ORDER BY diaDeLaSemana";
 
+    /* Sección: consulta de la asignación activa con sus horarios */
     @Override
-    public Optional<Asignacion> obtenerAsignacionActiva(int idEstudiante, LocalDate fecha) throws SQLException {
+    public Optional<Asignacion> obtenerAsignacionActiva(int idEstudiante,
+            LocalDate fecha) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
-            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_OBTENER_ACTIVA)) {
+                PreparedStatement consulta = conexion.prepareStatement(CONSULTA_OBTENER_ACTIVA)) {
 
             Date fechaSql = Date.valueOf(fecha);
             consulta.setInt(1, idEstudiante);
@@ -56,13 +54,15 @@ public class AsignacionDAO implements IAsignacionRepository {
                     return Optional.empty();
                 }
                 Asignacion asignacion = mapearAsignacion(resultado);
-                asignacion.setHorarios(obtenerHorarios(conexion, asignacion.getIdAsignacion()));
+                asignacion.establecerHorarios(obtenerHorarios(conexion,
+                        asignacion.obtenerIdAsignacion()));
                 return Optional.of(asignacion);
             }
         }
     }
 
-    private List<Horario> obtenerHorarios(Connection conexion, int idAsignacion) throws SQLException {
+    private List<Horario> obtenerHorarios(Connection conexion,
+            int idAsignacion) throws SQLException {
         try (PreparedStatement consulta = conexion.prepareStatement(CONSULTA_OBTENER_HORARIOS)) {
             consulta.setInt(1, idAsignacion);
 
@@ -75,26 +75,28 @@ public class AsignacionDAO implements IAsignacionRepository {
             }
         }
     }
+
+    /* Sección: conversión de cada fila del resultado a su entidad */
     private Asignacion mapearAsignacion(ResultSet resultado) throws SQLException {
         Asignacion asignacion = new Asignacion();
-        asignacion.setIdAsignacion(resultado.getInt("idAsignacion"));
-        asignacion.setIdEstudiante(resultado.getInt("idEstudiante"));
-        asignacion.setFechaInicio(resultado.getDate("fechaInicio").toLocalDate());
+        asignacion.establecerIdAsignacion(resultado.getInt("idAsignacion"));
+        asignacion.establecerIdEstudiante(resultado.getInt("idEstudiante"));
+        asignacion.establecerFechaInicio(resultado.getDate("fechaInicio").toLocalDate());
         Date fechaFin = resultado.getDate("fechaFin");
         if (fechaFin != null) {
-            asignacion.setFechaFin(fechaFin.toLocalDate());
+            asignacion.establecerFechaFin(fechaFin.toLocalDate());
         }
-        asignacion.setEstatus(EstatusAsignacion.valueOf(resultado.getString("estatus")));
+        asignacion.establecerEstatus(EstatusAsignacion.valueOf(resultado.getString("estatus")));
         return asignacion;
     }
 
     private Horario mapearHorario(ResultSet resultado) throws SQLException {
         Horario horario = new Horario();
-        horario.setIdHorario(resultado.getInt("idHorario"));
-        horario.setIdAsignacion(resultado.getInt("idAsignacion"));
-        horario.setDiaDeLaSemana(DiaSemana.valueOf(resultado.getString("diaDeLaSemana")));
-        horario.setHoraEntrada(resultado.getTime("horaEntrada").toLocalTime());
-        horario.setHoraSalida(resultado.getTime("horaSalida").toLocalTime());
+        horario.establecerIdHorario(resultado.getInt("idHorario"));
+        horario.establecerIdAsignacion(resultado.getInt("idAsignacion"));
+        horario.establecerDiaDeLaSemana(DiaSemana.valueOf(resultado.getString("diaDeLaSemana")));
+        horario.establecerHoraEntrada(resultado.getTime("horaEntrada").toLocalTime());
+        horario.establecerHoraSalida(resultado.getTime("horaSalida").toLocalTime());
         return horario;
     }
 }

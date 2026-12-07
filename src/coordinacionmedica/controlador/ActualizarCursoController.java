@@ -1,9 +1,9 @@
 package coordinacionmedica.controlador;
 
 import coordinacionmedica.modelo.dao.CursoDAO;
-import coordinacionmedica.servicio.CursoService;
-import coordinacionmedica.servicio.pojo.Curso;
-import coordinacionmedica.utilidades.Utilidades;
+import coordinacionmedica.servicio.CursoServicio;
+import coordinacionmedica.servicio.entidad.Curso;
+import coordinacionmedica.utilidad.Utilidad;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.List;
@@ -22,12 +22,9 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputControl;
-import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 
 /**
- * Controlador para actualizar datos de un curso existente (CU-11).
- *
  * @author Mgg12
  */
 public class ActualizarCursoController implements Initializable {
@@ -67,13 +64,14 @@ public class ActualizarCursoController implements Initializable {
     @FXML
     private Button btnGuardar;
 
-    private CursoService cursoService;
+    private CursoServicio cursoServicio;
     private ObservableList<Curso> listaCursos;
     private Curso cursoSeleccionado;
 
+    /* Sección: inicialización de la pantalla */
     @Override
-    public void initialize(URL url, ResourceBundle recursos) {
-        cursoService = new CursoService(new CursoDAO());
+    public void initialize(URL ubicacion, ResourceBundle recursos) {
+        cursoServicio = new CursoServicio(new CursoDAO());
         listaCursos = FXCollections.observableArrayList();
         configurarTabla();
         habilitarFormulario(false);
@@ -82,11 +80,14 @@ public class ActualizarCursoController implements Initializable {
 
     /* Sección: configuración y carga de tabla */
     private void configurarTabla() {
-        colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
-        colDescripcion.setCellValueFactory(new PropertyValueFactory<>("descripcion"));
-        colHorario.setCellValueFactory(new PropertyValueFactory<>("horario"));
+        colNombre.setCellValueFactory(celda -> new SimpleStringProperty(
+                celda.getValue().obtenerNombre()));
+        colDescripcion.setCellValueFactory(celda -> new SimpleStringProperty(
+                celda.getValue().obtenerDescripcion()));
+        colHorario.setCellValueFactory(celda -> new SimpleStringProperty(
+                celda.getValue().obtenerHorario()));
         colEstado.setCellValueFactory(celda -> new SimpleStringProperty(
-                celda.getValue().isEstaActivo() ? "Activo" : "Inactivo"));
+                celda.getValue().obtenerEstaActivo() ? "Activo" : "Inactivo"));
 
         tblCursos.setPlaceholder(new Label("No se encontraron cursos con ese criterio."));
         tblCursos.setItems(listaCursos);
@@ -96,9 +97,9 @@ public class ActualizarCursoController implements Initializable {
 
     private void cargarCursos(String filtroNombre) {
         try {
-            List<Curso> cursos = (filtroNombre == null || filtroNombre.trim().isEmpty())
-                    ? cursoService.obtenerCursos()
-                    : cursoService.buscarCursosPorNombre(filtroNombre);
+            List<Curso> cursos = (filtroNombre == null || filtroNombre.trim().isEmpty()) ?
+                    cursoServicio.obtenerCursos()
+                    : cursoServicio.buscarCursosPorNombre(filtroNombre);
             listaCursos.setAll(cursos);
             if (cursos.isEmpty()) {
                 lblEstadoTabla.setText("Sin resultados para la busqueda.");
@@ -106,7 +107,7 @@ public class ActualizarCursoController implements Initializable {
                 lblEstadoTabla.setText(cursos.size() + " curso(s) encontrado(s).");
             }
         } catch (SQLException excepcion) {
-            Utilidades.generarAlerta("Error",
+            Utilidad.generarAlerta("Error",
                     "Error al recuperar los cursos de la base de datos.",
                     Alert.AlertType.ERROR);
         }
@@ -123,9 +124,9 @@ public class ActualizarCursoController implements Initializable {
             return;
         }
         habilitarFormulario(true);
-        txtNombre.setText(curso.getNombre());
-        txtHorario.setText(curso.getHorario());
-        txtDescripcion.setText(curso.getDescripcion());
+        txtNombre.setText(curso.obtenerNombre());
+        txtHorario.setText(curso.obtenerHorario());
+        txtDescripcion.setText(curso.obtenerDescripcion());
     }
 
     private void habilitarFormulario(boolean habilitado) {
@@ -160,7 +161,7 @@ public class ActualizarCursoController implements Initializable {
     @FXML
     private void guardarCurso(ActionEvent evento) {
         if (cursoSeleccionado == null) {
-            Utilidades.generarAlerta("Aviso", "Seleccione un curso de la tabla primero.",
+            Utilidad.generarAlerta("Aviso", "Seleccione un curso de la tabla primero.",
                     Alert.AlertType.WARNING);
             return;
         }
@@ -168,8 +169,8 @@ public class ActualizarCursoController implements Initializable {
         limpiarErrores();
         String nombreNuevo = txtNombre.getText() != null ? txtNombre.getText().trim() : "";
         String horarioNuevo = txtHorario.getText() != null ? txtHorario.getText().trim() : "";
-        String descripcionNueva = txtDescripcion.getText() != null
-                ? txtDescripcion.getText().trim() : "";
+        String descripcionNueva = txtDescripcion.getText() != null ?
+                txtDescripcion.getText().trim() : "";
 
         /* FA01 - Datos incompletos */
         boolean hayFaltantes = false;
@@ -187,46 +188,51 @@ public class ActualizarCursoController implements Initializable {
             hayFaltantes = true;
         }
         if (hayFaltantes) {
-            Utilidades.generarAlerta("Campos obligatorios",
+            Utilidad.generarAlerta("Campos obligatorios",
                     "Todos los campos marcados son obligatorios.", Alert.AlertType.WARNING);
             return;
         }
 
         /* FA03 - Sin cambios */
-        if (nombreNuevo.equals(cursoSeleccionado.getNombre())
-                && horarioNuevo.equals(cursoSeleccionado.getHorario())
-                && descripcionNueva.equals(cursoSeleccionado.getDescripcion())) {
-            Utilidades.generarAlerta("Sin cambios", "No se realizaron cambios.",
+        if (nombreNuevo.equals(cursoSeleccionado.obtenerNombre()) &&
+                horarioNuevo.equals(cursoSeleccionado.obtenerHorario()) &&
+                descripcionNueva.equals(cursoSeleccionado.obtenerDescripcion())) {
+            Utilidad.generarAlerta("Sin cambios", "No se realizaron cambios.",
                     Alert.AlertType.INFORMATION);
             return;
         }
 
         try {
             /* FA02 - Nombre duplicado */
-            if (cursoService.existeNombreCurso(nombreNuevo, cursoSeleccionado.getIdCurso())) {
+            if (cursoServicio.verificarSiExisteNombreCurso(nombreNuevo,
+                    cursoSeleccionado.obtenerIdCurso())) {
                 marcarErrorCampo(txtNombre, lblErrorNombre,
                         "Ya existe otro curso con este nombre.");
-                Utilidades.generarAlerta("Nombre duplicado",
+                Utilidad.generarAlerta("Nombre duplicado",
                         "Ya existe un curso con ese nombre.", Alert.AlertType.WARNING);
                 return;
             }
 
-            cursoSeleccionado.setNombre(nombreNuevo);
-            cursoSeleccionado.setHorario(horarioNuevo);
-            cursoSeleccionado.setDescripcion(descripcionNueva);
+            cursoSeleccionado.establecerNombre(nombreNuevo);
+            cursoSeleccionado.establecerHorario(horarioNuevo);
+            cursoSeleccionado.establecerDescripcion(descripcionNueva);
 
-            cursoService.actualizarCurso(cursoSeleccionado);
-            Utilidades.generarAlerta("Exito", "Curso actualizado correctamente.",
+            cursoServicio.actualizarCurso(cursoSeleccionado);
+            Utilidad.generarAlerta("Exito", "Curso actualizado correctamente.",
                     Alert.AlertType.INFORMATION);
-            cargarCursos(txtBuscar.getText());
+            cerrarVentana();
         } catch (SQLException excepcion) {
-            Utilidades.generarAlerta("Error", "Error en la conexion de la base de datos.",
+            Utilidad.generarAlerta("Error", "Error en la conexion de la base de datos.",
                     Alert.AlertType.ERROR);
         }
     }
 
     @FXML
     private void cancelarOperacion(ActionEvent evento) {
+        cerrarVentana();
+    }
+
+    private void cerrarVentana() {
         Stage escenario = (Stage) btnCancelar.getScene().getWindow();
         escenario.close();
     }

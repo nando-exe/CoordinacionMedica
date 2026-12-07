@@ -1,14 +1,14 @@
 package coordinacionmedica.controlador;
 
-import coordinacionmedica.modelo.dao.GuardiaMemoriaDAO;
-import coordinacionmedica.servicio.GuardiaService;
-import coordinacionmedica.servicio.excepcion.ConfirmacionTransaccionException;
-import coordinacionmedica.servicio.pojo.Guardia;
-import coordinacionmedica.servicio.pojo.enumeraciones.CampoGuardia;
-import coordinacionmedica.servicio.pojo.enumeraciones.ResultadoBajaGuardia;
-import coordinacionmedica.servicio.pojo.enumeraciones.ResultadoModificacionGuardia;
-import coordinacionmedica.servicio.pojo.enumeraciones.ResultadoRegistroGuardia;
-import coordinacionmedica.utilidades.Utilidades;
+import coordinacionmedica.modelo.dao.GuardiaDAO;
+import coordinacionmedica.servicio.GuardiaServicio;
+import coordinacionmedica.servicio.excepcion.ConfirmacionTransaccionExcepcion;
+import coordinacionmedica.servicio.entidad.Guardia;
+import coordinacionmedica.servicio.entidad.enumeracion.CampoGuardia;
+import coordinacionmedica.servicio.entidad.enumeracion.ResultadoBajaGuardia;
+import coordinacionmedica.servicio.entidad.enumeracion.ResultadoModificacionGuardia;
+import coordinacionmedica.servicio.entidad.enumeracion.ResultadoRegistroGuardia;
+import coordinacionmedica.utilidad.Utilidad;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.List;
@@ -28,10 +28,7 @@ import javafx.scene.control.TextInputControl;
 import javafx.stage.Stage;
 
 /**
- * Controlador de GestionarGuardiaView. Funciona en modo registro (CU-16) o en modo edicion
- * (CU-17), segun se llame o no a inicializarEdicion.
- *
- * @author Lily Reyes Javier Yajseel
+ * @author yajseel
  */
 public class GestionarGuardiaController implements Initializable {
 
@@ -59,21 +56,18 @@ public class GestionarGuardiaController implements Initializable {
     @FXML
     private Button btnDarDeBaja;
 
-    private GuardiaService guardiaService;
+    private GuardiaServicio guardiaServicio;
     private Guardia guardiaOriginal;
 
+    /* Sección: inicialización y modo de edición */
     @Override
-    public void initialize(URL url, ResourceBundle recursos) {
-        // Al existir la base de datos solo se cambia GuardiaMemoriaDAO por GuardiaDAO
-        guardiaService = new GuardiaService(new GuardiaMemoriaDAO());
+    public void initialize(URL ubicacion, ResourceBundle recursos) {
+        guardiaServicio = new GuardiaServicio(new GuardiaDAO());
         limitarLongitud(txtNombre, Guardia.LONGITUD_MAXIMA_NOMBRE);
         limitarLongitud(txtDescripcion, Guardia.LONGITUD_MAXIMA_DESCRIPCION);
         limitarLongitud(txtHorario, Guardia.LONGITUD_MAXIMA_HORARIO);
     }
 
-    /**
-     * Pone el formulario en modo edicion con los datos actuales de la guardia (CU-17).
-     */
     public void inicializarEdicion(Guardia guardia) {
         guardiaOriginal = guardia;
         lblTitulo.setText("Editar guardia");
@@ -84,18 +78,19 @@ public class GestionarGuardiaController implements Initializable {
         btnDarDeBaja.setManaged(true);
     }
 
+    /* Sección: acciones de los botones */
     @FXML
     private void guardarGuardia(ActionEvent evento) {
         limpiarErrores();
         Guardia guardia = construirGuardiaDesdeFormulario();
         try {
             if (guardiaOriginal == null) {
-                procesarResultadoDeRegistro(guardiaService.registrarGuardia(guardia), guardia);
+                procesarResultadoDeRegistro(guardiaServicio.registrarGuardia(guardia), guardia);
             } else {
                 procesarResultadoDeModificacion(
-                        guardiaService.modificarGuardia(guardiaOriginal, guardia), guardia);
+                        guardiaServicio.modificarGuardia(guardiaOriginal, guardia), guardia);
             }
-        } catch (ConfirmacionTransaccionException excepcion) {
+        } catch (ConfirmacionTransaccionExcepcion excepcion) {
             informarErrorAlConfirmar();
         } catch (SQLException excepcion) {
             informarErrorDeBaseDeDatos();
@@ -109,9 +104,9 @@ public class GestionarGuardiaController implements Initializable {
         }
         try {
             ResultadoBajaGuardia resultado =
-                    guardiaService.darDeBajaGuardia(guardiaOriginal.obtenerIdGuardia());
+                    guardiaServicio.darDeBajaGuardia(guardiaOriginal.obtenerIdGuardia());
             procesarResultadoDeBaja(resultado);
-        } catch (ConfirmacionTransaccionException excepcion) {
+        } catch (ConfirmacionTransaccionExcepcion excepcion) {
             informarErrorAlConfirmar();
         } catch (SQLException excepcion) {
             informarErrorDeBaseDeDatos();
@@ -121,11 +116,12 @@ public class GestionarGuardiaController implements Initializable {
     @FXML
     private void cancelarRegistro(ActionEvent evento) {
         limpiarFormulario();
-        Utilidades.generarAlerta(obtenerTituloDeAlertas(), "Operación cancelada",
+        Utilidad.generarAlerta(obtenerTituloDeAlertas(), "Operación cancelada",
                 Alert.AlertType.INFORMATION);
         cerrarVentana();
     }
 
+    /* Sección: resultados del registro, la modificación y la baja */
     private void procesarResultadoDeRegistro(ResultadoRegistroGuardia resultado,
             Guardia guardia) {
         switch (resultado) {
@@ -136,7 +132,7 @@ public class GestionarGuardiaController implements Initializable {
                 informarGuardiaDuplicada();
                 break;
             case REGISTRADA:
-                Utilidades.generarAlerta("Registro de guardia",
+                Utilidad.generarAlerta("Registro de guardia",
                         "Guardia registrada con éxito", Alert.AlertType.INFORMATION);
                 cerrarVentana();
                 break;
@@ -152,14 +148,14 @@ public class GestionarGuardiaController implements Initializable {
                 resaltarCamposIncompletos(guardia);
                 break;
             case SIN_CAMBIOS:
-                Utilidades.generarAlerta("Modificación de guardia",
+                Utilidad.generarAlerta("Modificación de guardia",
                         "No se detectaron cambios para guardar", Alert.AlertType.INFORMATION);
                 break;
             case GUARDIA_DUPLICADA:
                 informarGuardiaDuplicada();
                 break;
             case MODIFICADA:
-                Utilidades.generarAlerta("Modificación de guardia",
+                Utilidad.generarAlerta("Modificación de guardia",
                         "Guardia modificada con éxito", Alert.AlertType.INFORMATION);
                 cerrarVentana();
                 break;
@@ -171,11 +167,11 @@ public class GestionarGuardiaController implements Initializable {
     private void procesarResultadoDeBaja(ResultadoBajaGuardia resultado) {
         switch (resultado) {
             case DADA_DE_BAJA:
-                Utilidades.generarAlerta("Baja de guardia",
+                Utilidad.generarAlerta("Baja de guardia",
                         "Guardia dada de baja con éxito", Alert.AlertType.INFORMATION);
                 break;
             case GUARDIA_NO_DISPONIBLE:
-                Utilidades.generarAlerta("Guardia no disponible",
+                Utilidad.generarAlerta("Guardia no disponible",
                         "La guardia ya no está activa.", Alert.AlertType.WARNING);
                 break;
             default:
@@ -188,16 +184,16 @@ public class GestionarGuardiaController implements Initializable {
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
         confirmacion.setTitle("Baja de guardia");
         confirmacion.setHeaderText(null);
-        confirmacion.setContentText("¿Seguro que deseas dar de baja la guardia \""
-                + guardiaOriginal.obtenerNombre() + "\"?");
+        confirmacion.setContentText("¿Seguro que deseas dar de baja la guardia \"" +
+                guardiaOriginal.obtenerNombre() + "\"?");
         Optional<ButtonType> respuesta = confirmacion.showAndWait();
         return respuesta.isPresent() && respuesta.get() == ButtonType.OK;
     }
 
     private void informarGuardiaDuplicada() {
-        Utilidades.generarAlerta("Guardia duplicada",
-                "Ya existe una guardia con el mismo nombre y horario."
-                + "\nCorrige los datos e inténtalo nuevamente.",
+        Utilidad.generarAlerta("Guardia duplicada",
+                "Ya existe una guardia con el mismo nombre y horario." +
+                "\nCorrige los datos e inténtalo nuevamente.",
                 Alert.AlertType.WARNING);
     }
 
@@ -205,6 +201,7 @@ public class GestionarGuardiaController implements Initializable {
         return guardiaOriginal == null ? "Registro de guardia" : "Modificación de guardia";
     }
 
+    /* Sección: lectura y validación del formulario */
     private Guardia construirGuardiaDesdeFormulario() {
         Guardia guardia = new Guardia();
         if (guardiaOriginal != null) {
@@ -217,7 +214,7 @@ public class GestionarGuardiaController implements Initializable {
     }
 
     private void resaltarCamposIncompletos(Guardia guardia) {
-        List<CampoGuardia> camposIncompletos = guardiaService.obtenerCamposIncompletos(guardia);
+        List<CampoGuardia> camposIncompletos = guardiaServicio.obtenerCamposIncompletos(guardia);
         if (camposIncompletos.contains(CampoGuardia.NOMBRE)) {
             marcarCampoConError(txtNombre, lblErrorNombre);
         }
@@ -255,15 +252,16 @@ public class GestionarGuardiaController implements Initializable {
                 cambio.getControlNewText().length() <= longitudMaxima ? cambio : null));
     }
 
+    /* Sección: avisos de error y cierre */
     private void informarErrorDeBaseDeDatos() {
-        Utilidades.generarAlerta("Error",
+        Utilidad.generarAlerta("Error",
                 "Error de base de datos. La operación no fue realizada.",
                 Alert.AlertType.ERROR);
         cerrarVentana();
     }
 
     private void informarErrorAlConfirmar() {
-        Utilidades.generarAlerta("Error",
+        Utilidad.generarAlerta("Error",
                 "No se pudo confirmar la operación. Los cambios fueron revertidos.",
                 Alert.AlertType.ERROR);
         cerrarVentana();

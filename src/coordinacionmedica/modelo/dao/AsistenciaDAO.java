@@ -1,13 +1,9 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package coordinacionmedica.modelo.dao;
 
 import coordinacionmedica.modelo.ConexionBD;
-import coordinacionmedica.servicio.interfaz.IAsistenciaRepository;
-import coordinacionmedica.servicio.pojo.Asistencia;
-import coordinacionmedica.servicio.pojo.enumeraciones.EstadoAsistencia;
+import coordinacionmedica.servicio.interfaz.IAsistenciaRepositorio;
+import coordinacionmedica.servicio.entidad.Asistencia;
+import coordinacionmedica.servicio.entidad.enumeracion.EstadoAsistencia;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -21,43 +17,49 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- *
  * @author andre
  */
-public class AsistenciaDAO implements IAsistenciaRepository {
+public class AsistenciaDAO implements IAsistenciaRepositorio {
 
+    /* Sección: consultas SQL de asistencias */
     private static final String CONSULTA_OBTENER_POR_FECHA =
-            "SELECT idAsistencia, idAsignacion, fecha, horaEntrada, horaSalida, estado, idSupervisor "
-            + "FROM Asistencias "
-            + "WHERE idAsignacion = ? AND fecha = ?";
+            "SELECT idAsistencia, idAsignacion, fecha, horaEntrada, horaSalida, estado, " +
+            "idSupervisor " +
+            "FROM Asistencias " +
+            "WHERE idAsignacion = ? AND fecha = ?";
 
     private static final String CONSULTA_OBTENER_HISTORIAL =
-            "SELECT idAsistencia, idAsignacion, fecha, horaEntrada, horaSalida, estado, idSupervisor "
-            + "FROM Asistencias "
-            + "WHERE idAsignacion = ? "
-            + "ORDER BY fecha DESC";
+            "SELECT idAsistencia, idAsignacion, fecha, horaEntrada, horaSalida, estado, " +
+            "idSupervisor " +
+            "FROM Asistencias " +
+            "WHERE idAsignacion = ? " +
+            "ORDER BY fecha DESC";
 
     private static final String CONSULTA_REGISTRAR_ENTRADA =
-            "INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, estado) "
-            + "VALUES (?, ?, ?, ?)";
+            "INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, estado) " +
+            "VALUES (?, ?, ?, ?)";
 
     private static final String CONSULTA_REGISTRAR_SALIDA =
-            "UPDATE Asistencias SET horaSalida = ?, estado = ? "
-            + "WHERE idAsistencia = ? AND horaSalida IS NULL";
+            "UPDATE Asistencias SET horaSalida = ?, estado = ? " +
+            "WHERE idAsistencia = ? AND horaSalida IS NULL";
 
     private static final String CONSULTA_REGISTRAR_EXTEMPORANEA =
-            "INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, horaSalida, estado, idSupervisor) "
-            + "VALUES (?, ?, ?, ?, 'EXTEMPORANEA', ?)";
+            "INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, horaSalida, estado, " +
+            "idSupervisor) " +
+            "VALUES (?, ?, ?, ?, 'EXTEMPORANEA', ?)";
 
     private static final String CONSULTA_MODIFICAR_A_EXTEMPORANEA =
-            "UPDATE Asistencias "
-            + "SET horaEntrada = ?, horaSalida = ?, estado = 'EXTEMPORANEA', idSupervisor = ? "
-            + "WHERE idAsignacion = ? AND fecha = ? AND estado IN ('INCOMPLETA', 'ANOMALA')";
+            "UPDATE Asistencias " +
+            "SET horaEntrada = ?, horaSalida = ?, estado = 'EXTEMPORANEA', idSupervisor = ? " +
+            "WHERE idAsignacion = ? AND fecha = ? AND estado IN ('INCOMPLETA', 'ANOMALA')";
 
+    /* Sección: consulta de asistencias */
     @Override
-    public Optional<Asistencia> obtenerAsistencia(int idAsignacion, LocalDate fecha) throws SQLException {
+    public Optional<Asistencia> obtenerAsistencia(int idAsignacion,
+            LocalDate fecha) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
-            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_OBTENER_POR_FECHA)) {
+                PreparedStatement consulta =
+                conexion.prepareStatement(CONSULTA_OBTENER_POR_FECHA)) {
 
             consulta.setInt(1, idAsignacion);
             consulta.setDate(2, Date.valueOf(fecha));
@@ -74,7 +76,8 @@ public class AsistenciaDAO implements IAsistenciaRepository {
     @Override
     public List<Asistencia> obtenerAsistencias(int idAsignacion) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
-            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_OBTENER_HISTORIAL)) {
+                PreparedStatement consulta =
+                conexion.prepareStatement(CONSULTA_OBTENER_HISTORIAL)) {
             consulta.setInt(1, idAsignacion);
             try (ResultSet resultado = consulta.executeQuery()) {
                 List<Asistencia> asistencias = new ArrayList<>();
@@ -86,15 +89,17 @@ public class AsistenciaDAO implements IAsistenciaRepository {
         }
     }
 
+    /* Sección: registro y modificación de asistencias */
     @Override
     public boolean registrarEntrada(Asistencia asistencia) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
-            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_REGISTRAR_ENTRADA)) {
+                PreparedStatement consulta =
+                conexion.prepareStatement(CONSULTA_REGISTRAR_ENTRADA)) {
 
-            consulta.setInt(1, asistencia.getIdAsignacion());
-            consulta.setDate(2, Date.valueOf(asistencia.getFecha()));
-            consulta.setTime(3, Time.valueOf(asistencia.getHoraEntrada()));
-            consulta.setString(4, asistencia.getEstado().name());
+            consulta.setInt(1, asistencia.obtenerIdAsignacion());
+            consulta.setDate(2, Date.valueOf(asistencia.obtenerFecha()));
+            consulta.setTime(3, Time.valueOf(asistencia.obtenerHoraEntrada()));
+            consulta.setString(4, asistencia.obtenerEstado().name());
 
             return consulta.executeUpdate() == 1;
         }
@@ -104,7 +109,7 @@ public class AsistenciaDAO implements IAsistenciaRepository {
     public boolean registrarSalida(int idAsistencia, LocalTime horaSalida,
             EstadoAsistencia estado) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
-            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_REGISTRAR_SALIDA)) {
+                PreparedStatement consulta = conexion.prepareStatement(CONSULTA_REGISTRAR_SALIDA)) {
 
             consulta.setTime(1, Time.valueOf(horaSalida));
             consulta.setString(2, estado.name());
@@ -117,13 +122,14 @@ public class AsistenciaDAO implements IAsistenciaRepository {
     @Override
     public boolean registrarExtemporanea(Asistencia asistencia) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
-            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_REGISTRAR_EXTEMPORANEA)) {
+                PreparedStatement consulta =
+                conexion.prepareStatement(CONSULTA_REGISTRAR_EXTEMPORANEA)) {
 
-            consulta.setInt(1, asistencia.getIdAsignacion());
-            consulta.setDate(2, Date.valueOf(asistencia.getFecha()));
-            consulta.setTime(3, Time.valueOf(asistencia.getHoraEntrada()));
-            consulta.setTime(4, Time.valueOf(asistencia.getHoraSalida()));
-            consulta.setInt(5, asistencia.getIdSupervisor());
+            consulta.setInt(1, asistencia.obtenerIdAsignacion());
+            consulta.setDate(2, Date.valueOf(asistencia.obtenerFecha()));
+            consulta.setTime(3, Time.valueOf(asistencia.obtenerHoraEntrada()));
+            consulta.setTime(4, Time.valueOf(asistencia.obtenerHoraSalida()));
+            consulta.setInt(5, asistencia.obtenerIdSupervisor());
 
             return consulta.executeUpdate() == 1;
         }
@@ -132,31 +138,33 @@ public class AsistenciaDAO implements IAsistenciaRepository {
     @Override
     public boolean modificarAExtemporanea(Asistencia asistencia) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
-            PreparedStatement consulta = conexion.prepareStatement(CONSULTA_MODIFICAR_A_EXTEMPORANEA)) {
+                PreparedStatement consulta =
+                conexion.prepareStatement(CONSULTA_MODIFICAR_A_EXTEMPORANEA)) {
 
-            consulta.setTime(1, Time.valueOf(asistencia.getHoraEntrada()));
-            consulta.setTime(2, Time.valueOf(asistencia.getHoraSalida()));
-            consulta.setInt(3, asistencia.getIdSupervisor());
-            consulta.setInt(4, asistencia.getIdAsignacion());
-            consulta.setDate(5, Date.valueOf(asistencia.getFecha()));
+            consulta.setTime(1, Time.valueOf(asistencia.obtenerHoraEntrada()));
+            consulta.setTime(2, Time.valueOf(asistencia.obtenerHoraSalida()));
+            consulta.setInt(3, asistencia.obtenerIdSupervisor());
+            consulta.setInt(4, asistencia.obtenerIdAsignacion());
+            consulta.setDate(5, Date.valueOf(asistencia.obtenerFecha()));
 
             return consulta.executeUpdate() == 1;
         }
     }
 
+    /* Sección: conversión de cada fila del resultado a su entidad */
     private Asistencia mapearAsistencia(ResultSet resultado) throws SQLException {
         Asistencia asistencia = new Asistencia();
-        asistencia.setIdAsistencia(resultado.getInt("idAsistencia"));
-        asistencia.setIdAsignacion(resultado.getInt("idAsignacion"));
-        asistencia.setFecha(resultado.getDate("fecha").toLocalDate());
-        asistencia.setHoraEntrada(resultado.getTime("horaEntrada").toLocalTime());
+        asistencia.establecerIdAsistencia(resultado.getInt("idAsistencia"));
+        asistencia.establecerIdAsignacion(resultado.getInt("idAsignacion"));
+        asistencia.establecerFecha(resultado.getDate("fecha").toLocalDate());
+        asistencia.establecerHoraEntrada(resultado.getTime("horaEntrada").toLocalTime());
         Time horaSalida = resultado.getTime("horaSalida");
         if (horaSalida != null) {
-            asistencia.setHoraSalida(horaSalida.toLocalTime());
+            asistencia.establecerHoraSalida(horaSalida.toLocalTime());
         }
-        asistencia.setEstado(EstadoAsistencia.valueOf(resultado.getString("estado")));
+        asistencia.establecerEstado(EstadoAsistencia.valueOf(resultado.getString("estado")));
         int idSupervisor = resultado.getInt("idSupervisor");
-        asistencia.setIdSupervisor(resultado.wasNull() ? null : idSupervisor);
+        asistencia.establecerIdSupervisor(resultado.wasNull() ? null : idSupervisor);
         return asistencia;
     }
 }

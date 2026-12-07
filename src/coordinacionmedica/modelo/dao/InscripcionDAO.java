@@ -1,13 +1,9 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package coordinacionmedica.modelo.dao;
 
 import coordinacionmedica.modelo.ConexionBD;
-import coordinacionmedica.servicio.interfaz.IInscripcionRepository;
-import coordinacionmedica.servicio.pojo.Estudiante;
-import coordinacionmedica.servicio.pojo.Inscripcion;
+import coordinacionmedica.servicio.interfaz.IInscripcionRepositorio;
+import coordinacionmedica.servicio.entidad.Estudiante;
+import coordinacionmedica.servicio.entidad.Inscripcion;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -18,18 +14,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
- *
  * @author Mgg12
  */
-public class InscripcionDAO implements IInscripcionRepository {
+public class InscripcionDAO implements IInscripcionRepositorio {
 
+    /* Sección: consulta de estudiantes inscritos */
     @Override
     public List<Estudiante> consultarEstudiantesInscritos(int idCurso) throws SQLException {
-        String consulta = EstudianteDAO.SELECT_ESTUDIANTE_COMPLETO
-                + "INNER JOIN Inscripciones "
-                + "ON Inscripciones.idEstudiante = estudiante.idEstudiante "
-                + "WHERE Inscripciones.idCurso = ? AND Inscripciones.estaActiva = TRUE "
-                + EstudianteDAO.ORDEN_ESTUDIANTE;
+        String consulta = EstudianteDAO.SELECT_ESTUDIANTE_COMPLETO +
+                "INNER JOIN Inscripciones " +
+                "ON Inscripciones.idEstudiante = estudiante.idEstudiante " +
+                "WHERE Inscripciones.idCurso = ? AND Inscripciones.estaActiva = TRUE " +
+                EstudianteDAO.ORDEN_ESTUDIANTE;
         List<Estudiante> estudiantes = new ArrayList<>();
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
@@ -46,8 +42,8 @@ public class InscripcionDAO implements IInscripcionRepository {
     @Override
     public List<Integer> consultarIdsEstudiantesInscritos(int idCurso, String periodo)
             throws SQLException {
-        String consulta = "SELECT idEstudiante FROM Inscripciones "
-                + "WHERE idCurso = ? AND periodo = ? AND estaActiva = TRUE";
+        String consulta = "SELECT idEstudiante FROM Inscripciones " +
+                "WHERE idCurso = ? AND periodo = ? AND estaActiva = TRUE";
         List<Integer> idsEstudiantes = new ArrayList<>();
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
@@ -64,8 +60,8 @@ public class InscripcionDAO implements IInscripcionRepository {
 
     @Override
     public Map<Integer, Integer> consultarIdsInscripcion(int idCurso) throws SQLException {
-        String consulta = "SELECT idEstudiante, idInscripcion FROM Inscripciones "
-                + "WHERE idCurso = ? AND estaActiva = TRUE ORDER BY idInscripcion";
+        String consulta = "SELECT idEstudiante, idInscripcion FROM Inscripciones " +
+                "WHERE idCurso = ? AND estaActiva = TRUE ORDER BY idInscripcion";
         Map<Integer, Integer> idsInscripcion = new HashMap<>();
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
@@ -87,16 +83,16 @@ public class InscripcionDAO implements IInscripcionRepository {
         if (inscripciones == null || inscripciones.isEmpty()) {
             return;
         }
-        String consulta = "INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, "
-                + "estaActiva) VALUES (?, ?, ?, ?)";
+        String consulta = "INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, " +
+                "estaActiva) VALUES (?, ?, ?, ?)";
         try (Connection conexion = ConexionBD.obtenerConexion()) {
             conexion.setAutoCommit(false);
             try (PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
                 for (Inscripcion inscripcion : inscripciones) {
-                    sentencia.setInt(1, inscripcion.getIdEstudiante());
-                    sentencia.setInt(2, inscripcion.getIdCurso());
-                    sentencia.setString(3, inscripcion.getPeriodo());
-                    sentencia.setBoolean(4, inscripcion.isEstaActiva());
+                    sentencia.setInt(1, inscripcion.obtenerIdEstudiante());
+                    sentencia.setInt(2, inscripcion.obtenerIdCurso());
+                    sentencia.setString(3, inscripcion.obtenerPeriodo());
+                    sentencia.setBoolean(4, inscripcion.obtenerEstaActiva());
                     sentencia.addBatch();
                 }
                 sentencia.executeBatch();

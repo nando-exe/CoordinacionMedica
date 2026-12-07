@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane id="AnchorPane" prefHeight="460.0" prefWidth="560.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.AsignarTutorViewController">
+<AnchorPane prefHeight="460.0" prefWidth="560.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.AsignarTutorController">
    <children>
       <Label layoutX="40.0" layoutY="25.0" text="Asignar tutor">
          <font>
@@ -30,7 +30,7 @@
             <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
          </columnResizePolicy>
       </TableView>
-      <Button layoutX="290.0" layoutY="400.0" mnemonicParsing="false" onAction="#handleBtnGuardar" prefHeight="32.0" prefWidth="110.0" style="-fx-background-color: #90EE90;" text="Guardar" />
-      <Button cancelButton="true" layoutX="410.0" layoutY="400.0" mnemonicParsing="false" onAction="#handleBtnCancelar" prefHeight="32.0" prefWidth="110.0" text="Cancelar" />
+      <Button layoutX="290.0" layoutY="400.0" mnemonicParsing="false" defaultButton="true" onAction="#guardarAsignacion" prefHeight="32.0" prefWidth="110.0" style="-fx-background-color: #90EE90;" text="Guardar" />
+      <Button cancelButton="true" layoutX="410.0" layoutY="400.0" mnemonicParsing="false" onAction="#cancelarAsignacion" prefHeight="32.0" prefWidth="110.0" text="Cancelar" />
    </children>
 </AnchorPane>

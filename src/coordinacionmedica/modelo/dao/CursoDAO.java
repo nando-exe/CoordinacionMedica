@@ -1,12 +1,8 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package coordinacionmedica.modelo.dao;
 
 import coordinacionmedica.modelo.ConexionBD;
-import coordinacionmedica.servicio.interfaz.ICursoRepository;
-import coordinacionmedica.servicio.pojo.Curso;
+import coordinacionmedica.servicio.interfaz.ICursoRepositorio;
+import coordinacionmedica.servicio.entidad.Curso;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -15,14 +11,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- *
  * @author Mgg12
  */
-public class CursoDAO implements ICursoRepository {
+public class CursoDAO implements ICursoRepositorio {
 
+    /* Sección: consultas SQL de cursos */
     private static final String CONSULTA_BASE_CURSO =
             "SELECT idCurso, nombre, descripcion, horario, estaActivo FROM Cursos ";
 
+    /* Sección: consulta de cursos */
     @Override
     public List<Curso> consultarCursos() throws SQLException {
         String consulta = CONSULTA_BASE_CURSO + "ORDER BY nombre";
@@ -51,8 +48,10 @@ public class CursoDAO implements ICursoRepository {
         return cursos;
     }
 
+    /* Sección: validaciones antes de actualizar o dar de baja */
     @Override
-    public boolean existeNombreCurso(String nombre, int idCursoActual) throws SQLException {
+    public boolean verificarSiExisteNombreCurso(String nombre,
+            int idCursoActual) throws SQLException {
         String consulta = "SELECT COUNT(*) FROM Cursos WHERE nombre = ? AND idCurso <> ?";
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
@@ -83,17 +82,18 @@ public class CursoDAO implements ICursoRepository {
         }
     }
 
+    /* Sección: actualización y baja de cursos */
     @Override
     public void actualizarCurso(Curso curso) throws SQLException {
-        String consulta = "UPDATE Cursos SET nombre = ?, descripcion = ?, horario = ?, "
-                + "estaActivo = ? WHERE idCurso = ?";
+        String consulta = "UPDATE Cursos SET nombre = ?, descripcion = ?, horario = ?, " +
+                "estaActivo = ? WHERE idCurso = ?";
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            sentencia.setString(1, curso.getNombre());
-            sentencia.setString(2, curso.getDescripcion());
-            sentencia.setString(3, curso.getHorario());
-            sentencia.setBoolean(4, curso.isEstaActivo());
-            sentencia.setInt(5, curso.getIdCurso());
+            sentencia.setString(1, curso.obtenerNombre());
+            sentencia.setString(2, curso.obtenerDescripcion());
+            sentencia.setString(3, curso.obtenerHorario());
+            sentencia.setBoolean(4, curso.obtenerEstaActivo());
+            sentencia.setInt(5, curso.obtenerIdCurso());
             sentencia.executeUpdate();
         }
     }
@@ -108,6 +108,7 @@ public class CursoDAO implements ICursoRepository {
         }
     }
 
+    /* Sección: ejecución de consultas y conversión de cada fila del resultado a su entidad */
     private List<Curso> consultarListaCursos(String consulta) throws SQLException {
         List<Curso> cursos = new ArrayList<>();
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -122,11 +123,11 @@ public class CursoDAO implements ICursoRepository {
 
     private Curso construirCurso(ResultSet resultado) throws SQLException {
         Curso curso = new Curso();
-        curso.setIdCurso(resultado.getInt("idCurso"));
-        curso.setNombre(resultado.getString("nombre"));
-        curso.setDescripcion(resultado.getString("descripcion"));
-        curso.setHorario(resultado.getString("horario"));
-        curso.setEstaActivo(resultado.getBoolean("estaActivo"));
+        curso.establecerIdCurso(resultado.getInt("idCurso"));
+        curso.establecerNombre(resultado.getString("nombre"));
+        curso.establecerDescripcion(resultado.getString("descripcion"));
+        curso.establecerHorario(resultado.getString("horario"));
+        curso.establecerEstaActivo(resultado.getBoolean("estaActivo"));
         return curso;
     }
 }

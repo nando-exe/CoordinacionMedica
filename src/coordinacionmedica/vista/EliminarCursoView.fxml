@@ -7,18 +7,18 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane id="AnchorPane" prefHeight="470.0" prefWidth="760.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.EliminarCursoController">
+<AnchorPane prefHeight="470.0" prefWidth="760.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.EliminarCursoController">
    <children>
       <Label layoutX="24.0" layoutY="18.0" text="Eliminar / Dar de baja curso">
          <font>
             <Font name="System Bold" size="18.0" />
          </font>
       </Label>
-      <Label layoutX="24.0" layoutY="50.0" text="Cursos activos disponibles. Seleccione un curso para darlo de baja logica:" />
+      <Label layoutX="24.0" layoutY="50.0" text="Cursos activos disponibles. Seleccione un curso para darlo de baja lógica:" />
       <TableView fx:id="tblCursosActivos" layoutX="24.0" layoutY="78.0" prefHeight="306.0" prefWidth="712.0">
         <columns>
           <TableColumn fx:id="colNombre" prefWidth="190.0" text="Nombre" />
-          <TableColumn fx:id="colDescripcion" prefWidth="330.0" text="Descripcion" />
+          <TableColumn fx:id="colDescripcion" prefWidth="330.0" text="Descripción" />
           <TableColumn fx:id="colHorario" prefWidth="190.0" text="Horario" />
         </columns>
       </TableView>

@@ -2,18 +2,19 @@ package coordinacionmedica.controlador;
 
 import coordinacionmedica.modelo.dao.CalificacionDAO;
 import coordinacionmedica.modelo.dao.CursoDAO;
-import coordinacionmedica.servicio.CalificacionService;
-import coordinacionmedica.servicio.CursoService;
-import coordinacionmedica.servicio.pojo.Calificacion;
-import coordinacionmedica.servicio.pojo.Curso;
+import coordinacionmedica.servicio.CalificacionServicio;
+import coordinacionmedica.servicio.CursoServicio;
+import coordinacionmedica.servicio.entidad.Calificacion;
+import coordinacionmedica.servicio.entidad.Curso;
 import coordinacionmedica.servicio.sesion.Sesion;
-import coordinacionmedica.utilidades.Utilidades;
+import coordinacionmedica.utilidad.Utilidad;
 import java.net.URL;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -27,12 +28,9 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 
 /**
- * Controlador para asignar o modificar calificaciones de estudiantes por curso y anio (CU-14).
- *
  * @author Mgg12
  */
 public class AsignarCalificacionesController implements Initializable {
@@ -70,15 +68,16 @@ public class AsignarCalificacionesController implements Initializable {
     @FXML
     private Button btnGuardar;
 
-    private CursoService cursoService;
-    private CalificacionService calificacionService;
+    private CursoServicio cursoServicio;
+    private CalificacionServicio calificacionServicio;
     private ObservableList<Calificacion> listaCalificaciones;
     private Calificacion filaSeleccionada;
 
+    /* Sección: inicialización de la pantalla */
     @Override
-    public void initialize(URL url, ResourceBundle recursos) {
-        cursoService = new CursoService(new CursoDAO());
-        calificacionService = new CalificacionService(new CalificacionDAO());
+    public void initialize(URL ubicacion, ResourceBundle recursos) {
+        cursoServicio = new CursoServicio(new CursoDAO());
+        calificacionServicio = new CalificacionServicio(new CalificacionDAO());
         listaCalificaciones = FXCollections.observableArrayList();
 
         configurarTabla();
@@ -88,18 +87,21 @@ public class AsignarCalificacionesController implements Initializable {
 
     /* Sección: configuración de tabla y filtros */
     private void configurarTabla() {
-        colMatricula.setCellValueFactory(new PropertyValueFactory<>("matricula"));
-        colEstudiante.setCellValueFactory(new PropertyValueFactory<>("nombreEstudiante"));
-        colAnio.setCellValueFactory(new PropertyValueFactory<>("anioResidencia"));
+        colMatricula.setCellValueFactory(celda -> new SimpleStringProperty(
+                celda.getValue().obtenerMatricula()));
+        colEstudiante.setCellValueFactory(celda -> new SimpleStringProperty(
+                celda.getValue().obtenerNombreEstudiante()));
+        colAnio.setCellValueFactory(celda -> new SimpleObjectProperty<>(
+                celda.getValue().obtenerAnioResidencia()));
         colCalificacion.setCellValueFactory(celda -> {
-            Double valor = celda.getValue().getValor();
-            return new SimpleStringProperty(
+                    Double valor = celda.getValue().obtenerValor();
+                    return new SimpleStringProperty(
                     valor != null ? String.valueOf(valor) : "Sin calificar");
-        });
+                });
         colFecha.setCellValueFactory(celda -> {
-            String fecha = celda.getValue().getFechaRegistro();
-            return new SimpleStringProperty(fecha != null ? fecha : "-");
-        });
+                    String fecha = celda.getValue().obtenerFechaRegistro();
+                    return new SimpleStringProperty(fecha != null ? fecha : "-");
+                });
 
         tblCalificaciones.setPlaceholder(new Label(
                 "No hay estudiantes inscritos para el curso y anio seleccionados."));
@@ -116,7 +118,7 @@ public class AsignarCalificacionesController implements Initializable {
 
     private void cargarCursosActivos() {
         try {
-            List<Curso> cursos = cursoService.obtenerCursosActivos();
+            List<Curso> cursos = cursoServicio.obtenerCursosActivos();
             cmbCurso.setItems(FXCollections.observableArrayList(cursos));
             if (!cursos.isEmpty()) {
                 cmbCurso.getSelectionModel().selectFirst();
@@ -126,7 +128,7 @@ public class AsignarCalificacionesController implements Initializable {
                 btnGuardar.setDisable(true);
             }
         } catch (SQLException excepcion) {
-            Utilidades.generarAlerta("Error", "No se pudieron cargar los cursos.",
+            Utilidad.generarAlerta("Error", "No se pudieron cargar los cursos.",
                     Alert.AlertType.ERROR);
         }
     }
@@ -139,11 +141,11 @@ public class AsignarCalificacionesController implements Initializable {
             txtCalificacion.clear();
             return;
         }
-        String etiquetaModo = (calificacion.getValor() != null)
-                ? " (Editando calificacion)" : " (Nueva)";
-        lblEstudianteSeleccionado.setText(calificacion.getNombreEstudiante() + etiquetaModo);
-        txtCalificacion.setText(calificacion.getValor() != null
-                ? String.valueOf(calificacion.getValor()) : "");
+        String etiquetaModo = (calificacion.obtenerValor() != null) ?
+                " (Editando calificacion)" : " (Nueva)";
+        lblEstudianteSeleccionado.setText(calificacion.obtenerNombreEstudiante() + etiquetaModo);
+        txtCalificacion.setText(calificacion.obtenerValor() != null ?
+                String.valueOf(calificacion.obtenerValor()) : "");
     }
 
     private void limpiarErrorCalificacion() {
@@ -168,12 +170,12 @@ public class AsignarCalificacionesController implements Initializable {
         }
         int anio = obtenerAnioSeleccionado();
         try {
-            List<Calificacion> registros = calificacionService.obtenerCalificacionesPorCurso(
-                    curso.getIdCurso(), anio);
+            List<Calificacion> registros = calificacionServicio.obtenerCalificacionesPorCurso(
+                    curso.obtenerIdCurso(), anio);
             listaCalificaciones.setAll(registros);
             btnGuardar.setDisable(registros.isEmpty());
         } catch (SQLException excepcion) {
-            Utilidades.generarAlerta("Error", "Error al cargar los estudiantes inscritos.",
+            Utilidad.generarAlerta("Error", "Error al cargar los estudiantes inscritos.",
                     Alert.AlertType.ERROR);
         }
     }
@@ -190,13 +192,13 @@ public class AsignarCalificacionesController implements Initializable {
     @FXML
     private void aplicarCalificacion(ActionEvent evento) {
         if (filaSeleccionada == null) {
-            Utilidades.generarAlerta("Aviso", "Seleccione un estudiante de la tabla.",
+            Utilidad.generarAlerta("Aviso", "Seleccione un estudiante de la tabla.",
                     Alert.AlertType.WARNING);
             return;
         }
         limpiarErrorCalificacion();
-        String textoValor = txtCalificacion.getText() != null
-                ? txtCalificacion.getText().trim() : "";
+        String textoValor = txtCalificacion.getText() != null ?
+                txtCalificacion.getText().trim() : "";
         /* FA01 - Calificación inválida */
         if (textoValor.isEmpty()) {
             marcarErrorCalificacion("Ingrese una calificacion numerica entre 0 y 10.");
@@ -204,12 +206,12 @@ public class AsignarCalificacionesController implements Initializable {
         }
         try {
             double valor = Double.parseDouble(textoValor);
-            if (!calificacionService.esCalificacionValida(valor)) {
+            if (!calificacionServicio.verificarSiCalificacionEsValida(valor)) {
                 marcarErrorCalificacion("La calificacion debe estar entre 0 y 10.");
                 return;
             }
-            filaSeleccionada.setValor(valor);
-            filaSeleccionada.setFechaRegistro(LocalDate.now().toString());
+            filaSeleccionada.establecerValor(valor);
+            filaSeleccionada.establecerFechaRegistro(LocalDate.now().toString());
             tblCalificaciones.refresh();
         } catch (NumberFormatException excepcion) {
             marcarErrorCalificacion("La calificacion debe ser un valor numerico valido.");
@@ -219,38 +221,39 @@ public class AsignarCalificacionesController implements Initializable {
     @FXML
     private void guardarCalificaciones(ActionEvent evento) {
         List<Calificacion> porGuardar = new ArrayList<>();
-        int idResponsable = Sesion.getInstancia().haySesionActiva()
-                ? Sesion.getInstancia().getUsuario().getIdUsuario() : 1;
+        int idResponsable = Sesion.obtenerInstancia().verificarSiHaySesionActiva() ?
+                Sesion.obtenerInstancia().obtenerUsuario().obtenerIdUsuario() : 1;
         String fechaHoy = LocalDate.now().toString();
 
         for (Calificacion calificacion : listaCalificaciones) {
-            if (calificacion.getValor() != null) {
-                if (!calificacionService.esCalificacionValida(calificacion.getValor())) {
-                    Utilidades.generarAlerta("Calificacion invalida",
+            Double valor = calificacion.obtenerValor();
+            if (valor != null) {
+                if (!calificacionServicio.verificarSiCalificacionEsValida(valor)) {
+                    Utilidad.generarAlerta("Calificacion invalida",
                             "Todas las calificaciones deben estar entre 0 y 10.",
                             Alert.AlertType.WARNING);
                     return;
                 }
-                calificacion.setFechaRegistro(fechaHoy);
-                calificacion.setIdResponsable(idResponsable);
+                calificacion.establecerFechaRegistro(fechaHoy);
+                calificacion.establecerIdResponsable(idResponsable);
                 porGuardar.add(calificacion);
             }
         }
 
         if (porGuardar.isEmpty()) {
-            Utilidades.generarAlerta("Aviso",
+            Utilidad.generarAlerta("Aviso",
                     "Capture al menos una calificacion antes de guardar.",
                     Alert.AlertType.WARNING);
             return;
         }
 
         try {
-            calificacionService.guardarCalificaciones(porGuardar);
-            Utilidades.generarAlerta("Exito",
+            calificacionServicio.guardarCalificaciones(porGuardar);
+            Utilidad.generarAlerta("Exito",
                     "Calificaciones guardadas correctamente.", Alert.AlertType.INFORMATION);
             cargarListaEstudiantes();
         } catch (SQLException excepcion) {
-            Utilidades.generarAlerta("Error", "Error en la conexion de la base de datos.",
+            Utilidad.generarAlerta("Error", "Error en la conexion de la base de datos.",
                     Alert.AlertType.ERROR);
         }
     }

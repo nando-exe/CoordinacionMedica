@@ -1,36 +1,32 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package coordinacionmedica.servicio.sesion;
 
-import coordinacionmedica.servicio.pojo.Estudiante;
-import coordinacionmedica.servicio.pojo.Personal;
-import coordinacionmedica.servicio.pojo.Usuario;
+import coordinacionmedica.servicio.entidad.Estudiante;
+import coordinacionmedica.servicio.entidad.Personal;
+import coordinacionmedica.servicio.entidad.Usuario;
 
 /**
- * 
- *
  * @author andre
  */
 public final class Sesion {
 
     private static Sesion instancia;
 
-    private Usuario usuario;          
-    private Estudiante estudiante;    
-    private Personal personal;        
+    private Usuario usuario;
+    private Estudiante estudiante;
+    private Personal personal;
 
     private Sesion() {
     }
 
-    public static synchronized Sesion getInstancia() {
+    /* Sección: instancia única de la sesión */
+    public static synchronized Sesion obtenerInstancia() {
         if (instancia == null) {
             instancia = new Sesion();
         }
         return instancia;
     }
 
+    /* Sección: inicio y cierre de sesión */
     public void iniciar(Usuario usuario, Estudiante estudiante, Personal personal) {
         this.usuario = usuario;
         this.estudiante = estudiante;
@@ -43,19 +39,20 @@ public final class Sesion {
         this.personal = null;
     }
 
-    public boolean haySesionActiva() {
+    /* Sección: datos de la sesión activa */
+    public boolean verificarSiHaySesionActiva() {
         return usuario != null;
     }
 
-    public Usuario getUsuario() {
+    public Usuario obtenerUsuario() {
         return usuario;
     }
 
-    public Estudiante getEstudiante() {
+    public Estudiante obtenerEstudiante() {
         return estudiante;
     }
 
-    public Personal getPersonal() {
+    public Personal obtenerPersonal() {
         return personal;
     }
 }

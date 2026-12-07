@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox spacing="14.0" style="-fx-background-color: #F2F2F2;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.ConstanciaDocumentoController">
+   <padding>
+      <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+   </padding>
+   <children>
+      <VBox fx:id="pnlDocumento" alignment="TOP_CENTER" prefWidth="560.0" spacing="12.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #888888;">
+         <padding>
+            <Insets bottom="36.0" left="40.0" right="40.0" top="36.0" />
+         </padding>
+         <children>
+            <Label text="COORDINACIÓN MÉDICA">
+               <font>
+                  <Font name="System Bold" size="13.0" />
+               </font>
+            </Label>
+            <Label text="CONSTANCIA">
+               <font>
+                  <Font name="System Bold" size="26.0" />
+               </font>
+            </Label>
+            <Separator prefWidth="480.0" />
+            <Label text="Se hace constar que" />
+            <Label fx:id="lblEstudiante" text="Nombre del estudiante" textAlignment="CENTER" wrapText="true">
+               <font>
+                  <Font name="System Bold" size="18.0" />
+               </font>
+            </Label>
+            <Label fx:id="lblMatricula" text="Matrícula" />
+            <Label text="acreditó el curso" />
+            <Label fx:id="lblCurso" text="Nombre del curso" textAlignment="CENTER" wrapText="true">
+               <font>
+                  <Font name="System Bold" size="16.0" />
+               </font>
+            </Label>
+            <Label fx:id="lblHorario" text="Horario" />
+            <Label fx:id="lblPeriodo" text="Periodo" />
+            <Separator prefWidth="480.0" />
+            <HBox alignment="CENTER" spacing="40.0">
+               <children>
+                  <Label fx:id="lblFolio" text="Folio" />
+                  <Label fx:id="lblFechaEmision" text="Fecha de emisión" />
+               </children>
+            </HBox>
+         </children>
+      </VBox>
+      <HBox alignment="CENTER_RIGHT" spacing="12.0">
+         <children>
+            <Button mnemonicParsing="false" onAction="#descargarConstancia" prefWidth="110.0" text="Descargar" />
+            <Button mnemonicParsing="false" onAction="#imprimirConstancia" prefWidth="110.0" text="Imprimir" />
+            <Button cancelButton="true" mnemonicParsing="false" onAction="#cerrar" prefWidth="110.0" text="Cerrar" />
+         </children>
+      </HBox>
+   </children>
+</VBox>

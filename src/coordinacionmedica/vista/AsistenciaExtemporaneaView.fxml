@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane id="AnchorPane" prefHeight="380.0" prefWidth="560.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.AsistenciaExtemporaneaViewController">
+<AnchorPane prefHeight="380.0" prefWidth="560.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.AsistenciaExtemporaneaController">
    <children>
       <Label layoutX="40.0" layoutY="25.0" text="Registrar asistencia extemporánea">
          <font>
@@ -17,17 +17,17 @@
       </Label>
       <Separator layoutX="40.0" layoutY="65.0" prefWidth="480.0" />
       <Label layoutX="40.0" layoutY="85.0" text="Estudiante" />
-      <TextField fx:id="tfEstudiante" editable="false" layoutX="40.0" layoutY="107.0" prefHeight="28.0" prefWidth="320.0" />
-      <Label layoutX="380.0" layoutY="85.0" text="Matricula" />
-      <TextField fx:id="tfMatricula" editable="false" layoutX="380.0" layoutY="107.0" prefHeight="28.0" prefWidth="140.0" />
+      <TextField fx:id="txtEstudiante" editable="false" layoutX="40.0" layoutY="107.0" prefHeight="28.0" prefWidth="320.0" />
+      <Label layoutX="380.0" layoutY="85.0" text="Matrícula" />
+      <TextField fx:id="txtMatricula" editable="false" layoutX="380.0" layoutY="107.0" prefHeight="28.0" prefWidth="140.0" />
       <Label layoutX="40.0" layoutY="150.0" text="Fecha*" />
       <DatePicker fx:id="dpFecha" editable="false" layoutX="40.0" layoutY="172.0" prefHeight="28.0" prefWidth="220.0" />
       <Label layoutX="40.0" layoutY="215.0" text="Hora de entrada*" />
-      <TextField fx:id="tfHoraEntrada" layoutX="40.0" layoutY="237.0" prefHeight="28.0" prefWidth="220.0" promptText="HH:mm  (ej. 09:00)" />
+      <TextField fx:id="txtHoraEntrada" layoutX="40.0" layoutY="237.0" prefHeight="28.0" prefWidth="220.0" promptText="HH:mm  (ej. 09:00)" />
       <Label layoutX="300.0" layoutY="215.0" text="Hora de salida*" />
-      <TextField fx:id="tfHoraSalida" layoutX="300.0" layoutY="237.0" prefHeight="28.0" prefWidth="220.0" promptText="HH:mm  (ej. 13:00)" />
+      <TextField fx:id="txtHoraSalida" layoutX="300.0" layoutY="237.0" prefHeight="28.0" prefWidth="220.0" promptText="HH:mm  (ej. 13:00)" />
       <Separator layoutX="40.0" layoutY="290.0" prefWidth="480.0" />
-      <Button layoutX="290.0" layoutY="315.0" mnemonicParsing="false" onAction="#handleBtnCancelar" prefHeight="32.0" prefWidth="110.0" text="Cancelar" />
-      <Button layoutX="410.0" layoutY="315.0" mnemonicParsing="false" onAction="#handleBtnGuardar" prefHeight="32.0" prefWidth="110.0" style="-fx-background-color: #90EE90;" text="Guardar" />
+      <Button layoutX="290.0" layoutY="315.0" mnemonicParsing="false" cancelButton="true" onAction="#cancelarRegistro" prefHeight="32.0" prefWidth="110.0" text="Cancelar" />
+      <Button layoutX="410.0" layoutY="315.0" mnemonicParsing="false" defaultButton="true" onAction="#guardarAsistencia" prefHeight="32.0" prefWidth="110.0" style="-fx-background-color: #90EE90;" text="Guardar" />
    </children>
 </AnchorPane>

@@ -1,9 +1,10 @@
 package coordinacionmedica.controlador;
 
-import coordinacionmedica.modelo.dao.ConstanciaMemoriaDAO;
-import coordinacionmedica.servicio.ConstanciaService;
-import coordinacionmedica.servicio.pojo.ConstanciaRevision;
-import coordinacionmedica.utilidades.Utilidades;
+import coordinacionmedica.modelo.dao.ConstanciaDAO;
+import coordinacionmedica.servicio.ConstanciaServicio;
+import coordinacionmedica.servicio.entidad.Constancia;
+import coordinacionmedica.utilidad.Navegador;
+import coordinacionmedica.utilidad.Utilidad;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
@@ -15,61 +16,55 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 /**
- * Controlador de ListadoConstanciasView: constancias pendientes de validar (CU-18).
- *
- * @author Lily Reyes Javier Yajseel
+ * @author yajseel
  */
 public class ListadoConstanciasController implements Initializable {
 
     @FXML
-    private TableView<ConstanciaRevision> tvConstancias;
+    private TableView<Constancia> tblConstancias;
     @FXML
-    private TableColumn<ConstanciaRevision, String> colFolio;
+    private TableColumn<Constancia, String> colFolio;
     @FXML
-    private TableColumn<ConstanciaRevision, String> colEstudiante;
+    private TableColumn<Constancia, String> colEstudiante;
     @FXML
-    private TableColumn<ConstanciaRevision, String> colCurso;
+    private TableColumn<Constancia, String> colCurso;
     @FXML
-    private TableColumn<ConstanciaRevision, String> colFechaEmision;
+    private TableColumn<Constancia, String> colFechaEmision;
     @FXML
     private Button btnRevisar;
     @FXML
     private Button btnCerrar;
 
-    private ConstanciaService constanciaService;
+    private ConstanciaServicio constanciaServicio;
     private boolean hayConstanciasParaMostrar;
 
+    /* Sección: inicialización de la pantalla */
     @Override
-    public void initialize(URL url, ResourceBundle recursos) {
-        // Al existir la base de datos solo se cambia ConstanciaMemoriaDAO por ConstanciaDAO
-        constanciaService = new ConstanciaService(new ConstanciaMemoriaDAO());
+    public void initialize(URL ubicacion, ResourceBundle recursos) {
+        constanciaServicio = new ConstanciaServicio(new ConstanciaDAO());
         configurarColumnas();
         cargarConstancias();
     }
 
-    /**
-     * Indica si el listado se pudo cargar y tiene constancias pendientes. Quien abre la
-     * ventana debe consultarlo antes de mostrarla (FA03 y EX01 ya informan al usuario).
-     */
+    // Se consulta antes de mostrar la ventana para no abrir un listado vacio;
+    // FA03 y EX01 ya avisaron al usuario
     public boolean verificarSiHayConstanciasParaMostrar() {
         return hayConstanciasParaMostrar;
     }
 
+    /* Sección: acciones de los botones */
     @FXML
     private void revisarConstancia(ActionEvent evento) {
-        ConstanciaRevision seleccionada = tvConstancias.getSelectionModel().getSelectedItem();
+        Constancia seleccionada = tblConstancias.getSelectionModel().getSelectedItem();
         if (seleccionada == null) {
-            Utilidades.generarAlerta("Selección requerida",
+            Utilidad.generarAlerta("Selección requerida",
                     "Selecciona una constancia para revisarla.", Alert.AlertType.WARNING);
             return;
         }
@@ -82,24 +77,19 @@ public class ListadoConstanciasController implements Initializable {
         cerrarVentana();
     }
 
-    private void abrirDetalles(ConstanciaRevision constancia) {
+    private void abrirDetalles(Constancia constancia) {
         try {
-            FXMLLoader cargador = new FXMLLoader(getClass().getResource(
-                    "/coordinacionmedica/vista/DetallesConstanciaView.fxml"));
-            Parent vista = cargador.load();
-            DetallesConstanciaController controlador = cargador.getController();
+            FXMLLoader cargador = Navegador.cargarVista("DetalleConstanciaView");
+            DetalleConstanciaController controlador = cargador.getController();
             controlador.inicializarConstancia(constancia);
-            Stage escenario = new Stage();
-            escenario.setScene(new Scene(vista));
-            escenario.setTitle("Detalles de la constancia");
-            escenario.initModality(Modality.APPLICATION_MODAL);
-            escenario.showAndWait();
+            Navegador.mostrarVentana(cargador, "Detalles de la constancia", tblConstancias);
         } catch (IOException excepcion) {
-            Utilidades.generarAlerta("Error", "No se pudo abrir la pantalla de detalles.",
+            Utilidad.generarAlerta("Error", "No se pudo abrir la pantalla de detalles.",
                     Alert.AlertType.ERROR);
         }
     }
 
+    /* Sección: carga de las constancias pendientes */
     // Despues de validar, el listado se refresca y puede quedar vacio
     private void recargarConstancias() {
         cargarConstancias();
@@ -111,16 +101,16 @@ public class ListadoConstanciasController implements Initializable {
     private void cargarConstancias() {
         hayConstanciasParaMostrar = false;
         try {
-            List<ConstanciaRevision> pendientes = constanciaService.obtenerConstanciasPendientes();
-            tvConstancias.setItems(FXCollections.observableArrayList(pendientes));
+            List<Constancia> pendientes = constanciaServicio.obtenerConstanciasPendientes();
+            tblConstancias.setItems(FXCollections.observableArrayList(pendientes));
             hayConstanciasParaMostrar = !pendientes.isEmpty();
             if (!hayConstanciasParaMostrar) {
-                Utilidades.generarAlerta("Validar constancias",
+                Utilidad.generarAlerta("Validar constancias",
                         "No hay constancias pendientes de validar",
                         Alert.AlertType.INFORMATION);
             }
         } catch (SQLException excepcion) {
-            Utilidades.generarAlerta("Error",
+            Utilidad.generarAlerta("Error",
                     "Error de base de datos. No se pudo consultar las constancias.",
                     Alert.AlertType.ERROR);
         }

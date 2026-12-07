@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox prefWidth="480.0" spacing="6.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.GestionarPersonalController">
+<VBox prefWidth="480.0" spacing="6.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.GestionarPersonalController">
    <padding>
       <Insets bottom="24.0" left="32.0" right="32.0" top="24.0" />
    </padding>
@@ -39,7 +39,7 @@
       <TextField fx:id="txtCorreo" promptText="nombre@dominio.com" />
       <Label fx:id="lblErrorCorreo" textFill="#c62828" />
       <Label text="Rol *" />
-      <ComboBox fx:id="cbRol" prefWidth="200.0" />
+      <ComboBox fx:id="cmbRol" prefWidth="200.0" />
       <Label fx:id="lblErrorRol" textFill="#c62828" />
       <Label text="Especialidad (solo Tutor)" />
       <TextField fx:id="txtEspecialidad" disable="true" />

@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox prefHeight="420.0" prefWidth="720.0" spacing="10.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.ListadoConstanciasController">
+<VBox prefHeight="420.0" prefWidth="720.0" spacing="10.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.ListadoConstanciasController">
    <padding>
       <Insets bottom="24.0" left="32.0" right="32.0" top="24.0" />
    </padding>
@@ -19,7 +19,7 @@
             <Font size="20.0" />
          </font>
       </Label>
-      <TableView fx:id="tvConstancias" VBox.vgrow="ALWAYS">
+      <TableView fx:id="tblConstancias" VBox.vgrow="ALWAYS">
          <columns>
             <TableColumn fx:id="colFolio" prefWidth="90.0" text="Folio" />
             <TableColumn fx:id="colEstudiante" prefWidth="200.0" text="Estudiante" />
