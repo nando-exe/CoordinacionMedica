@@ -149,6 +149,16 @@ CREATE TABLE Practicas(
     CHECK (calificacion BETWEEN 0 AND 10)
 );
 
+CREATE TABLE Calificaciones(
+    idCalificacion INT NOT NULL AUTO_INCREMENT,
+    idInscripcion INT NOT NULL UNIQUE,
+    calificacion DECIMAL(4, 2) NOT NULL,
+    fechaRegistro DATE NOT NULL,
+    idResponsable INT NOT NULL,
+    PRIMARY KEY(idCalificacion),
+    CHECK (calificacion BETWEEN 0 AND 10)
+);
+
 CREATE TABLE Constancias(
     idConstancia INT NOT NULL AUTO_INCREMENT,
     idInscripcion INT NOT NULL UNIQUE,
@@ -209,6 +219,12 @@ ADD FOREIGN KEY (idAreaEstudiante) REFERENCES AreaEstudiante(idAreaEstudiante);
 ALTER TABLE Practicas
 ADD FOREIGN KEY (idResponsable) REFERENCES Usuarios(idUsuario);
 
+ALTER TABLE Calificaciones
+ADD FOREIGN KEY (idInscripcion) REFERENCES Inscripciones(idInscripcion);
+
+ALTER TABLE Calificaciones
+ADD FOREIGN KEY (idResponsable) REFERENCES Usuarios(idUsuario);
+
 ALTER TABLE Constancias
 ADD FOREIGN KEY (idInscripcion) REFERENCES Inscripciones(idInscripcion);
 
@@ -233,18 +249,6 @@ INSERT INTO Personal (idPersona, correo, rolPersonal, especialidad, credenciales
     (1, 'jperez@coordinacion.com',     'COORDINADORA',   NULL,        1),
     (2, 'asanchez@coordinacion.com',   'ADMINISTRATIVO', NULL,        1),
     (3, 'mhernandez@coordinacion.com', 'TUTOR',          'Pediatria', 1);
-
--- Coordinadora (mujer): Laura Martinez Ruiz, usuario lmartinez, contrasenia 12345
-INSERT INTO Usuarios (nombreUsuario, contrasenia, rol, estaActivo) VALUES
-    ('lmartinez', SHA2('12345', 256), 'COORDINADORA', 1);
-
-INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno)
-    SELECT idUsuario, 'Laura', 'Martinez', 'Ruiz' FROM Usuarios WHERE nombreUsuario = 'lmartinez';
-
-INSERT INTO Personal (idPersona, correo, rolPersonal, especialidad, credencialesEnviadas)
-    SELECT p.idPersona, 'lmartinez@coordinacion.com', 'COORDINADORA', NULL, 1
-    FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario
-    WHERE u.nombreUsuario = 'lmartinez';
 
 -- [CAMBIO] El segundo tutor es el integrante del personal Maria Hernandez
 INSERT INTO Tutores (idPersonal, nombre, apellidoPaterno, apellidoMaterno, especialidad) VALUES
@@ -530,48 +534,6 @@ INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
                 UNION ALL SELECT 'JUEVES' UNION ALL SELECT 'VIERNES' UNION ALL SELECT 'SABADO'
                 UNION ALL SELECT 'DOMINGO') d
     WHERE e.matricula IN ('S24000201', 'S24000202');
-
--- ---------------------------------------------------------------------
--- 1b) Camino feliz (NORMAL), se prueba en vivo como el estudiante.
---      - mcastro: horario todos los dias de 23:50 a 23:51. Cualquier entrada
---        antes de las 23:55 es a tiempo -> "Registro exitoso". La salida solo
---        se permite desde las 23:51 (antes sale "Tu hora de salida es a las 23:51").
---      - dsoto: horario todos los dias de 00:00 a 00:01 y ya tiene registrada
---        la entrada de HOY a las 00:00 (a tiempo). Al registrar la salida
---        queda NORMAL. Ojo: la entrada se crea con la fecha del dia en que se
---        corre este script.
--- ---------------------------------------------------------------------
-INSERT INTO Usuarios (nombreUsuario, contrasenia, rol, estaActivo) VALUES
-    ('mcastro', SHA2('12345', 256), 'ESTUDIANTE', 1),
-    ('dsoto',   SHA2('12345', 256), 'ESTUDIANTE', 1);
-
-INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno)
-    SELECT idUsuario, 'Miguel',  'Castro', 'Rios' FROM Usuarios WHERE nombreUsuario = 'mcastro'
-    UNION ALL
-    SELECT idUsuario, 'Daniela', 'Soto',   'Paz'  FROM Usuarios WHERE nombreUsuario = 'dsoto';
-
-INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNacimiento, sexo, telefono)
-    SELECT p.idPersona, 1, 'S24000203', 1, '1999-02-11', 'MASCULINO', '2284100003' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'mcastro'
-    UNION ALL
-    SELECT p.idPersona, 1, 'S24000204', 1, '1998-10-05', 'FEMENINO',  '2284100004' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'dsoto';
-
-INSERT INTO Asignaciones (idEstudiante, fechaInicio, fechaFin)
-    SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula IN ('S24000203', 'S24000204');
-
-INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
-    SELECT a.idAsignacion, d.dia, IF(e.matricula = 'S24000203', '23:50', '00:00'),
-           IF(e.matricula = 'S24000203', '23:51', '00:01')
-    FROM Asignaciones a
-    JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante
-    CROSS JOIN (SELECT 'LUNES' AS dia UNION ALL SELECT 'MARTES' UNION ALL SELECT 'MIERCOLES'
-                UNION ALL SELECT 'JUEVES' UNION ALL SELECT 'VIERNES' UNION ALL SELECT 'SABADO'
-                UNION ALL SELECT 'DOMINGO') d
-    WHERE e.matricula IN ('S24000203', 'S24000204');
-
-INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, horaSalida, estado)
-    SELECT a.idAsignacion, CURDATE(), '00:00', NULL, 'INCOMPLETA'
-    FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante
-    WHERE e.matricula = 'S24000204';
 
 -- ---------------------------------------------------------------------
 -- 2) Flujo EXTEMPORANEA (se prueba como coordinadora: jperez).

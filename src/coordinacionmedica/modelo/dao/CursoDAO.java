@@ -36,6 +36,22 @@ public class CursoDAO implements ICursoRepository {
     }
 
     @Override
+    public List<Curso> buscarCursosPorNombre(String nombre) throws SQLException {
+        String consulta = CONSULTA_BASE_CURSO + "WHERE nombre LIKE ? ORDER BY nombre";
+        List<Curso> cursos = new ArrayList<>();
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            sentencia.setString(1, "%" + (nombre != null ? nombre.trim() : "") + "%");
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                while (resultado.next()) {
+                    cursos.add(construirCurso(resultado));
+                }
+            }
+        }
+        return cursos;
+    }
+
+    @Override
     public boolean existeNombreCurso(String nombre, int idCursoActual) throws SQLException {
         String consulta = "SELECT COUNT(*) FROM Cursos WHERE nombre = ? AND idCurso <> ?";
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -78,6 +94,16 @@ public class CursoDAO implements ICursoRepository {
             sentencia.setString(3, curso.getHorario());
             sentencia.setBoolean(4, curso.isEstaActivo());
             sentencia.setInt(5, curso.getIdCurso());
+            sentencia.executeUpdate();
+        }
+    }
+
+    @Override
+    public void darDeBajaCurso(int idCurso) throws SQLException {
+        String consulta = "UPDATE Cursos SET estaActivo = FALSE WHERE idCurso = ?";
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            sentencia.setInt(1, idCurso);
             sentencia.executeUpdate();
         }
     }

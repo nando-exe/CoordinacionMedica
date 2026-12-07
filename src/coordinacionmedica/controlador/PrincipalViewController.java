@@ -17,6 +17,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -47,7 +48,21 @@ public class PrincipalViewController implements Initializable {
     @FXML
     private Pane panePersonal;
     @FXML
+    private Pane paneAcademica;
+    @FXML
+    private Pane paneCursos;
+    @FXML
     private Button btnConstancias;
+    @FXML
+    private Button btnActualizarCurso;
+    @FXML
+    private Button btnAsignarCurso;
+    @FXML
+    private Button btnEliminarCurso;
+    @FXML
+    private Button btnAsignarCalificaciones;
+    @FXML
+    private Button btnEstadisticas;
     private Estudiante estudiante;
     /**
      * Initializes the controller class.
@@ -70,16 +85,21 @@ public class PrincipalViewController implements Initializable {
         }else{
             lblRol.setText("Personal");
         }
-        mostrarOpcionesDeCoordinadora(usuario.getRol() == Rol.COORDINADORA);
+        boolean esCoordinadora = usuario.getRol() == Rol.COORDINADORA;
+        boolean esPersonalOCoordinadora = esCoordinadora || usuario.getRol() == Rol.PERSONAL;
+        mostrarOpcionesDeCoordinadora(esCoordinadora);
+        mostrarElemento(paneAcademica, esCoordinadora);
+        mostrarElemento(paneCursos, esPersonalOCoordinadora);
     }
 
     private void mostrarOpcionesDeCoordinadora(boolean esCoordinadora) {
-        paneGuardias.setVisible(esCoordinadora);
-        paneGuardias.setManaged(esCoordinadora);
-        panePersonal.setVisible(esCoordinadora);
-        panePersonal.setManaged(esCoordinadora);
-        btnConstancias.setVisible(esCoordinadora);
-        btnConstancias.setManaged(esCoordinadora);
+        mostrarElemento(paneGuardias, esCoordinadora);
+        mostrarElemento(panePersonal, esCoordinadora);
+    }
+
+    private void mostrarElemento(Node elemento, boolean visible) {
+        elemento.setVisible(visible);
+        elemento.setManaged(visible);
     }
 
     @FXML
@@ -181,6 +201,45 @@ public class PrincipalViewController implements Initializable {
             if (controlador.verificarSiHayConstanciasParaMostrar()) {
                 mostrarVentanaModal(vista, "Validar constancias");
             }
+        } catch (IOException excepcion) {
+            informarErrorAlAbrirPantalla();
+        }
+    }
+
+    @FXML
+    private void abrirActualizarCurso(ActionEvent evento) {
+        abrirVistaModal("/coordinacionmedica/vista/ActualizarCursoView.fxml",
+                "Actualizar datos de curso");
+    }
+
+    @FXML
+    private void abrirAsignarCurso(ActionEvent evento) {
+        abrirVistaModal("/coordinacionmedica/vista/AsignarCursoView.fxml",
+                "Asignar curso a estudiante");
+    }
+
+    @FXML
+    private void abrirEliminarCurso(ActionEvent evento) {
+        abrirVistaModal("/coordinacionmedica/vista/EliminarCursoView.fxml",
+                "Eliminar / Dar de baja curso");
+    }
+
+    @FXML
+    private void abrirAsignarCalificaciones(ActionEvent evento) {
+        abrirVistaModal("/coordinacionmedica/vista/AsignarCalificacionesView.fxml",
+                "Asignar calificaciones");
+    }
+
+    @FXML
+    private void abrirEstadisticas(ActionEvent evento) {
+        abrirVistaModal("/coordinacionmedica/vista/EstadisticasView.fxml",
+                "Generar estadisticas");
+    }
+
+    private void abrirVistaModal(String rutaFxml, String titulo) {
+        try {
+            Parent vista = FXMLLoader.load(getClass().getResource(rutaFxml));
+            mostrarVentanaModal(vista, titulo);
         } catch (IOException excepcion) {
             informarErrorAlAbrirPantalla();
         }

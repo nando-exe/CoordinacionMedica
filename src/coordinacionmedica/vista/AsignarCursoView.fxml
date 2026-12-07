@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane id="AnchorPane" prefHeight="550.0" prefWidth="780.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.AsignarCursoController">
+   <children>
+      <Label layoutX="24.0" layoutY="18.0" text="Asignar curso a estudiante">
+         <font>
+            <Font name="System Bold" size="18.0" />
+         </font>
+      </Label>
+      <Label layoutX="24.0" layoutY="56.0" text="Curso activo:" />
+      <ComboBox fx:id="cmbCurso" layoutX="115.0" layoutY="52.0" prefHeight="28.0" prefWidth="320.0" promptText="Seleccione un curso" />
+      <Label layoutX="455.0" layoutY="56.0" text="Periodo:" />
+      <TextField fx:id="txtPeriodo" layoutX="515.0" layoutY="52.0" prefHeight="28.0" prefWidth="240.0" promptText="Ej. 2026-A" text="2026-A" />
+      <Label layoutX="24.0" layoutY="96.0" text="Buscar estudiante:" />
+      <TextField fx:id="txtBuscarEstudiante" layoutX="140.0" layoutY="92.0" prefHeight="28.0" prefWidth="320.0" promptText="Nombre o matricula..." />
+      <Button fx:id="btnBuscar" layoutX="472.0" layoutY="92.0" mnemonicParsing="false" onAction="#buscarEstudiantes" prefHeight="28.0" prefWidth="90.0" text="Buscar" />
+      <Label layoutX="24.0" layoutY="130.0" text="Seleccione uno o varios estudiantes (use Ctrl o Shift):" />
+      <TableView fx:id="tblEstudiantes" layoutX="24.0" layoutY="154.0" prefHeight="320.0" prefWidth="732.0">
+        <columns>
+          <TableColumn fx:id="colMatricula" prefWidth="140.0" text="Matricula" />
+          <TableColumn fx:id="colNombre" prefWidth="380.0" text="Nombre completo" />
+          <TableColumn fx:id="colAnioResidencia" prefWidth="110.0" text="Anio residencia" />
+          <TableColumn fx:id="colArea" prefWidth="100.0" text="Area" />
+        </columns>
+      </TableView>
+      <Label fx:id="lblSeleccionados" layoutX="24.0" layoutY="496.0" prefWidth="380.0" text="0 estudiante(s) seleccionado(s)" />
+      <Button fx:id="btnCancelar" layoutX="548.0" layoutY="490.0" mnemonicParsing="false" onAction="#cancelarOperacion" prefHeight="30.0" prefWidth="98.0" text="Cancelar" />
+      <Button fx:id="btnAsignar" layoutX="658.0" layoutY="490.0" mnemonicParsing="false" onAction="#asignarCurso" prefHeight="30.0" prefWidth="98.0" text="Asignar" />
+   </children>
+</AnchorPane>

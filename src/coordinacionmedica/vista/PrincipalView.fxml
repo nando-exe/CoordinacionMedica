@@ -40,7 +40,7 @@
          </font>
       </Label>
       <Separator layoutX="40.0" layoutY="152.0" prefWidth="870.0" />
-      <Pane layoutX="40.0" layoutY="175.0" prefHeight="195.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
+      <Pane layoutX="40.0" layoutY="175.0" prefHeight="230.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
          <children>
             <Label layoutX="20.0" layoutY="20.0" text="Gestión de Estudiantes">
                <font>
@@ -51,30 +51,33 @@
             <Button layoutX="20.0" layoutY="143.0" mnemonicParsing="false" onAction="#handleEstudiantes" prefHeight="32.0" prefWidth="230.0" text="Entrar" />
          </children>
       </Pane>
-      <Pane layoutX="340.0" layoutY="175.0" prefHeight="195.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
+      <Pane fx:id="paneAcademica" layoutX="340.0" layoutY="175.0" prefHeight="230.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
          <children>
             <Label layoutX="20.0" layoutY="20.0" text="Gestión Académica">
                <font>
                   <Font name="System Bold" size="16.0" />
                </font>
             </Label>
-            <Label alignment="TOP_LEFT" layoutX="20.0" layoutY="55.0" prefHeight="75.0" prefWidth="230.0" text="Registrar áreas, asignar calificaciones, generar y validar constancias." textFill="#555555" wrapText="true" />
-            <Button layoutX="20.0" layoutY="143.0" mnemonicParsing="false" prefHeight="32.0" prefWidth="110.0" text="Entrar" />
-            <Button fx:id="btnConstancias" layoutX="140.0" layoutY="143.0" mnemonicParsing="false" onAction="#validarConstancias" prefHeight="32.0" prefWidth="110.0" text="Constancias" />
+            <Label alignment="TOP_LEFT" layoutX="20.0" layoutY="55.0" prefHeight="45.0" prefWidth="230.0" text="Registrar áreas, asignar calificaciones, generar y validar constancias." textFill="#555555" wrapText="true" />
+            <Button fx:id="btnAsignarCalificaciones" layoutX="20.0" layoutY="105.0" mnemonicParsing="false" onAction="#abrirAsignarCalificaciones" prefHeight="28.0" prefWidth="230.0" text="Asignar calificaciones" />
+            <Button fx:id="btnConstancias" layoutX="20.0" layoutY="140.0" mnemonicParsing="false" onAction="#validarConstancias" prefHeight="28.0" prefWidth="230.0" text="Validar constancias" />
+            <Button fx:id="btnEstadisticas" layoutX="20.0" layoutY="175.0" mnemonicParsing="false" onAction="#abrirEstadisticas" prefHeight="28.0" prefWidth="230.0" text="Generar estadísticas" />
          </children>
       </Pane>
-      <Pane layoutX="640.0" layoutY="175.0" prefHeight="195.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
+      <Pane fx:id="paneCursos" layoutX="640.0" layoutY="175.0" prefHeight="230.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
          <children>
             <Label layoutX="20.0" layoutY="20.0" text="Gestión de Cursos">
                <font>
                   <Font name="System Bold" size="16.0" />
                </font>
             </Label>
-            <Label alignment="TOP_LEFT" layoutX="20.0" layoutY="55.0" prefHeight="75.0" prefWidth="230.0" text="Consultar, registrar y actualizar cursos, y asignarlos a los estudiantes." textFill="#555555" wrapText="true" />
-            <Button layoutX="20.0" layoutY="143.0" mnemonicParsing="false" prefHeight="32.0" prefWidth="230.0" text="Entrar" />
+            <Label alignment="TOP_LEFT" layoutX="20.0" layoutY="55.0" prefHeight="45.0" prefWidth="230.0" text="Consultar, registrar y actualizar cursos, y asignarlos a los estudiantes." textFill="#555555" wrapText="true" />
+            <Button fx:id="btnActualizarCurso" layoutX="20.0" layoutY="105.0" mnemonicParsing="false" onAction="#abrirActualizarCurso" prefHeight="28.0" prefWidth="230.0" text="Actualizar curso" />
+            <Button fx:id="btnAsignarCurso" layoutX="20.0" layoutY="140.0" mnemonicParsing="false" onAction="#abrirAsignarCurso" prefHeight="28.0" prefWidth="230.0" text="Asignar curso" />
+            <Button fx:id="btnEliminarCurso" layoutX="20.0" layoutY="175.0" mnemonicParsing="false" onAction="#abrirEliminarCurso" prefHeight="28.0" prefWidth="230.0" text="Dar de baja curso" />
          </children>
       </Pane>
-      <Pane fx:id="paneGuardias" layoutX="190.0" layoutY="400.0" prefHeight="195.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
+      <Pane fx:id="paneGuardias" layoutX="190.0" layoutY="430.0" prefHeight="195.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
          <children>
             <Label layoutX="20.0" layoutY="20.0" text="Gestión de Guardias">
                <font>
@@ -86,7 +89,7 @@
             <Button layoutX="140.0" layoutY="143.0" mnemonicParsing="false" onAction="#gestionarGuardias" prefHeight="32.0" prefWidth="110.0" text="Gestionar" />
          </children>
       </Pane>
-      <Pane fx:id="panePersonal" layoutX="490.0" layoutY="400.0" prefHeight="195.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
+      <Pane fx:id="panePersonal" layoutX="490.0" layoutY="430.0" prefHeight="195.0" prefWidth="270.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CCCCCC;">
          <children>
             <Label layoutX="20.0" layoutY="20.0" text="Gestión de Personal">
                <font>
