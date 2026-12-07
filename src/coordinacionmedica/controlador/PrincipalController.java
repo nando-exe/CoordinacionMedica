@@ -3,17 +3,12 @@ package coordinacionmedica.controlador;
 import coordinacionmedica.servicio.entidad.Usuario;
 import coordinacionmedica.servicio.entidad.enumeracion.Rol;
 import coordinacionmedica.servicio.sesion.Sesion;
-import coordinacionmedica.utilidad.Navegador;
-import coordinacionmedica.utilidad.Utilidad;
-import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
@@ -76,127 +71,87 @@ public class PrincipalController implements Initializable {
     /* Sección: gestion de estudiantes (CU-01 a CU-08) */
     @FXML
     private void abrirConsultarEstudiante(ActionEvent evento) {
-        abrirVentana("ConsultarEstudianteView", "Consultar estudiantes");
+        NavegacionSecciones.irConsultarEstudiantes(lblNombre);
     }
 
     @FXML
     private void abrirRegistrarEstudiante(ActionEvent evento) {
-        abrirVentana("FormularioEstudianteView", "Registrar estudiante");
+        NavegacionSecciones.abrirVentana("FormularioEstudianteView", "Registrar estudiante",
+                lblNombre);
     }
 
     /* Sección: gestion academica (CU-13 a CU-15, CU-18 y estadisticas) */
     @FXML
     private void abrirRegistrarArea(ActionEvent evento) {
-        abrirVentana("RegistrarAreaView", "Registrar área");
+        NavegacionSecciones.abrirVentana("RegistrarAreaView", "Registrar área", lblNombre);
     }
 
     @FXML
     private void abrirAsignarCalificaciones(ActionEvent evento) {
-        abrirVentana("AsignarCalificacionesView", "Asignar calificaciones");
+        NavegacionSecciones.abrirVentana("AsignarCalificacionesView", "Asignar calificaciones",
+                lblNombre);
     }
 
     @FXML
     private void abrirGenerarConstancia(ActionEvent evento) {
-        abrirVentana("GenerarConstanciaView", "Generar constancias");
+        NavegacionSecciones.abrirVentana("GenerarConstanciaView", "Generar constancias",
+                lblNombre);
     }
 
     @FXML
     private void abrirValidarConstancia(ActionEvent evento) {
-        try {
-            FXMLLoader cargador = Navegador.cargarVista("ListadoConstanciasView");
-            ListadoConstanciasController controlador = cargador.getController();
-            if (controlador.verificarSiHayConstanciasParaMostrar()) {
-                Navegador.mostrarVentana(cargador, "Validar constancias", lblNombre);
-            }
-        } catch (IOException excepcion) {
-            informarErrorAlAbrirPantalla();
-        }
+        NavegacionSecciones.abrirValidarConstancias(lblNombre);
     }
 
     @FXML
     private void abrirGenerarEstadistica(ActionEvent evento) {
-        abrirVentana("GenerarEstadisticaView", "Generar estadísticas");
+        NavegacionSecciones.abrirVentana("GenerarEstadisticaView", "Generar estadísticas",
+                lblNombre);
     }
 
     /* Sección: gestion de cursos (CU-11 y CU-12) */
     @FXML
     private void abrirActualizarCurso(ActionEvent evento) {
-        abrirVentana("ActualizarCursoView", "Actualizar curso");
+        NavegacionSecciones.abrirVentana("ActualizarCursoView", "Actualizar curso", lblNombre);
     }
 
     @FXML
     private void abrirAsignarCurso(ActionEvent evento) {
-        abrirVentana("AsignarCursoView", "Asignar curso a estudiantes");
+        NavegacionSecciones.abrirVentana("AsignarCursoView", "Asignar curso a estudiantes",
+                lblNombre);
     }
 
     @FXML
     private void abrirEliminarCurso(ActionEvent evento) {
-        abrirVentana("EliminarCursoView", "Dar de baja curso");
+        NavegacionSecciones.abrirVentana("EliminarCursoView", "Dar de baja curso", lblNombre);
     }
 
     /* Sección: gestion de guardias (CU-16 y CU-17) */
     @FXML
     private void abrirRegistrarGuardia(ActionEvent evento) {
-        abrirVentana("GestionarGuardiaView", "Registrar guardia");
+        NavegacionSecciones.abrirVentana("GestionarGuardiaView", "Registrar guardia", lblNombre);
     }
 
     @FXML
     private void abrirGestionarGuardia(ActionEvent evento) {
-        try {
-            FXMLLoader cargador = Navegador.cargarVista("ListadoGuardiasView");
-            ListadoGuardiasController controlador = cargador.getController();
-            if (controlador.verificarSiHayGuardiasParaMostrar()) {
-                Navegador.mostrarVentana(cargador, "Gestionar guardias", lblNombre);
-            }
-        } catch (IOException excepcion) {
-            informarErrorAlAbrirPantalla();
-        }
+        NavegacionSecciones.abrirGestionarGuardias(lblNombre);
     }
 
     /* Sección: gestion de personal (CU-19 y CU-20) */
     @FXML
     private void abrirRegistrarPersonal(ActionEvent evento) {
-        abrirVentana("GestionarPersonalView", "Registrar personal");
+        NavegacionSecciones.abrirVentana("GestionarPersonalView", "Registrar personal",
+                lblNombre);
     }
 
     @FXML
     private void abrirGestionarPersonal(ActionEvent evento) {
-        try {
-            FXMLLoader cargador = Navegador.cargarVista("ListadoPersonalView");
-            ListadoPersonalController controlador = cargador.getController();
-            controlador.inicializarSesion(usuario.obtenerNombreUsuario());
-            if (controlador.verificarSiHayPersonalParaMostrar()) {
-                Navegador.mostrarVentana(cargador, "Gestionar personal", lblNombre);
-            }
-        } catch (IOException excepcion) {
-            informarErrorAlAbrirPantalla();
-        }
+        NavegacionSecciones.abrirGestionarPersonal(lblNombre);
     }
 
-    /* Sección: cierre de sesión y apertura de ventanas */
+    /* Sección: cierre de sesión */
     @FXML
     private void cerrarSesion(ActionEvent evento) {
-        Sesion.obtenerInstancia().cerrar();
-        try {
-            FXMLLoader cargador = Navegador.cargarVista("AutenticacionView");
-            Navegador.cambiarPantalla(cargador, "Inicio de sesion", lblNombre);
-        } catch (IOException excepcion) {
-            Utilidad.generarAlerta("Error", "No se pudo cerrar la sesion",
-                    Alert.AlertType.ERROR);
-        }
-    }
-
-    private void abrirVentana(String nombreVista, String titulo) {
-        try {
-            FXMLLoader cargador = Navegador.cargarVista(nombreVista);
-            Navegador.mostrarVentana(cargador, titulo, lblNombre);
-        } catch (IOException excepcion) {
-            informarErrorAlAbrirPantalla();
-        }
-    }
-
-    private void informarErrorAlAbrirPantalla() {
-        Utilidad.generarAlerta("Error", "No se pudo abrir la pantalla solicitada.",
-                Alert.AlertType.ERROR);
+        NavegacionSecciones.cerrarSesion(lblNombre);
     }
 }
