@@ -11,6 +11,7 @@ import coordinacionmedica.servicio.EstudianteService;
 import coordinacionmedica.servicio.interfaz.IObservadorEstudiante;
 import coordinacionmedica.servicio.pojo.Estudiante;
 import coordinacionmedica.servicio.pojo.Personal;
+import coordinacionmedica.servicio.sesion.Sesion;
 import coordinacionmedica.utilidades.Utilidades;
 import java.io.IOException;
 import java.net.URL;
@@ -121,10 +122,9 @@ public class EstudiantesViewController implements Initializable, IObservadorEstu
     }
     private void buscarEstudiante(){
         try{
-            String busqueda = tftBuscarEstudiante.getText();
-            String criterio = tftBuscarEstudiante.getText();
+            String criterioBusqueda = tftBuscarEstudiante.getText();
             estudiantes = FXCollections.observableArrayList();
-            List <Estudiante> estudiantesBD = estudianteService.buscarEstudiantes(criterio);
+            List <Estudiante> estudiantesBD = estudianteService.buscarEstudiantes(criterioBusqueda);
             estudiantes.addAll(estudiantesBD);
             tblEstudiantes.setItems(estudiantes);
             lblResultados.setText(estudiantes.size() + " resultados");
@@ -159,6 +159,42 @@ public class EstudiantesViewController implements Initializable, IObservadorEstu
             escenario.showAndWait();
         }catch(IOException ex){
             Utilidades.generarAlerta("Error", "Error al cargar los detalles del estudiante", Alert.AlertType.ERROR);
+        }
+    }
+
+    @FXML
+    private void handleCerrarSesion(MouseEvent event) {
+        try{
+            Sesion.getInstancia().cerrar();
+            Parent vista = FXMLLoader.load(
+                CoordinacionMedica.class.getResource("vista/AutenticacionView.fxml"));
+            Scene escena = new Scene(vista);
+            Stage escenario = (Stage) tblEstudiantes.getScene().getWindow();
+            escenario.setScene(escena);
+            escenario.setTitle("Inicio de sesion");
+            escenario.show();
+        }catch(IOException ex){
+            Utilidades.generarAlerta("Error",
+                "No se pudo cerrar la sesion", Alert.AlertType.ERROR);
+        }
+    }
+
+    @FXML
+    private void handleRegresar(MouseEvent event) {
+        try{
+            FXMLLoader loader = new FXMLLoader(
+                CoordinacionMedica.class.getResource("vista/PrincipalView.fxml"));
+            Parent vista = loader.load();
+            PrincipalViewController controlador = loader.getController();
+            controlador.inicializarInformacion(Sesion.getInstancia().getUsuario());
+            Scene escena = new Scene(vista);
+            Stage escenario = (Stage) tblEstudiantes.getScene().getWindow();
+            escenario.setScene(escena);
+            escenario.setTitle("Coordinacion Medica");
+            escenario.show();
+        }catch(IOException ex){
+            Utilidades.generarAlerta("Error",
+                "Error al cargar la ventana principal", Alert.AlertType.ERROR);
         }
     }
 }

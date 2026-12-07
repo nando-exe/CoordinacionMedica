@@ -26,7 +26,7 @@
                   <Font size="11.0" />
                </font>
             </Label>
-            <Button layoutX="825.0" layoutY="13.0" mnemonicParsing="false" prefHeight="30.0" prefWidth="105.0" text="Cerrar sesión" />
+            <Button layoutX="825.0" layoutY="13.0" mnemonicParsing="false" onAction="#handleBtnCerrarSesion" prefHeight="30.0" prefWidth="105.0" text="Cerrar sesión" />
          </children>
       </Pane>
       <Label layoutX="40.0" layoutY="80.0" text="Bienvenido(a)">

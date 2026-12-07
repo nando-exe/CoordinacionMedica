@@ -5,6 +5,7 @@
 package coordinacionmedica.servicio.interfaz;
 
 import coordinacionmedica.servicio.pojo.Area;
+import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -12,5 +13,5 @@ import java.util.List;
  * @author andre
  */
 public interface IAreaRepository {
-    public List <Area> obtenerAreas();
+    public List <Area> obtenerAreas() throws SQLException;
 }

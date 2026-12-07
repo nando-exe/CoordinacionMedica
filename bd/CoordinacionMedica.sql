@@ -172,6 +172,12 @@ INSERT INTO Personal (idPersona) VALUES
 INSERT INTO Tutores (nombre, apellidoPaterno, apellidoMaterno, especialidad) VALUES
     ('Roberto', 'Diaz', 'Lopez', 'Medicina Interna');
 
+-- Mas tutores de prueba
+INSERT INTO Tutores (nombre, apellidoPaterno, apellidoMaterno, especialidad) VALUES
+    ('Laura',   'Gomez',    'Rivera', 'Pediatria'),
+    ('Fernando','Morales',  'Cruz',   'Cirugia General'),
+    ('Patricia','Navarro',  'Silva',  'Ginecologia y Obstetricia');
+
 INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNacimiento, sexo, telefono) VALUES
     (4, 1, 'S24000001', 1, '1998-05-14', 'MASCULINO', '2281234567');
 
@@ -213,6 +219,13 @@ INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNac
 INSERT INTO Areas (nombre, descripcion) VALUES
     ('Urgencias', 'Area de atencion de urgencias');
 
+-- Mas areas de prueba
+INSERT INTO Areas (nombre, descripcion) VALUES
+    ('Medicina Interna', 'Area de atencion de pacientes adultos hospitalizados'),
+    ('Pediatria', 'Area de atencion medica de ninos y adolescentes'),
+    ('Cirugia General', 'Area de procedimientos quirurgicos'),
+    ('Ginecologia y Obstetricia', 'Area de atencion de la mujer y del embarazo');
+
 INSERT INTO AreaEstudiante (idArea, idEstudiante) VALUES (1, 1);
 
 INSERT INTO Asignaciones (idEstudiante, fechaInicio, fechaFin) VALUES
@@ -224,3 +237,256 @@ INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida) VALU
     (1, 'MIERCOLES', '09:00', '13:00'),
     (1, 'JUEVES',    '09:00', '13:00'),
     (1, 'VIERNES',   '09:00', '13:00');
+
+-- Estudiantes para la presentacion del registro de asistencia (camino correcto).
+-- Cada uno tiene un horario de 1 minuto: la entrada es a tiempo hasta 5 minutos despues
+-- de horaEntrada y la salida se permite desde horaSalida, asi que hay una ventana de
+-- unos 5 minutos donde la asistencia queda NORMAL. Contrasenia de todos: 12345
+INSERT INTO Usuarios (nombreUsuario, contrasenia, rol, estaActivo) VALUES
+    ('dramos', SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('vcruz', SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('rflores', SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('pjimenez', SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('egarcia', SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('kmorales', SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('ajuarez', SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('nortega', SHA2('12345', 256), 'ESTUDIANTE', 1);
+
+INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno)
+    SELECT idUsuario, 'Diego', 'Ramos', 'Ortiz' FROM Usuarios WHERE nombreUsuario = 'dramos'
+    UNION ALL
+    SELECT idUsuario, 'Valeria', 'Cruz', 'Medina' FROM Usuarios WHERE nombreUsuario = 'vcruz'
+    UNION ALL
+    SELECT idUsuario, 'Ricardo', 'Flores', 'Luna' FROM Usuarios WHERE nombreUsuario = 'rflores'
+    UNION ALL
+    SELECT idUsuario, 'Paola', 'Jimenez', 'Soto' FROM Usuarios WHERE nombreUsuario = 'pjimenez'
+    UNION ALL
+    SELECT idUsuario, 'Eduardo', 'Garcia', 'Reyes' FROM Usuarios WHERE nombreUsuario = 'egarcia'
+    UNION ALL
+    SELECT idUsuario, 'Karla', 'Morales', 'Vargas' FROM Usuarios WHERE nombreUsuario = 'kmorales'
+    UNION ALL
+    SELECT idUsuario, 'Andres', 'Juarez', 'Pineda' FROM Usuarios WHERE nombreUsuario = 'ajuarez'
+    UNION ALL
+    SELECT idUsuario, 'Natalia', 'Ortega', 'Campos' FROM Usuarios WHERE nombreUsuario = 'nortega';
+
+INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNacimiento, sexo, telefono)
+    SELECT p.idPersona, 1, 'S24000101', 1, '1999-01-15', 'MASCULINO', '2283000001' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'dramos'
+    UNION ALL
+    SELECT p.idPersona, 1, 'S24000102', 1, '1999-02-15', 'FEMENINO', '2283000002' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'vcruz'
+    UNION ALL
+    SELECT p.idPersona, 1, 'S24000103', 1, '1999-03-15', 'MASCULINO', '2283000003' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'rflores'
+    UNION ALL
+    SELECT p.idPersona, 1, 'S24000104', 1, '1999-04-15', 'FEMENINO', '2283000004' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'pjimenez'
+    UNION ALL
+    SELECT p.idPersona, 1, 'S24000105', 1, '1999-05-15', 'MASCULINO', '2283000005' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'egarcia'
+    UNION ALL
+    SELECT p.idPersona, 1, 'S24000106', 1, '1999-06-15', 'FEMENINO', '2283000006' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'kmorales'
+    UNION ALL
+    SELECT p.idPersona, 1, 'S24000107', 1, '1999-07-15', 'MASCULINO', '2283000007' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'ajuarez'
+    UNION ALL
+    SELECT p.idPersona, 1, 'S24000108', 1, '1999-08-15', 'FEMENINO', '2283000008' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'nortega';
+
+INSERT INTO Asignaciones (idEstudiante, fechaInicio, fechaFin)
+    SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula = 'S24000101'
+    UNION ALL
+    SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula = 'S24000102'
+    UNION ALL
+    SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula = 'S24000103'
+    UNION ALL
+    SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula = 'S24000104'
+    UNION ALL
+    SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula = 'S24000105'
+    UNION ALL
+    SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula = 'S24000106'
+    UNION ALL
+    SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula = 'S24000107'
+    UNION ALL
+    SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula = 'S24000108';
+
+INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
+    SELECT a.idAsignacion, 'LUNES', '09:55', '09:56' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000101'
+    UNION ALL
+    SELECT a.idAsignacion, 'MARTES', '09:55', '09:56' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000101'
+    UNION ALL
+    SELECT a.idAsignacion, 'MIERCOLES', '09:55', '09:56' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000101'
+    UNION ALL
+    SELECT a.idAsignacion, 'JUEVES', '09:55', '09:56' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000101'
+    UNION ALL
+    SELECT a.idAsignacion, 'VIERNES', '09:55', '09:56' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000101'
+    UNION ALL
+    SELECT a.idAsignacion, 'LUNES', '10:00', '10:01' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000102'
+    UNION ALL
+    SELECT a.idAsignacion, 'MARTES', '10:00', '10:01' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000102'
+    UNION ALL
+    SELECT a.idAsignacion, 'MIERCOLES', '10:00', '10:01' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000102'
+    UNION ALL
+    SELECT a.idAsignacion, 'JUEVES', '10:00', '10:01' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000102'
+    UNION ALL
+    SELECT a.idAsignacion, 'VIERNES', '10:00', '10:01' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000102'
+    UNION ALL
+    SELECT a.idAsignacion, 'LUNES', '10:05', '10:06' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000103'
+    UNION ALL
+    SELECT a.idAsignacion, 'MARTES', '10:05', '10:06' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000103'
+    UNION ALL
+    SELECT a.idAsignacion, 'MIERCOLES', '10:05', '10:06' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000103'
+    UNION ALL
+    SELECT a.idAsignacion, 'JUEVES', '10:05', '10:06' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000103'
+    UNION ALL
+    SELECT a.idAsignacion, 'VIERNES', '10:05', '10:06' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000103'
+    UNION ALL
+    SELECT a.idAsignacion, 'LUNES', '10:10', '10:11' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000104'
+    UNION ALL
+    SELECT a.idAsignacion, 'MARTES', '10:10', '10:11' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000104'
+    UNION ALL
+    SELECT a.idAsignacion, 'MIERCOLES', '10:10', '10:11' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000104'
+    UNION ALL
+    SELECT a.idAsignacion, 'JUEVES', '10:10', '10:11' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000104'
+    UNION ALL
+    SELECT a.idAsignacion, 'VIERNES', '10:10', '10:11' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000104'
+    UNION ALL
+    SELECT a.idAsignacion, 'LUNES', '10:15', '10:16' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000105'
+    UNION ALL
+    SELECT a.idAsignacion, 'MARTES', '10:15', '10:16' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000105'
+    UNION ALL
+    SELECT a.idAsignacion, 'MIERCOLES', '10:15', '10:16' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000105'
+    UNION ALL
+    SELECT a.idAsignacion, 'JUEVES', '10:15', '10:16' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000105'
+    UNION ALL
+    SELECT a.idAsignacion, 'VIERNES', '10:15', '10:16' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000105'
+    UNION ALL
+    SELECT a.idAsignacion, 'LUNES', '10:20', '10:21' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000106'
+    UNION ALL
+    SELECT a.idAsignacion, 'MARTES', '10:20', '10:21' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000106'
+    UNION ALL
+    SELECT a.idAsignacion, 'MIERCOLES', '10:20', '10:21' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000106'
+    UNION ALL
+    SELECT a.idAsignacion, 'JUEVES', '10:20', '10:21' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000106'
+    UNION ALL
+    SELECT a.idAsignacion, 'VIERNES', '10:20', '10:21' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000106'
+    UNION ALL
+    SELECT a.idAsignacion, 'LUNES', '10:25', '10:26' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000107'
+    UNION ALL
+    SELECT a.idAsignacion, 'MARTES', '10:25', '10:26' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000107'
+    UNION ALL
+    SELECT a.idAsignacion, 'MIERCOLES', '10:25', '10:26' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000107'
+    UNION ALL
+    SELECT a.idAsignacion, 'JUEVES', '10:25', '10:26' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000107'
+    UNION ALL
+    SELECT a.idAsignacion, 'VIERNES', '10:25', '10:26' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000107'
+    UNION ALL
+    SELECT a.idAsignacion, 'LUNES', '10:30', '10:31' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000108'
+    UNION ALL
+    SELECT a.idAsignacion, 'MARTES', '10:30', '10:31' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000108'
+    UNION ALL
+    SELECT a.idAsignacion, 'MIERCOLES', '10:30', '10:31' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000108'
+    UNION ALL
+    SELECT a.idAsignacion, 'JUEVES', '10:30', '10:31' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000108'
+    UNION ALL
+    SELECT a.idAsignacion, 'VIERNES', '10:30', '10:31' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000108';
+
+-- Asignacion y horario (lunes a viernes de 09:00 a 13:00) para los estudiantes que aun no tienen
+INSERT INTO Asignaciones (idEstudiante, fechaInicio, fechaFin)
+    SELECT e.idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes e
+    WHERE NOT EXISTS (SELECT 1 FROM Asignaciones a WHERE a.idEstudiante = e.idEstudiante);
+
+INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
+    SELECT a.idAsignacion, d.dia, '09:00', '13:00'
+    FROM Asignaciones a
+    CROSS JOIN (SELECT 'LUNES' AS dia UNION ALL SELECT 'MARTES' UNION ALL SELECT 'MIERCOLES'
+                UNION ALL SELECT 'JUEVES' UNION ALL SELECT 'VIERNES') d
+    WHERE NOT EXISTS (SELECT 1 FROM Horarios h WHERE h.idAsignacion = a.idAsignacion);
+
+-- =====================================================================
+-- DATOS PARA PROBAR LOS FLUJOS DE ASISTENCIA (revision del proyecto)
+-- Contrasenia de todos los usuarios: 12345
+--
+-- Reglas del sistema:
+--   * La entrada es "a tiempo" si se registra maximo 5 minutos despues de la
+--     horaEntrada del horario.
+--   * La salida solo se puede registrar a partir de la horaSalida del horario.
+--   * Al registrar la entrada, la asistencia queda INCOMPLETA. Al registrar la
+--     salida queda NORMAL (entrada a tiempo) o ANOMALA (entrada tarde).
+--   * La asistencia extemporanea la registra la coordinadora o el personal
+--     desde Detalles del estudiante. Solo acepta fechas anteriores a hoy en las
+--     que el estudiante tenia horario. Si ese dia no hay registro se crea uno
+--     nuevo; si hay uno INCOMPLETA o ANOMALA se corrige; si es NORMAL o
+--     EXTEMPORANEA se rechaza por duplicado.
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- 1) Flujos ANOMALA e INCOMPLETA (se prueban en vivo, iniciando sesion
+--    como el estudiante y entrando a "Registrar asistencia").
+--    Estos dos estudiantes tienen horario TODOS los dias de 00:00 a 00:01,
+--    asi que funcionan a cualquier hora en que se haga la revision:
+--      - Registrar entrada: siempre llega tarde, sale el mensaje
+--        "Registro fuera de horario, quedara marcado para revision".
+--      - rmedina -> ANOMALA: registrar entrada y despues salida.
+--        En el historial queda ANOMALA.
+--      - hpena -> INCOMPLETA: registrar solo la entrada y no la salida.
+--        En el historial queda INCOMPLETA.
+--    Cada estudiante puede registrar una entrada y una salida por dia.
+-- ---------------------------------------------------------------------
+INSERT INTO Usuarios (nombreUsuario, contrasenia, rol, estaActivo) VALUES
+    ('rmedina', SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('hpena',   SHA2('12345', 256), 'ESTUDIANTE', 1);
+
+INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno)
+    SELECT idUsuario, 'Rosa', 'Medina', 'Ortiz' FROM Usuarios WHERE nombreUsuario = 'rmedina'
+    UNION ALL
+    SELECT idUsuario, 'Hugo', 'Pena',   'Salas' FROM Usuarios WHERE nombreUsuario = 'hpena';
+
+INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNacimiento, sexo, telefono)
+    SELECT p.idPersona, 1, 'S24000201', 1, '1999-04-10', 'FEMENINO',  '2284100001' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'rmedina'
+    UNION ALL
+    SELECT p.idPersona, 1, 'S24000202', 1, '1998-08-21', 'MASCULINO', '2284100002' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'hpena';
+
+INSERT INTO Asignaciones (idEstudiante, fechaInicio, fechaFin)
+    SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula IN ('S24000201', 'S24000202');
+
+INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
+    SELECT a.idAsignacion, d.dia, '00:00', '00:01'
+    FROM Asignaciones a
+    JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante
+    CROSS JOIN (SELECT 'LUNES' AS dia UNION ALL SELECT 'MARTES' UNION ALL SELECT 'MIERCOLES'
+                UNION ALL SELECT 'JUEVES' UNION ALL SELECT 'VIERNES' UNION ALL SELECT 'SABADO'
+                UNION ALL SELECT 'DOMINGO') d
+    WHERE e.matricula IN ('S24000201', 'S24000202');
+
+-- ---------------------------------------------------------------------
+-- 2) Flujo EXTEMPORANEA (se prueba como coordinadora: jperez).
+--    Consultar estudiantes > doble clic al estudiante >
+--    "Registrar asistencia extemporanea". Horario de estos estudiantes:
+--    lunes a viernes de 09:00 a 13:00.
+-- ---------------------------------------------------------------------
+
+-- 2a) Corregir una INCOMPLETA: Luis Ramirez (lramirez, S24000001) registro su
+--     entrada el viernes 04/12/2026 pero olvido registrar la salida.
+--     Prueba: fecha 04/12/2026, entrada 09:10, salida 13:00 -> pasa a EXTEMPORANEA.
+INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, horaSalida, estado)
+    SELECT a.idAsignacion, '2026-12-04', '09:10', NULL, 'INCOMPLETA'
+    FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante
+    WHERE e.matricula = 'S24000001';
+
+-- 2b) Corregir una ANOMALA: Luis Hernandez (lhernandez, S24000003) llego tarde
+--     el jueves 03/12/2026 (09:40).
+--     Prueba: fecha 03/12/2026, entrada 09:00, salida 13:00 -> pasa a EXTEMPORANEA.
+INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, horaSalida, estado)
+    SELECT a.idAsignacion, '2026-12-03', '09:40', '13:00', 'ANOMALA'
+    FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante
+    WHERE e.matricula = 'S24000003';
+
+-- 2c) Dia sin asistencia: Ana Lopez (alopez, S24000002) asistio de lunes 30/11
+--     a jueves 03/12/2026, pero el viernes 04/12/2026 no tiene registro.
+--     Prueba: fecha 04/12/2026, entrada 09:00, salida 13:00 -> se crea como EXTEMPORANEA.
+-- 2d) Registro duplicado: con Ana Lopez y la fecha 03/12/2026 (ya es NORMAL),
+--     sale "El estudiante ya cuenta con un registro de ese movimiento en la
+--     fecha seleccionada".
+-- 2e) Sin horario: con Ana Lopez y la fecha 05/12/2026 (sabado), sale
+--     "El estudiante no tiene horario asignado en la fecha seleccionada".
+INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, horaSalida, estado)
+    SELECT a.idAsignacion, f.fecha, f.entrada, '13:00', 'NORMAL'
+    FROM Asignaciones a
+    JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante
+    CROSS JOIN (SELECT '2026-11-30' AS fecha, '08:57' AS entrada UNION ALL SELECT '2026-12-01', '09:02'
+                UNION ALL SELECT '2026-12-02', '08:55' UNION ALL SELECT '2026-12-03', '09:01') f
+    WHERE e.matricula = 'S24000002';

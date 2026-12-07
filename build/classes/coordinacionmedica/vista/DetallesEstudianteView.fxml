@@ -6,7 +6,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane id="AnchorPane" prefHeight="530.0" prefWidth="560.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.DetallesEstudianteViewController">
+<AnchorPane id="AnchorPane" prefHeight="580.0" prefWidth="560.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.DetallesEstudianteViewController">
    <children>
       <Label layoutX="40.0" layoutY="25.0" text="Detalles del estudiante">
          <font>
@@ -46,5 +46,6 @@
 
       <Button layoutX="40.0" layoutY="465.0" mnemonicParsing="false" onAction="#handleBtnAsignarTutor" prefHeight="32.0" prefWidth="220.0" text="Asignar tutor" />
       <Button layoutX="293.0" layoutY="472.0" mnemonicParsing="false" onAction="#handleBtnAsignarArea" prefHeight="32.0" prefWidth="220.0" text="Asignar area" />
+      <Button layoutX="40.0" layoutY="520.0" mnemonicParsing="false" onAction="#handleBtnAsistenciaExtemporanea" prefHeight="32.0" prefWidth="480.0" text="Registrar asistencia extemporánea" />
    </children>
 </AnchorPane>

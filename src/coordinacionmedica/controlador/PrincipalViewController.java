@@ -7,6 +7,7 @@ package coordinacionmedica.controlador;
 import coordinacionmedica.CoordinacionMedica;
 import coordinacionmedica.servicio.pojo.Estudiante;
 import coordinacionmedica.servicio.pojo.Usuario;
+import coordinacionmedica.servicio.sesion.Sesion;
 import coordinacionmedica.utilidades.Utilidades;
 import java.io.IOException;
 import java.net.URL;
@@ -67,6 +68,23 @@ public class PrincipalViewController implements Initializable {
         Utilidades.generarAlerta("Error",
             "Error al cargar la ventana de estudiantes",
             Alert.AlertType.ERROR);
+        }
+    }
+
+    @FXML
+    private void handleBtnCerrarSesion(ActionEvent event) {
+        try{
+            Sesion.getInstancia().cerrar();
+            Parent vista = FXMLLoader.load(
+                CoordinacionMedica.class.getResource("vista/AutenticacionView.fxml"));
+            Scene escena = new Scene(vista);
+            Stage escenario = (Stage) lblNombre.getScene().getWindow();
+            escenario.setScene(escena);
+            escenario.setTitle("Inicio de sesion");
+            escenario.show();
+        }catch(IOException ex){
+            Utilidades.generarAlerta("Error",
+                "No se pudo cerrar la sesion", Alert.AlertType.ERROR);
         }
     }
 }
