@@ -17,7 +17,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
-import javafx.scene.control.TextField;
+import javafx.scene.control.Label;
 
 /**
  * @author andre
@@ -31,25 +31,25 @@ public class DetalleEstudianteController implements Initializable {
     private UsuarioServicio usuarioServicio;
 
     @FXML
-    private TextField txtNombre;
+    private Label lblNombre;
     @FXML
-    private TextField txtApellidoPaterno;
+    private Label lblApellidoPaterno;
     @FXML
-    private TextField txtApellidoMaterno;
+    private Label lblApellidoMaterno;
     @FXML
-    private TextField txtMatricula;
+    private Label lblMatricula;
     @FXML
-    private TextField txtFechaNacimiento;
+    private Label lblFechaNacimiento;
     @FXML
-    private TextField txtSexo;
+    private Label lblSexo;
     @FXML
-    private TextField txtTelefono;
+    private Label lblTelefono;
     @FXML
-    private TextField txtNombreUsuario;
+    private Label lblNombreUsuario;
     @FXML
-    private TextField txtTutor;
+    private Label lblTutor;
     @FXML
-    private TextField txtArea;
+    private Label lblArea;
 
     /* Sección: inicialización y datos del estudiante */
     @Override
@@ -79,23 +79,23 @@ public class DetalleEstudianteController implements Initializable {
     }
 
     private void mostrarInformacion() {
-        txtNombre.setText(estudiante.obtenerNombre());
-        txtApellidoPaterno.setText(estudiante.obtenerApellidoPaterno());
-        txtApellidoMaterno.setText(estudiante.obtenerApellidoMaterno());
-        txtMatricula.setText(estudiante.obtenerMatricula());
-        txtFechaNacimiento.setText(estudiante.obtenerFechaNacimiento().toString());
-        txtSexo.setText(estudiante.obtenerSexo());
-        txtTelefono.setText(estudiante.obtenerTelefono());
+        lblNombre.setText(estudiante.obtenerNombre());
+        lblApellidoPaterno.setText(estudiante.obtenerApellidoPaterno());
+        lblApellidoMaterno.setText(estudiante.obtenerApellidoMaterno());
+        lblMatricula.setText(estudiante.obtenerMatricula());
+        lblFechaNacimiento.setText(estudiante.obtenerFechaNacimiento().toString());
+        lblSexo.setText(estudiante.obtenerSexo());
+        lblTelefono.setText(estudiante.obtenerTelefono());
         if (estudiante.obtenerTutor() != null) {
-            txtTutor.setText(estudiante.obtenerTutor().obtenerNombre() + " " +
+            lblTutor.setText(estudiante.obtenerTutor().obtenerNombre() + " " +
                     estudiante.obtenerTutor().obtenerApellidoPaterno());
         } else {
-            txtTutor.setText(SIN_ASIGNAR);
+            lblTutor.setText(SIN_ASIGNAR);
         }
         if (estudiante.obtenerArea() != null) {
-            txtArea.setText(estudiante.obtenerArea().obtenerNombre());
+            lblArea.setText(estudiante.obtenerArea().obtenerNombre());
         } else {
-            txtArea.setText(SIN_ASIGNAR);
+            lblArea.setText(SIN_ASIGNAR);
         }
         mostrarNombreUsuario();
     }
@@ -104,7 +104,7 @@ public class DetalleEstudianteController implements Initializable {
         try {
             String nombreUsuario = usuarioServicio.obtenerNombreUsuario(
                     estudiante.obtenerPersona().obtenerIdUsuario()).orElse("");
-            txtNombreUsuario.setText(nombreUsuario);
+            lblNombreUsuario.setText(nombreUsuario);
         } catch (SQLException excepcion) {
             Utilidad.generarAlerta("Error", "No se pudo obtener el nombre de usuario",
                     Alert.AlertType.ERROR);
@@ -118,7 +118,7 @@ public class DetalleEstudianteController implements Initializable {
             FXMLLoader cargador = Navegador.cargarVista("AsignarTutorView");
             AsignarTutorController controlador = cargador.getController();
             controlador.inicializarInformacion(estudiante);
-            Navegador.mostrarVentana(cargador, "Asignar tutor", txtNombre);
+            Navegador.mostrarVentana(cargador, "Asignar tutor", lblNombre);
             recargarEstudiante();
         } catch (IOException excepcion) {
             Utilidad.generarAlerta("Error", "Error al cargar la ventana de asignar tutor",
@@ -132,7 +132,7 @@ public class DetalleEstudianteController implements Initializable {
             FXMLLoader cargador = Navegador.cargarVista("AsignarAreaView");
             AsignarAreaController controlador = cargador.getController();
             controlador.inicializarInformacion(estudiante);
-            Navegador.mostrarVentana(cargador, "Asignar área", txtNombre);
+            Navegador.mostrarVentana(cargador, "Asignar área", lblNombre);
             recargarEstudiante();
         } catch (IOException excepcion) {
             Utilidad.generarAlerta("Error", "Error al cargar la ventana de asignar area",
@@ -146,7 +146,7 @@ public class DetalleEstudianteController implements Initializable {
             FXMLLoader cargador = Navegador.cargarVista("AsistenciaExtemporaneaView");
             AsistenciaExtemporaneaController controlador = cargador.getController();
             controlador.inicializarInformacion(estudiante);
-            Navegador.mostrarVentana(cargador, "Registrar asistencia extemporánea", txtNombre);
+            Navegador.mostrarVentana(cargador, "Registrar asistencia extemporánea", lblNombre);
         } catch (IOException excepcion) {
             Utilidad.generarAlerta("Error",
                     "Error al cargar la ventana de asistencia extemporanea",
@@ -156,6 +156,6 @@ public class DetalleEstudianteController implements Initializable {
 
     @FXML
     private void cerrar(ActionEvent evento) {
-        Navegador.cerrarVentana(txtNombre);
+        Navegador.cerrarVentana(lblNombre);
     }
 }

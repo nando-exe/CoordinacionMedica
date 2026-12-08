@@ -3,6 +3,7 @@ package coordinacionmedica.controlador;
 import coordinacionmedica.modelo.dao.EstudianteDAO;
 import coordinacionmedica.modelo.dao.UsuarioDAO;
 import coordinacionmedica.servicio.EstudianteServicio;
+import coordinacionmedica.servicio.UsuarioServicio;
 import coordinacionmedica.servicio.entidad.Estudiante;
 import coordinacionmedica.servicio.entidad.Persona;
 import coordinacionmedica.servicio.interfaz.IObservadorEstudiante;
@@ -11,6 +12,7 @@ import coordinacionmedica.utilidad.Utilidad;
 import java.net.URL;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -88,8 +90,8 @@ public class FormularioEstudianteController implements Initializable {
             }
             Estudiante estudianteRegistrado = estudianteServicio.registrarEstudiante(
                     txtContrasenia.getText(), construirEstudiante());
-            Utilidad.generarAlerta("Registro exitoso", "Estudiante registrado exitosamente",
-                    Alert.AlertType.INFORMATION);
+            Utilidad.generarAlerta("Registro exitoso", "Estudiante registrado exitosamente." +
+                    construirMensajeUsuario(estudianteRegistrado), Alert.AlertType.INFORMATION);
             notificarRegistro(estudianteRegistrado);
             Navegador.cerrarVentana(txtNombre);
         } catch (SQLException excepcion) {
@@ -173,6 +175,21 @@ public class FormularioEstudianteController implements Initializable {
             return false;
         }
         return true;
+    }
+
+    // El usuario lo genera el sistema al registrar; se consulta para informarlo
+    private String construirMensajeUsuario(Estudiante estudianteRegistrado) {
+        try {
+            int idUsuario = estudianteRegistrado.obtenerPersona().obtenerIdUsuario();
+            Optional<String> nombreUsuario =
+                    new UsuarioServicio(new UsuarioDAO()).obtenerNombreUsuario(idUsuario);
+            if (nombreUsuario.isPresent()) {
+                return "\nUsuario asignado: " + nombreUsuario.get();
+            }
+        } catch (SQLException excepcion) {
+            // El registro ya se guardo; solo no se puede mostrar el usuario generado
+        }
+        return "";
     }
 
     /* Sección: aviso a la lista de estudiantes */
