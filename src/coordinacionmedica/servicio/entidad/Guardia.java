@@ -1,5 +1,11 @@
 package coordinacionmedica.servicio.entidad;
 
+import coordinacionmedica.servicio.entidad.enumeracion.DiaSemana;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * @author yajseel
  */
@@ -7,24 +13,30 @@ public class Guardia {
 
     public static final int LONGITUD_MAXIMA_NOMBRE = 80;
     public static final int LONGITUD_MAXIMA_DESCRIPCION = 255;
-    public static final int LONGITUD_MAXIMA_HORARIO = 80;
+    private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
+    private static final String[] ABREVIATURAS_DE_DIAS = {"Lun", "Mar", "Mié", "Jue", "Vie",
+        "Sáb", "Dom"};
 
     private int idGuardia;
     private String nombre;
     private String descripcion;
-    private String horario;
+    private List<DiaSemana> dias = new ArrayList<>();
+    private LocalTime horaInicio;
+    private LocalTime horaFin;
     private boolean estaActiva;
 
     /* Sección: construcción de la entidad */
     public Guardia() {
     }
 
-    public Guardia(int idGuardia, String nombre, String descripcion, String horario,
-            boolean estaActiva) {
+    public Guardia(int idGuardia, String nombre, String descripcion, List<DiaSemana> dias,
+            LocalTime horaInicio, LocalTime horaFin, boolean estaActiva) {
         this.idGuardia = idGuardia;
         this.nombre = nombre;
         this.descripcion = descripcion;
-        this.horario = horario;
+        this.dias = ordenarDias(dias);
+        this.horaInicio = horaInicio;
+        this.horaFin = horaFin;
         this.estaActiva = estaActiva;
     }
 
@@ -53,12 +65,28 @@ public class Guardia {
         this.descripcion = descripcion;
     }
 
-    public String obtenerHorario() {
-        return horario;
+    public List<DiaSemana> obtenerDias() {
+        return new ArrayList<>(dias);
     }
 
-    public void establecerHorario(String horario) {
-        this.horario = horario;
+    public void establecerDias(List<DiaSemana> dias) {
+        this.dias = ordenarDias(dias);
+    }
+
+    public LocalTime obtenerHoraInicio() {
+        return horaInicio;
+    }
+
+    public void establecerHoraInicio(LocalTime horaInicio) {
+        this.horaInicio = horaInicio;
+    }
+
+    public LocalTime obtenerHoraFin() {
+        return horaFin;
+    }
+
+    public void establecerHoraFin(LocalTime horaFin) {
+        this.horaFin = horaFin;
     }
 
     public boolean obtenerEstaActiva() {
@@ -67,5 +95,33 @@ public class Guardia {
 
     public void establecerEstaActiva(boolean estaActiva) {
         this.estaActiva = estaActiva;
+    }
+
+    /* Sección: texto del horario para las tablas y los mensajes */
+    /* Se abrevian los días para que el horario completo quepa en la columna del listado */
+    public String obtenerHorario() {
+        List<String> nombres = new ArrayList<>();
+        for (DiaSemana dia : dias) {
+            nombres.add(obtenerAbreviaturaDelDia(dia));
+        }
+        String horas = horaInicio == null || horaFin == null ? "" :
+                " " + horaInicio.format(FORMATO_HORA) + "-" + horaFin.format(FORMATO_HORA);
+        return String.join(", ", nombres) + horas;
+    }
+
+    public static String obtenerAbreviaturaDelDia(DiaSemana dia) {
+        return ABREVIATURAS_DE_DIAS[dia.ordinal()];
+    }
+
+    /* Los días se guardan en el orden de la semana y sin repetir para que dos guardias
+       con los mismos días se comparen igual sin importar cómo se capturaron */
+    private static List<DiaSemana> ordenarDias(List<DiaSemana> dias) {
+        List<DiaSemana> diasOrdenados = new ArrayList<>();
+        for (DiaSemana dia : DiaSemana.values()) {
+            if (dias.contains(dia)) {
+                diasOrdenados.add(dia);
+            }
+        }
+        return diasOrdenados;
     }
 }

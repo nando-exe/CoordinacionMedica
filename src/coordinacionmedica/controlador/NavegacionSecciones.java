@@ -10,9 +10,6 @@ import javafx.scene.Node;
 import javafx.scene.control.Alert;
 
 /**
- * Abre las secciones del sistema. La usan el menu principal y el menu lateral para que
- * las dos formas de navegar abran las mismas pantallas.
- *
  * @author andre
  */
 public final class NavegacionSecciones {
@@ -21,21 +18,10 @@ public final class NavegacionSecciones {
     }
 
     /* Sección: pantallas que se muestran en la ventana principal */
-    public static void irPrincipal(Node origen) {
-        try {
-            FXMLLoader cargador = Navegador.cargarVista("PrincipalView");
-            PrincipalController controlador = cargador.getController();
-            controlador.inicializarInformacion(Sesion.obtenerInstancia().obtenerUsuario());
-            Navegador.cambiarPantalla(cargador, "Coordinación Médica", origen);
-        } catch (IOException excepcion) {
-            informarErrorAlAbrirPantalla();
-        }
-    }
-
     public static void irConsultarEstudiantes(Node origen) {
         try {
             FXMLLoader cargador = Navegador.cargarVista("ConsultarEstudianteView");
-            Navegador.cambiarPantalla(cargador, "Consultar estudiantes", origen);
+            Navegador.cambiarPantalla(cargador, "Coordinación Médica", origen);
         } catch (IOException excepcion) {
             informarErrorAlAbrirPantalla();
         }

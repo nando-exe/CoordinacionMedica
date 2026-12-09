@@ -4,49 +4,55 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox prefWidth="480.0" spacing="6.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.GestionarPersonalController">
+<VBox prefWidth="600.0" spacing="6.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.GestionarPersonalController">
    <padding>
       <Insets bottom="24.0" left="32.0" right="32.0" top="24.0" />
    </padding>
    <children>
-      <Label fx:id="lblTitulo" text="Registrar personal">
+      <Label fx:id="lblTitulo" text="Registrar nuevo personal">
          <font>
             <Font size="20.0" />
          </font>
       </Label>
-      <Label text="Nombre *">
+      <Separator />
+      <GridPane hgap="16.0" vgap="4.0">
+         <columnConstraints>
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="40.0" />
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="60.0" />
+         </columnConstraints>
+         <children>
+            <Label text="Nombre(s):" />
+            <TextField fx:id="txtNombre" promptText="Ej. María" GridPane.rowIndex="1" />
+            <Label fx:id="lblErrorNombre" textFill="#c62828" GridPane.rowIndex="2" />
+            <Label text="Apellidos:" GridPane.columnIndex="1" />
+            <HBox spacing="8.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+               <children>
+                  <TextField fx:id="txtApellidoPaterno" promptText="Ej. González" HBox.hgrow="ALWAYS" />
+                  <TextField fx:id="txtApellidoMaterno" promptText="Materno (opcional)" HBox.hgrow="ALWAYS" />
+               </children>
+            </HBox>
+            <Label fx:id="lblErrorApellidos" textFill="#c62828" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+         </children>
          <VBox.margin>
             <Insets top="12.0" />
          </VBox.margin>
-      </Label>
-      <TextField fx:id="txtNombre" />
-      <Label fx:id="lblErrorNombre" textFill="#c62828" />
-      <Label text="Apellido paterno *" />
-      <TextField fx:id="txtApellidoPaterno" />
-      <Label fx:id="lblErrorApellidoPaterno" textFill="#c62828" />
-      <Label text="Apellido materno (opcional)" />
-      <TextField fx:id="txtApellidoMaterno" />
-      <Label text="Correo *">
-         <VBox.margin>
-            <Insets top="6.0" />
-         </VBox.margin>
-      </Label>
-      <TextField fx:id="txtCorreo" promptText="nombre@dominio.com" />
+      </GridPane>
+      <Label text="Correo electrónico:" />
+      <TextField fx:id="txtCorreo" promptText="correo@institucion.mx" />
       <Label fx:id="lblErrorCorreo" textFill="#c62828" />
-      <Label text="Rol *" />
-      <ComboBox fx:id="cmbRol" prefWidth="200.0" />
+      <Label text="Rol en el sistema:" />
+      <ComboBox fx:id="cmbRol" maxWidth="Infinity" promptText="Seleccione un rol..." />
       <Label fx:id="lblErrorRol" textFill="#c62828" />
-      <Label text="Especialidad (solo Tutor)" />
-      <TextField fx:id="txtEspecialidad" disable="true" />
-      <Label fx:id="lblErrorEspecialidad" textFill="#c62828" />
       <HBox alignment="CENTER_RIGHT" spacing="12.0">
          <children>
-            <Button fx:id="btnDarDeBaja" managed="false" mnemonicParsing="false" onAction="#darDeBajaPersonal" style="-fx-text-fill: #c62828;" text="Dar de baja" visible="false" />
             <Button fx:id="btnReenviar" managed="false" mnemonicParsing="false" onAction="#reenviarCredenciales" text="Reenviar credenciales" visible="false" />
             <Button fx:id="btnCancelar" cancelButton="true" mnemonicParsing="false" onAction="#cancelarRegistro" text="Cancelar" />
             <Button fx:id="btnRegistrar" defaultButton="true" mnemonicParsing="false" onAction="#guardarPersonal" text="Registrar" />

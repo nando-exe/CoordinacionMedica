@@ -10,7 +10,6 @@ public class IntegrantePersonal {
     public static final int LONGITUD_MAXIMA_NOMBRE = 60;
     public static final int LONGITUD_MAXIMA_APELLIDO = 60;
     public static final int LONGITUD_MAXIMA_CORREO = 100;
-    public static final int LONGITUD_MAXIMA_ESPECIALIDAD = 80;
 
     private int idPersonal;
     private String nombre;

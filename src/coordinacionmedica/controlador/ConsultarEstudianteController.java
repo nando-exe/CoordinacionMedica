@@ -193,12 +193,7 @@ public class ConsultarEstudianteController implements Initializable, IObservador
         cargarEstudiantes();
     }
 
-    /* Sección: regresar, cerrar sesión y menú lateral */
-    @FXML
-    private void irInicio(MouseEvent evento) {
-        NavegacionSecciones.irPrincipal(tblEstudiantes);
-    }
-
+    /* Sección: cerrar sesión y menú lateral */
     @FXML
     private void cerrarSesion(MouseEvent evento) {
         NavegacionSecciones.cerrarSesion(tblEstudiantes);

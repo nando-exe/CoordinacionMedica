@@ -2,10 +2,14 @@ package coordinacionmedica.servicio;
 
 import coordinacionmedica.servicio.entidad.Guardia;
 import coordinacionmedica.servicio.entidad.enumeracion.CampoGuardia;
+import coordinacionmedica.servicio.entidad.enumeracion.DiaSemana;
 import coordinacionmedica.servicio.entidad.enumeracion.ResultadoBajaGuardia;
 import coordinacionmedica.servicio.entidad.enumeracion.ResultadoModificacionGuardia;
 import coordinacionmedica.servicio.entidad.enumeracion.ResultadoRegistroGuardia;
 import java.sql.SQLException;
+import java.time.LocalTime;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
@@ -20,33 +24,47 @@ public class GuardiaServicioTest {
 
     private static final String NOMBRE = "Guardia de urgencias";
     private static final String DESCRIPCION = "Atencion en urgencias adultos";
-    private static final String HORARIO = "Lunes a viernes 08:00-16:00";
+    private static final List<DiaSemana> DIAS = Arrays.asList(DiaSemana.LUNES,
+            DiaSemana.MIERCOLES, DiaSemana.VIERNES);
+    private static final LocalTime INICIO = LocalTime.of(10, 0);
+    private static final LocalTime FIN = LocalTime.of(12, 0);
 
     private GuardiaRepositorioFalso guardiaRepositorio;
     private GuardiaServicio guardiaServicio;
 
     /* Sección: preparación de cada prueba */
-    // Cada prueba empieza con un catalogo de guardias vacio
+    // Cada prueba empieza con un catalogo vacio y clases de 09:00 a 13:00 entre semana
     @Before
     public void prepararPrueba() {
         guardiaRepositorio = new GuardiaRepositorioFalso();
         guardiaServicio = new GuardiaServicio(guardiaRepositorio);
+        List<DiaSemana> diasHabiles = Arrays.asList(DiaSemana.LUNES, DiaSemana.MARTES,
+                DiaSemana.MIERCOLES, DiaSemana.JUEVES, DiaSemana.VIERNES);
+        for (DiaSemana dia : diasHabiles) {
+            guardiaRepositorio.agregarClase(dia, LocalTime.of(9, 0), LocalTime.of(13, 0));
+        }
     }
 
     /* Sección: datos de ejemplo para las pruebas */
-    private Guardia crearGuardia(String nombre, String descripcion, String horario) {
-        return new Guardia(0, nombre, descripcion, horario, false);
+    private Guardia crearGuardia(String nombre, String descripcion, List<DiaSemana> dias,
+            LocalTime horaInicio, LocalTime horaFin) {
+        return new Guardia(0, nombre, descripcion, dias, horaInicio, horaFin, false);
+    }
+
+    private Guardia crearGuardiaDeEjemplo() {
+        return crearGuardia(NOMBRE, DESCRIPCION, DIAS, INICIO, FIN);
     }
 
     private Guardia registrarGuardiaDeEjemplo() throws SQLException {
-        Guardia guardia = crearGuardia(NOMBRE, DESCRIPCION, HORARIO);
+        Guardia guardia = crearGuardiaDeEjemplo();
         guardiaServicio.registrarGuardia(guardia);
         return guardia;
     }
 
     private Guardia copiarGuardia(Guardia guardia) {
         return new Guardia(guardia.obtenerIdGuardia(), guardia.obtenerNombre(),
-                guardia.obtenerDescripcion(), guardia.obtenerHorario(),
+                guardia.obtenerDescripcion(), guardia.obtenerDias(),
+                guardia.obtenerHoraInicio(), guardia.obtenerHoraFin(),
                 guardia.obtenerEstaActiva());
     }
 
@@ -54,7 +72,7 @@ public class GuardiaServicioTest {
 
     @Test
     public void registrarGuardiaCompletaLaGuardaActiva() throws SQLException {
-        Guardia guardia = crearGuardia(NOMBRE, DESCRIPCION, HORARIO);
+        Guardia guardia = crearGuardiaDeEjemplo();
 
         ResultadoRegistroGuardia resultado = guardiaServicio.registrarGuardia(guardia);
 
@@ -66,7 +84,8 @@ public class GuardiaServicioTest {
 
     @Test
     public void registrarGuardiaSinDatosRegresaCamposIncompletos() throws SQLException {
-        Guardia guardia = crearGuardia("  ", "", null);
+        Guardia guardia = crearGuardia("  ", "", Collections.<DiaSemana>emptyList(),
+                null, null);
 
         ResultadoRegistroGuardia resultado = guardiaServicio.registrarGuardia(guardia);
 
@@ -76,7 +95,7 @@ public class GuardiaServicioTest {
 
     @Test
     public void obtenerCamposIncompletosIndicaCadaCampoVacio() {
-        Guardia guardia = crearGuardia("", DESCRIPCION, " ");
+        Guardia guardia = crearGuardia("", DESCRIPCION, DIAS, INICIO, null);
 
         List<CampoGuardia> camposIncompletos = guardiaServicio.obtenerCamposIncompletos(guardia);
 
@@ -86,10 +105,64 @@ public class GuardiaServicioTest {
     }
 
     @Test
+    public void guardiaSinDiasTieneElHorarioIncompleto() {
+        Guardia guardia = crearGuardia(NOMBRE, DESCRIPCION, Collections.<DiaSemana>emptyList(),
+                INICIO, FIN);
+
+        List<CampoGuardia> camposIncompletos = guardiaServicio.obtenerCamposIncompletos(guardia);
+
+        assertEquals(Collections.singletonList(CampoGuardia.HORARIO), camposIncompletos);
+    }
+
+    @Test
+    public void registrarGuardiaConFinAntesDelInicioRegresaHorarioInvalido()
+            throws SQLException {
+        Guardia guardia = crearGuardia(NOMBRE, DESCRIPCION, DIAS, FIN, INICIO);
+
+        ResultadoRegistroGuardia resultado = guardiaServicio.registrarGuardia(guardia);
+
+        assertEquals(ResultadoRegistroGuardia.HORARIO_INVALIDO, resultado);
+        assertEquals(0, guardiaRepositorio.obtenerNumeroDeEscrituras());
+    }
+
+    @Test
+    public void registrarGuardiaFueraDelHorarioDeClasesRegresaSinClases()
+            throws SQLException {
+        Guardia guardia = crearGuardia(NOMBRE, DESCRIPCION, DIAS, LocalTime.of(12, 0),
+                LocalTime.of(15, 0));
+
+        ResultadoRegistroGuardia resultado = guardiaServicio.registrarGuardia(guardia);
+
+        assertEquals(ResultadoRegistroGuardia.HORARIO_SIN_CLASES, resultado);
+        assertEquals(0, guardiaRepositorio.obtenerNumeroDeEscrituras());
+    }
+
+    @Test
+    public void registrarGuardiaEnDiaSinClasesRegresaSinClases() throws SQLException {
+        Guardia guardia = crearGuardia(NOMBRE, DESCRIPCION,
+                Arrays.asList(DiaSemana.VIERNES, DiaSemana.SABADO), INICIO, FIN);
+
+        ResultadoRegistroGuardia resultado = guardiaServicio.registrarGuardia(guardia);
+
+        assertEquals(ResultadoRegistroGuardia.HORARIO_SIN_CLASES, resultado);
+    }
+
+    @Test
+    public void obtenerDiasSinClasesIndicaSoloLosDiasSinClases() throws SQLException {
+        Guardia guardia = crearGuardia(NOMBRE, DESCRIPCION, Arrays.asList(
+                DiaSemana.DOMINGO, DiaSemana.LUNES, DiaSemana.SABADO), INICIO, FIN);
+
+        List<DiaSemana> diasSinClases = guardiaServicio.obtenerDiasSinClases(guardia);
+
+        assertEquals(Arrays.asList(DiaSemana.SABADO, DiaSemana.DOMINGO), diasSinClases);
+    }
+
+    @Test
     public void registrarGuardiaConMismoNombreYHorarioRegresaDuplicada() throws SQLException {
         registrarGuardiaDeEjemplo();
         Guardia duplicada = crearGuardia(" guardia de URGENCIAS ", "Otra descripcion",
-                HORARIO.toUpperCase());
+                Arrays.asList(DiaSemana.VIERNES, DiaSemana.LUNES, DiaSemana.MIERCOLES),
+                INICIO, FIN);
 
         ResultadoRegistroGuardia resultado = guardiaServicio.registrarGuardia(duplicada);
 
@@ -100,7 +173,8 @@ public class GuardiaServicioTest {
     @Test
     public void registrarGuardiaConMismoNombreYOtroHorarioLaGuarda() throws SQLException {
         registrarGuardiaDeEjemplo();
-        Guardia guardia = crearGuardia(NOMBRE, DESCRIPCION, "Sabado 08:00-14:00");
+        Guardia guardia = crearGuardia(NOMBRE, DESCRIPCION, DIAS, LocalTime.of(9, 0),
+                LocalTime.of(11, 0));
 
         ResultadoRegistroGuardia resultado = guardiaServicio.registrarGuardia(guardia);
 
@@ -113,14 +187,15 @@ public class GuardiaServicioTest {
         guardiaServicio.darDeBajaGuardia(guardiaAnterior.obtenerIdGuardia());
 
         ResultadoRegistroGuardia resultado = guardiaServicio.registrarGuardia(
-                crearGuardia(NOMBRE, DESCRIPCION, HORARIO));
+                crearGuardiaDeEjemplo());
 
         assertEquals(ResultadoRegistroGuardia.REGISTRADA, resultado);
     }
 
     @Test
     public void registrarGuardiaQuitaEspaciosSobrantes() throws SQLException {
-        Guardia guardia = crearGuardia("  " + NOMBRE + "  ", DESCRIPCION + " ", " " + HORARIO);
+        Guardia guardia = crearGuardia("  " + NOMBRE + "  ", DESCRIPCION + " ", DIAS,
+                INICIO, FIN);
 
         guardiaServicio.registrarGuardia(guardia);
 
@@ -128,14 +203,20 @@ public class GuardiaServicioTest {
                 guardia.obtenerIdGuardia());
         assertEquals(NOMBRE, guardiaAlmacenada.obtenerNombre());
         assertEquals(DESCRIPCION, guardiaAlmacenada.obtenerDescripcion());
-        assertEquals(HORARIO, guardiaAlmacenada.obtenerHorario());
+    }
+
+    @Test
+    public void obtenerHorarioMuestraDiasYHorasLegibles() {
+        Guardia guardia = crearGuardiaDeEjemplo();
+
+        assertEquals("Lun, Mié, Vie 10:00-12:00", guardia.obtenerHorario());
     }
 
     @Test(expected = SQLException.class)
     public void registrarGuardiaSinConexionLanzaExcepcion() throws SQLException {
         guardiaRepositorio.establecerDebeFallarLaConexion(true);
 
-        guardiaServicio.registrarGuardia(crearGuardia(NOMBRE, DESCRIPCION, HORARIO));
+        guardiaServicio.registrarGuardia(crearGuardiaDeEjemplo());
     }
 
     /* Sección: CU-17 Modificar guardia */
@@ -144,13 +225,15 @@ public class GuardiaServicioTest {
     public void modificarGuardiaConCambiosLaActualiza() throws SQLException {
         Guardia original = registrarGuardiaDeEjemplo();
         Guardia modificada = copiarGuardia(original);
-        modificada.establecerHorario("Lunes a viernes 16:00-24:00");
+        modificada.establecerHoraInicio(LocalTime.of(9, 0));
+        modificada.establecerHoraFin(LocalTime.of(13, 0));
 
         ResultadoModificacionGuardia resultado = guardiaServicio.modificarGuardia(original,
                 modificada);
 
         assertEquals(ResultadoModificacionGuardia.MODIFICADA, resultado);
-        assertEquals("Lunes a viernes 16:00-24:00", guardiaRepositorio.obtenerGuardiaAlmacenada(
+        assertEquals("Lun, Mié, Vie 09:00-13:00",
+                guardiaRepositorio.obtenerGuardiaAlmacenada(
                 original.obtenerIdGuardia()).obtenerHorario());
     }
 
@@ -180,18 +263,30 @@ public class GuardiaServicioTest {
     }
 
     @Test
-    public void modificarGuardiaIgualAOtraActivaRegresaDuplicada() throws SQLException {
-        registrarGuardiaDeEjemplo();
-        Guardia original = crearGuardia("Guardia nocturna", DESCRIPCION, "Diario 20:00-08:00");
-        guardiaServicio.registrarGuardia(original);
+    public void modificarGuardiaConFinAntesDelInicioRegresaHorarioInvalido()
+            throws SQLException {
+        Guardia original = registrarGuardiaDeEjemplo();
         Guardia modificada = copiarGuardia(original);
-        modificada.establecerNombre(NOMBRE);
-        modificada.establecerHorario(HORARIO);
+        modificada.establecerHoraFin(LocalTime.of(9, 30));
 
         ResultadoModificacionGuardia resultado = guardiaServicio.modificarGuardia(original,
                 modificada);
 
-        assertEquals(ResultadoModificacionGuardia.GUARDIA_DUPLICADA, resultado);
+        assertEquals(ResultadoModificacionGuardia.HORARIO_INVALIDO, resultado);
+        assertEquals(1, guardiaRepositorio.obtenerNumeroDeEscrituras());
+    }
+
+    @Test
+    public void modificarGuardiaAUnDiaSinClasesRegresaSinClases() throws SQLException {
+        Guardia original = registrarGuardiaDeEjemplo();
+        Guardia modificada = copiarGuardia(original);
+        modificada.establecerDias(Arrays.asList(DiaSemana.LUNES, DiaSemana.DOMINGO));
+
+        ResultadoModificacionGuardia resultado = guardiaServicio.modificarGuardia(original,
+                modificada);
+
+        assertEquals(ResultadoModificacionGuardia.HORARIO_SIN_CLASES, resultado);
+        assertEquals(1, guardiaRepositorio.obtenerNumeroDeEscrituras());
     }
 
     /* Sección: CU-17 Dar de baja guardia */

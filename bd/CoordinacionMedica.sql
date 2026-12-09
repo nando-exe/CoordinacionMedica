@@ -111,10 +111,13 @@ CREATE TABLE Guardias(
     idGuardia INT NOT NULL AUTO_INCREMENT,
     nombre VARCHAR(80) NOT NULL,
     descripcion VARCHAR(255) NOT NULL,
-    horario VARCHAR(80) NOT NULL,
+    dias VARCHAR(70) NOT NULL,
+    horaInicio TIME NOT NULL,
+    horaFin TIME NOT NULL,
     estaActiva TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY(idGuardia),
-    INDEX idxGuardiasNombreHorario (nombre, horario)
+    INDEX idxGuardiasNombreHorario (nombre, dias, horaInicio, horaFin),
+    CHECK (horaFin > horaInicio)
 );
 
 CREATE TABLE Cursos(
@@ -583,11 +586,15 @@ INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, estaActiva)
 -- ---------------------------------------------------------------------
 -- Guardias de ejemplo (CU-16 y CU-17)
 -- ---------------------------------------------------------------------
-INSERT INTO Guardias (nombre, descripcion, horario, estaActiva) VALUES
-    ('Guardia de urgencias', 'Atencion en el area de urgencias adultos', 'Lunes a viernes 08:00-16:00', 1),
-    ('Guardia nocturna', 'Cobertura de hospitalizacion durante la noche', 'Lunes a domingo 20:00-08:00', 1),
-    ('Guardia de pediatria', 'Apoyo en urgencias pediatricas', 'Sabado y domingo 08:00-20:00', 1),
-    ('Guardia anterior (inactiva)', 'Guardia dada de baja, solo para pruebas', 'Viernes 16:00-24:00', 0);
+INSERT INTO Guardias (nombre, descripcion, dias, horaInicio, horaFin, estaActiva) VALUES
+    ('Guardia de urgencias', 'Atencion en el area de urgencias adultos',
+        'LUNES,MARTES,MIERCOLES,JUEVES,VIERNES', '09:00', '13:00', 1),
+    ('Guardia de hospitalizacion', 'Cobertura de pacientes hospitalizados',
+        'LUNES,MIERCOLES,VIERNES', '10:00', '12:00', 1),
+    ('Guardia de pediatria', 'Apoyo en urgencias pediatricas',
+        'MARTES,JUEVES', '09:00', '11:00', 1),
+    ('Guardia anterior (inactiva)', 'Guardia dada de baja, solo para pruebas',
+        'VIERNES', '11:00', '13:00', 0);
 
 -- ---------------------------------------------------------------------
 -- Constancias de ejemplo (CU-15 y CU-18)

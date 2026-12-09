@@ -26,8 +26,8 @@ public interface IPersonalRepositorio {
     public IntegrantePersonal obtenerPersonalPorId(int idPersonal) throws SQLException;
 
     // Ignora la cuenta que se esta editando para que no choque consigo misma
-    public boolean verificarSiExisteCorreoEnOtraCuenta(String correo, int idPersonal)
-            throws SQLException;
+    public boolean verificarSiExisteCorreoEnOtroIntegranteActivo(String correo,
+            int idPersonal) throws SQLException;
 
     public int contarEstudiantesActivosAsignados(int idTutor) throws SQLException;
 

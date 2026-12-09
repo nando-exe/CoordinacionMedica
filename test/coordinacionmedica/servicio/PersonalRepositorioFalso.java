@@ -30,7 +30,12 @@ public class PersonalRepositorioFalso implements IPersonalRepositorio {
     /* Sección: implementación en memoria del repositorio */
     @Override
     public boolean verificarSiExisteCorreo(String correo) throws SQLException {
-        return verificarSiExisteCorreoEnOtraCuenta(correo, 0);
+        for (IntegrantePersonal integrante : personalAlmacenado) {
+            if (integrante.obtenerCorreo().equalsIgnoreCase(correo)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -78,10 +83,10 @@ public class PersonalRepositorioFalso implements IPersonalRepositorio {
     }
 
     @Override
-    public boolean verificarSiExisteCorreoEnOtraCuenta(String correo, int idPersonal)
-            throws SQLException {
+    public boolean verificarSiExisteCorreoEnOtroIntegranteActivo(String correo,
+            int idPersonal) throws SQLException {
         for (IntegrantePersonal integrante : personalAlmacenado) {
-            if (integrante.obtenerIdPersonal() != idPersonal &&
+            if (integrante.obtenerEstaActivo() && integrante.obtenerIdPersonal() != idPersonal &&
                     integrante.obtenerCorreo().equalsIgnoreCase(correo)) {
                 return true;
             }

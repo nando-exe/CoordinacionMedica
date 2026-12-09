@@ -46,15 +46,6 @@
                <children>
                   <VBox spacing="5.0">
                      <children>
-                        <Label onMouseClicked="#irInicio" style="-fx-cursor: hand;" text="Inicio">
-                           <font>
-                              <Font name="System Bold" size="13.0" />
-                           </font>
-                        </Label>
-                     </children>
-                  </VBox>
-                  <VBox spacing="5.0">
-                     <children>
                         <Label text="Gestión de Estudiantes">
                            <font>
                               <Font name="System Bold" size="13.0" />
@@ -180,11 +171,6 @@
             </ImageView>
          </children>
       </Pane>
-      <ImageView fitHeight="27.0" fitWidth="30.0" layoutX="220.0" layoutY="68.0" onMouseClicked="#irInicio" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
-         <image>
-            <Image url="@../recurso/atras-icon.png" />
-         </image>
-      </ImageView>
       <Label layoutX="220.0" layoutY="95.0" text="Consultar estudiante">
          <font>
             <Font size="20.0" />

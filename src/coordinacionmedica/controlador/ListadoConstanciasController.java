@@ -10,14 +10,15 @@ import java.net.URL;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.ResourceBundle;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.stage.Stage;
@@ -38,9 +39,11 @@ public class ListadoConstanciasController implements Initializable {
     @FXML
     private TableColumn<Constancia, String> colFechaEmision;
     @FXML
-    private Button btnRevisar;
+    private TableColumn<Constancia, String> colEstado;
     @FXML
-    private Button btnCerrar;
+    private TableColumn<Constancia, Button> colAcciones;
+    @FXML
+    private Label lblTotal;
 
     private ConstanciaServicio constanciaServicio;
     private boolean hayConstanciasParaMostrar;
@@ -59,22 +62,10 @@ public class ListadoConstanciasController implements Initializable {
         return hayConstanciasParaMostrar;
     }
 
-    /* Sección: acciones de los botones */
-    @FXML
-    private void revisarConstancia(ActionEvent evento) {
-        Constancia seleccionada = tblConstancias.getSelectionModel().getSelectedItem();
-        if (seleccionada == null) {
-            Utilidad.generarAlerta("Selección requerida",
-                    "Selecciona una constancia para revisarla.", Alert.AlertType.WARNING);
-            return;
-        }
-        abrirDetalles(seleccionada);
+    /* Sección: detalle de la constancia seleccionada */
+    private void verDetalle(Constancia constancia) {
+        abrirDetalles(constancia);
         recargarConstancias();
-    }
-
-    @FXML
-    private void cerrarListado(ActionEvent evento) {
-        cerrarVentana();
     }
 
     private void abrirDetalles(Constancia constancia) {
@@ -82,7 +73,7 @@ public class ListadoConstanciasController implements Initializable {
             FXMLLoader cargador = Navegador.cargarVista("DetalleConstanciaView");
             DetalleConstanciaController controlador = cargador.getController();
             controlador.inicializarConstancia(constancia);
-            Navegador.mostrarVentana(cargador, "Detalles de la constancia", tblConstancias);
+            Navegador.mostrarVentana(cargador, "Detalle de la constancia", tblConstancias);
         } catch (IOException excepcion) {
             Utilidad.generarAlerta("Error", "No se pudo abrir la pantalla de detalles.",
                     Alert.AlertType.ERROR);
@@ -104,6 +95,8 @@ public class ListadoConstanciasController implements Initializable {
             List<Constancia> pendientes = constanciaServicio.obtenerConstanciasPendientes();
             tblConstancias.setItems(FXCollections.observableArrayList(pendientes));
             hayConstanciasParaMostrar = !pendientes.isEmpty();
+            lblTotal.setText(pendientes.size() + (pendientes.size() == 1 ?
+                    " constancia pendiente" : " constancias pendientes"));
             if (!hayConstanciasParaMostrar) {
                 Utilidad.generarAlerta("Validar constancias",
                         "No hay constancias pendientes de validar",
@@ -125,10 +118,22 @@ public class ListadoConstanciasController implements Initializable {
                 new SimpleStringProperty(celda.getValue().obtenerNombreCurso()));
         colFechaEmision.setCellValueFactory(celda ->
                 new SimpleStringProperty(celda.getValue().obtenerFechaEmision()));
+        colEstado.setCellValueFactory(celda -> new SimpleStringProperty(
+                celda.getValue().obtenerEstado().toString().toUpperCase()));
+        // Una celda cuyo valor es un nodo lo dibuja tal cual, así cada fila trae sus botones
+        colAcciones.setCellValueFactory(celda ->
+                new SimpleObjectProperty<>(crearBotonVerDetalle(celda.getValue())));
+    }
+
+    private Button crearBotonVerDetalle(Constancia constancia) {
+        Button btnVerDetalle = new Button("Ver detalle");
+        btnVerDetalle.setStyle("-fx-background-color: #424242; -fx-text-fill: white;");
+        btnVerDetalle.setOnAction(evento -> verDetalle(constancia));
+        return btnVerDetalle;
     }
 
     private void cerrarVentana() {
-        Stage escenario = (Stage) btnCerrar.getScene().getWindow();
+        Stage escenario = (Stage) tblConstancias.getScene().getWindow();
         escenario.close();
     }
 }

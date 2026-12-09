@@ -126,18 +126,15 @@ public class AutenticacionController implements Initializable {
 
     /* Sección: navegación a la pantalla principal según el rol */
     private void abrirPantallaPrincipal(Usuario usuario) {
+        if (usuario.obtenerRol() != Rol.ESTUDIANTE) {
+            NavegacionSecciones.irConsultarEstudiantes(txtUsuario);
+            return;
+        }
         try {
-            FXMLLoader cargador;
-            if (usuario.obtenerRol() == Rol.ESTUDIANTE) {
-                cargador = Navegador.cargarVista("PrincipalEstudianteView");
-                PrincipalEstudianteController controlador = cargador.getController();
-                controlador.inicializarInformacion(usuario);
-            } else {
-                cargador = Navegador.cargarVista("PrincipalView");
-                PrincipalController controlador = cargador.getController();
-                controlador.inicializarInformacion(usuario);
-            }
-            Navegador.cambiarPantalla(cargador, "Coordinacion Medica", txtUsuario);
+            FXMLLoader cargador = Navegador.cargarVista("PrincipalEstudianteView");
+            PrincipalEstudianteController controlador = cargador.getController();
+            controlador.inicializarInformacion(usuario);
+            Navegador.cambiarPantalla(cargador, "Coordinación Médica", txtUsuario);
         } catch (IOException excepcion) {
             Utilidad.generarAlerta("Error", "No se pudo abrir la pantalla principal",
                     Alert.AlertType.ERROR);

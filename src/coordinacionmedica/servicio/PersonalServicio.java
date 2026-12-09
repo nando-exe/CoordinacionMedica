@@ -65,16 +65,13 @@ public class PersonalServicio {
             camposIncompletos.add(CampoPersonal.NOMBRE);
         }
         if (verificarSiEstaVacio(personal.obtenerApellidoPaterno())) {
-            camposIncompletos.add(CampoPersonal.APELLIDO_PATERNO);
+            camposIncompletos.add(CampoPersonal.APELLIDOS);
         }
         if (verificarSiEstaVacio(personal.obtenerCorreo())) {
             camposIncompletos.add(CampoPersonal.CORREO);
         }
         if (personal.obtenerRol() == null) {
             camposIncompletos.add(CampoPersonal.ROL);
-        } else if (personal.obtenerRol() == RolPersonal.TUTOR &&
-                verificarSiEstaVacio(personal.obtenerEspecialidad())) {
-            camposIncompletos.add(CampoPersonal.ESPECIALIDAD);
         }
         return camposIncompletos;
     }
@@ -99,7 +96,8 @@ public class PersonalServicio {
         personal.establecerEstaActivo(true);
         personal.establecerCredencialesEnviadas(false);
         personalRepositorio.guardarPersonal(personal);
-        // Si el correo falla la cuenta no se revierte, para reenviar despues las credenciales (EX03)
+        // Si el correo falla la cuenta no se revierte, para reenviar despues las
+        // credenciales (EX03)
         ResultadoEnvioCredenciales envio = reenviarCredenciales(personal);
         if (envio == ResultadoEnvioCredenciales.ENVIO_FALLIDO) {
             return ResultadoRegistroPersonal.REGISTRADO_CON_ENVIO_PENDIENTE;
@@ -107,7 +105,7 @@ public class PersonalServicio {
         return ResultadoRegistroPersonal.REGISTRADO;
     }
 
-    // Esta separado del registro porque tambien se usa para reenviar las credenciales (FA04)
+    // Esta separado del registro porque tambien se usa para reenviar las credenciales (EX03)
     public ResultadoEnvioCredenciales reenviarCredenciales(IntegrantePersonal personal)
             throws SQLException {
         try {
@@ -135,15 +133,17 @@ public class PersonalServicio {
         if (!verificarSiElCorreoEsValido(modificado.obtenerCorreo())) {
             return ResultadoModificacionPersonal.CORREO_INVALIDO;
         }
-        if (personalRepositorio.verificarSiExisteCorreoEnOtraCuenta(
-                modificado.obtenerCorreo(), modificado.obtenerIdPersonal())) {
-            return ResultadoModificacionPersonal.CORREO_DUPLICADO;
-        }
+        /* Quitar el rol de Tutor a quien tiene estudiantes es un dato inválido del campo Rol,
+           por eso se valida junto con los campos (FA03) antes de revisar el correo (FA02) */
         boolean dejaDeSerTutor = original.obtenerRol() == RolPersonal.TUTOR &&
                 modificado.obtenerRol() != RolPersonal.TUTOR;
         if (dejaDeSerTutor && personalRepositorio.contarEstudiantesActivosAsignados(
                 original.obtenerIdPersonal()) > 0) {
             return ResultadoModificacionPersonal.TUTOR_CON_ESTUDIANTES;
+        }
+        if (personalRepositorio.verificarSiExisteCorreoEnOtroIntegranteActivo(
+                modificado.obtenerCorreo(), modificado.obtenerIdPersonal())) {
+            return ResultadoModificacionPersonal.CORREO_DUPLICADO;
         }
         personalRepositorio.actualizarPersonal(modificado);
         return ResultadoModificacionPersonal.MODIFICADO;
@@ -215,7 +215,9 @@ public class PersonalServicio {
         personal.establecerApellidoMaterno(verificarSiEstaVacio(personal.obtenerApellidoMaterno()) ?
                 "" : personal.obtenerApellidoMaterno().trim());
         personal.establecerCorreo(personal.obtenerCorreo().trim());
-        if (personal.obtenerRol() == RolPersonal.TUTOR) {
+        boolean conservaEspecialidad = personal.obtenerRol() == RolPersonal.TUTOR &&
+                !verificarSiEstaVacio(personal.obtenerEspecialidad());
+        if (conservaEspecialidad) {
             personal.establecerEspecialidad(personal.obtenerEspecialidad().trim());
         } else {
             personal.establecerEspecialidad("");

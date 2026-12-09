@@ -150,17 +150,14 @@ public class PersonalServicioTest {
     }
 
     @Test
-    public void obtenerCamposIncompletosPideEspecialidadSoloAlTutor() {
+    public void registrarTutorSinEspecialidadLoRegistra() throws SQLException {
         IntegrantePersonal tutor = crearIntegrante("Laura", "Gomez", CORREO, RolPersonal.TUTOR);
-        IntegrantePersonal administrativo = crearIntegrante("Juan", "Perez", CORREO,
-                RolPersonal.ADMINISTRATIVO);
 
-        List<CampoPersonal> camposDelTutor = personalServicio.obtenerCamposIncompletos(tutor);
-        List<CampoPersonal> camposDelAdministrativo = personalServicio.obtenerCamposIncompletos(
-                administrativo);
+        List<CampoPersonal> camposIncompletos = personalServicio.obtenerCamposIncompletos(tutor);
+        ResultadoRegistroPersonal resultado = personalServicio.registrarPersonal(tutor);
 
-        assertTrue(camposDelTutor.contains(CampoPersonal.ESPECIALIDAD));
-        assertTrue(camposDelAdministrativo.isEmpty());
+        assertTrue(camposIncompletos.isEmpty());
+        assertEquals(ResultadoRegistroPersonal.REGISTRADO, resultado);
     }
 
     @Test
@@ -210,7 +207,7 @@ public class PersonalServicioTest {
     }
 
     @Test
-    public void modificarPersonalConCorreoDeOtraCuentaRegresaDuplicado() throws SQLException {
+    public void modificarPersonalConCorreoDeOtroActivoRegresaDuplicado() throws SQLException {
         personalServicio.registrarPersonal(crearIntegrante("Juan", "Perez", CORREO,
                 RolPersonal.ADMINISTRATIVO));
         IntegrantePersonal original = registrarTutor("lgomez@hospital.mx");
@@ -221,6 +218,22 @@ public class PersonalServicioTest {
                 copiarIntegrante(original), modificado);
 
         assertEquals(ResultadoModificacionPersonal.CORREO_DUPLICADO, resultado);
+    }
+
+    @Test
+    public void modificarPersonalConCorreoDeCuentaInactivaNoEsDuplicado() throws SQLException {
+        IntegrantePersonal anterior = crearIntegrante("Juan", "Perez", CORREO,
+                RolPersonal.ADMINISTRATIVO);
+        personalServicio.registrarPersonal(anterior);
+        personalRepositorio.darDeBajaPersonal(anterior.obtenerIdPersonal());
+        IntegrantePersonal original = registrarTutor("lgomez@hospital.mx");
+        IntegrantePersonal modificado = copiarIntegrante(original);
+        modificado.establecerCorreo(CORREO);
+
+        ResultadoModificacionPersonal resultado = personalServicio.modificarPersonal(
+                copiarIntegrante(original), modificado);
+
+        assertEquals(ResultadoModificacionPersonal.MODIFICADO, resultado);
     }
 
     @Test

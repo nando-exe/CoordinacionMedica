@@ -6,19 +6,18 @@ import coordinacionmedica.servicio.excepcion.ConfirmacionTransaccionExcepcion;
 import coordinacionmedica.servicio.entidad.Constancia;
 import coordinacionmedica.servicio.entidad.enumeracion.EstadoValidacionConstancia;
 import coordinacionmedica.servicio.entidad.enumeracion.ResultadoValidacionConstancia;
-import coordinacionmedica.utilidad.Navegador;
 import coordinacionmedica.utilidad.Utilidad;
-import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
@@ -43,11 +42,15 @@ public class DetalleConstanciaController implements Initializable {
     @FXML
     private Label lblEstado;
     @FXML
+    private Label lblMensajeValidada;
+    @FXML
+    private Button btnRegresar;
+    @FXML
     private Button btnValidar;
     @FXML
-    private Button btnVerDocumento;
+    private Button btnImprimir;
     @FXML
-    private Button btnCerrar;
+    private Button btnDescargar;
 
     private ConstanciaServicio constanciaServicio;
     private Constancia constancia;
@@ -60,11 +63,11 @@ public class DetalleConstanciaController implements Initializable {
 
     public void inicializarConstancia(Constancia constancia) {
         this.constancia = constancia;
-        lblFolio.setText("Folio: " + constancia.obtenerFolio());
-        lblEstudiante.setText("Estudiante: " + constancia.obtenerNombreEstudiante());
-        lblCurso.setText("Curso: " + constancia.obtenerNombreCurso());
-        lblPeriodo.setText("Periodo: " + constancia.obtenerPeriodo());
-        lblFechaEmision.setText("Fecha de emisión: " + constancia.obtenerFechaEmision());
+        lblFolio.setText(constancia.obtenerFolio());
+        lblEstudiante.setText(constancia.obtenerNombreEstudiante());
+        lblCurso.setText(constancia.obtenerNombreCurso());
+        lblPeriodo.setText(constancia.obtenerPeriodo());
+        lblFechaEmision.setText(constancia.obtenerFechaEmision());
         mostrarEstado(constancia.obtenerEstado());
     }
 
@@ -92,21 +95,7 @@ public class DetalleConstanciaController implements Initializable {
     }
 
     @FXML
-    private void abrirDocumento(ActionEvent evento) {
-        try {
-            FXMLLoader cargador = Navegador.cargarVista("ConstanciaDocumentoView");
-            ConstanciaDocumentoController controlador = cargador.getController();
-            controlador.inicializarConstancia(constancia);
-            Navegador.mostrarVentana(cargador, "Constancia " + constancia.obtenerFolio(),
-                    btnCerrar);
-        } catch (IOException excepcion) {
-            Utilidad.generarAlerta("Error", "No se pudo generar el documento de la constancia",
-                    Alert.AlertType.ERROR);
-        }
-    }
-
-    @FXML
-    private void cerrarDetalles(ActionEvent evento) {
+    private void regresarAlListado(ActionEvent evento) {
         cerrarVentana();
     }
 
@@ -115,8 +104,6 @@ public class DetalleConstanciaController implements Initializable {
         switch (resultado) {
             case VALIDADA:
                 mostrarEstado(EstadoValidacionConstancia.VALIDADA);
-                Utilidad.generarAlerta(TITULO_ALERTAS, "Constancia validada con éxito",
-                        Alert.AlertType.INFORMATION);
                 break;
             case CONSTANCIA_NO_PENDIENTE:
                 Utilidad.generarAlerta(TITULO_ALERTAS,
@@ -129,26 +116,37 @@ public class DetalleConstanciaController implements Initializable {
         }
     }
 
-    // Validada la constancia, se habilita el documento y ya no se puede validar de nuevo
+    /* Una constancia validada muestra el mensaje de éxito y cambia Validar por Imprimir y
+       Descargar, que quedan habilitados sin acción porque el sistema aún no genera archivos */
     private void mostrarEstado(EstadoValidacionConstancia estado) {
-        lblEstado.setText("Estado: " + estado);
+        lblEstado.setText(estado.toString().toUpperCase());
         boolean estaValidada = estado == EstadoValidacionConstancia.VALIDADA;
-        btnValidar.setDisable(estaValidada);
-        btnVerDocumento.setDisable(!estaValidada);
+        mostrarElemento(lblMensajeValidada, estaValidada);
+        mostrarElemento(btnImprimir, estaValidada);
+        mostrarElemento(btnDescargar, estaValidada);
+        mostrarElemento(btnValidar, !estaValidada);
+    }
+
+    private void mostrarElemento(Node elemento, boolean debeMostrarse) {
+        elemento.setVisible(debeMostrarse);
+        elemento.setManaged(debeMostrarse);
     }
 
     private boolean confirmarValidacion() {
-        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmacion.setTitle(TITULO_ALERTAS);
-        confirmacion.setHeaderText(null);
-        confirmacion.setContentText("¿Confirmas la validación de la constancia " +
-                constancia.obtenerFolio() + "?");
+        ButtonType botonCancelar = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType botonConfirmar = new ButtonType("Confirmar", ButtonBar.ButtonData.OK_DONE);
+        Alert confirmacion = new Alert(Alert.AlertType.NONE, "", botonCancelar, botonConfirmar);
+        confirmacion.setTitle("Confirmar validación");
+        confirmacion.setHeaderText("Confirmar validación");
+        confirmacion.setContentText("¿Desea validar la constancia " + constancia.obtenerFolio() +
+                " de " + constancia.obtenerNombreEstudiante() +
+                "? Su estado cambiará a VALIDADA.");
         Optional<ButtonType> respuesta = confirmacion.showAndWait();
-        return respuesta.isPresent() && respuesta.get() == ButtonType.OK;
+        return respuesta.isPresent() && respuesta.get() == botonConfirmar;
     }
 
     private void cerrarVentana() {
-        Stage escenario = (Stage) btnCerrar.getScene().getWindow();
+        Stage escenario = (Stage) btnRegresar.getScene().getWindow();
         escenario.close();
     }
 }

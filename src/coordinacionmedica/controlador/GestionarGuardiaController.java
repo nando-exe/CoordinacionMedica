@@ -5,21 +5,26 @@ import coordinacionmedica.servicio.GuardiaServicio;
 import coordinacionmedica.servicio.excepcion.ConfirmacionTransaccionExcepcion;
 import coordinacionmedica.servicio.entidad.Guardia;
 import coordinacionmedica.servicio.entidad.enumeracion.CampoGuardia;
-import coordinacionmedica.servicio.entidad.enumeracion.ResultadoBajaGuardia;
+import coordinacionmedica.servicio.entidad.enumeracion.DiaSemana;
 import coordinacionmedica.servicio.entidad.enumeracion.ResultadoModificacionGuardia;
 import coordinacionmedica.servicio.entidad.enumeracion.ResultadoRegistroGuardia;
 import coordinacionmedica.utilidad.Utilidad;
 import java.net.URL;
 import java.sql.SQLException;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -34,6 +39,11 @@ public class GestionarGuardiaController implements Initializable {
 
     private static final String ESTILO_CAMPO_CON_ERROR = "-fx-border-color: #c62828;";
     private static final String MENSAJE_CAMPO_OBLIGATORIO = "Este campo es obligatorio";
+    private static final String MENSAJE_FORMATO_DE_HORA = "Usa el formato HH:mm (ej. 09:00)";
+    private static final int LONGITUD_MAXIMA_HORA = 5;
+    private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("H:mm");
+    private static final DateTimeFormatter FORMATO_HORA_MOSTRADA =
+            DateTimeFormatter.ofPattern("HH:mm");
 
     @FXML
     private Label lblTitulo;
@@ -42,7 +52,23 @@ public class GestionarGuardiaController implements Initializable {
     @FXML
     private TextArea txtDescripcion;
     @FXML
-    private TextField txtHorario;
+    private CheckBox chkLunes;
+    @FXML
+    private CheckBox chkMartes;
+    @FXML
+    private CheckBox chkMiercoles;
+    @FXML
+    private CheckBox chkJueves;
+    @FXML
+    private CheckBox chkViernes;
+    @FXML
+    private CheckBox chkSabado;
+    @FXML
+    private CheckBox chkDomingo;
+    @FXML
+    private TextField txtHoraInicio;
+    @FXML
+    private TextField txtHoraFin;
     @FXML
     private Label lblErrorNombre;
     @FXML
@@ -53,11 +79,10 @@ public class GestionarGuardiaController implements Initializable {
     private Button btnGuardar;
     @FXML
     private Button btnCancelar;
-    @FXML
-    private Button btnDarDeBaja;
 
     private GuardiaServicio guardiaServicio;
     private Guardia guardiaOriginal;
+    private final Map<DiaSemana, CheckBox> casillasPorDia = new EnumMap<>(DiaSemana.class);
 
     /* Sección: inicialización y modo de edición */
     @Override
@@ -65,23 +90,36 @@ public class GestionarGuardiaController implements Initializable {
         guardiaServicio = new GuardiaServicio(new GuardiaDAO());
         limitarLongitud(txtNombre, Guardia.LONGITUD_MAXIMA_NOMBRE);
         limitarLongitud(txtDescripcion, Guardia.LONGITUD_MAXIMA_DESCRIPCION);
-        limitarLongitud(txtHorario, Guardia.LONGITUD_MAXIMA_HORARIO);
+        limitarLongitud(txtHoraInicio, LONGITUD_MAXIMA_HORA);
+        limitarLongitud(txtHoraFin, LONGITUD_MAXIMA_HORA);
+        casillasPorDia.put(DiaSemana.LUNES, chkLunes);
+        casillasPorDia.put(DiaSemana.MARTES, chkMartes);
+        casillasPorDia.put(DiaSemana.MIERCOLES, chkMiercoles);
+        casillasPorDia.put(DiaSemana.JUEVES, chkJueves);
+        casillasPorDia.put(DiaSemana.VIERNES, chkViernes);
+        casillasPorDia.put(DiaSemana.SABADO, chkSabado);
+        casillasPorDia.put(DiaSemana.DOMINGO, chkDomingo);
     }
 
     public void inicializarEdicion(Guardia guardia) {
         guardiaOriginal = guardia;
-        lblTitulo.setText("Editar guardia");
+        lblTitulo.setText("Modificar guardia");
         txtNombre.setText(guardia.obtenerNombre());
         txtDescripcion.setText(guardia.obtenerDescripcion());
-        txtHorario.setText(guardia.obtenerHorario());
-        btnDarDeBaja.setVisible(true);
-        btnDarDeBaja.setManaged(true);
+        for (DiaSemana dia : guardia.obtenerDias()) {
+            casillasPorDia.get(dia).setSelected(true);
+        }
+        txtHoraInicio.setText(guardia.obtenerHoraInicio().format(FORMATO_HORA_MOSTRADA));
+        txtHoraFin.setText(guardia.obtenerHoraFin().format(FORMATO_HORA_MOSTRADA));
     }
 
     /* Sección: acciones de los botones */
     @FXML
     private void guardarGuardia(ActionEvent evento) {
         limpiarErrores();
+        if (!validarFormatoDeHoras()) {
+            return;
+        }
         Guardia guardia = construirGuardiaDesdeFormulario();
         try {
             if (guardiaOriginal == null) {
@@ -98,35 +136,28 @@ public class GestionarGuardiaController implements Initializable {
     }
 
     @FXML
-    private void darDeBajaGuardia(ActionEvent evento) {
-        if (!confirmarBaja()) {
-            return;
-        }
-        try {
-            ResultadoBajaGuardia resultado =
-                    guardiaServicio.darDeBajaGuardia(guardiaOriginal.obtenerIdGuardia());
-            procesarResultadoDeBaja(resultado);
-        } catch (ConfirmacionTransaccionExcepcion excepcion) {
-            informarErrorAlConfirmar();
-        } catch (SQLException excepcion) {
-            informarErrorDeBaseDeDatos();
-        }
-    }
-
-    @FXML
     private void cancelarRegistro(ActionEvent evento) {
-        limpiarFormulario();
-        Utilidad.generarAlerta(obtenerTituloDeAlertas(), "Operación cancelada",
-                Alert.AlertType.INFORMATION);
+        // Al editar (FA01 de CU-17) solo se descartan los cambios, sin mensaje
+        if (guardiaOriginal == null) {
+            limpiarFormulario();
+            Utilidad.generarAlerta("Registro de guardia", "Operación cancelada",
+                    Alert.AlertType.INFORMATION);
+        }
         cerrarVentana();
     }
 
-    /* Sección: resultados del registro, la modificación y la baja */
+    /* Sección: resultados del registro y la modificación */
     private void procesarResultadoDeRegistro(ResultadoRegistroGuardia resultado,
-            Guardia guardia) {
+            Guardia guardia) throws SQLException {
         switch (resultado) {
             case CAMPOS_INCOMPLETOS:
                 resaltarCamposIncompletos(guardia);
+                break;
+            case HORARIO_INVALIDO:
+                marcarRangoDeHorasInvalido();
+                break;
+            case HORARIO_SIN_CLASES:
+                marcarHorarioSinClases(guardia);
                 break;
             case GUARDIA_DUPLICADA:
                 informarGuardiaDuplicada();
@@ -142,17 +173,20 @@ public class GestionarGuardiaController implements Initializable {
     }
 
     private void procesarResultadoDeModificacion(ResultadoModificacionGuardia resultado,
-            Guardia guardia) {
+            Guardia guardia) throws SQLException {
         switch (resultado) {
             case CAMPOS_INCOMPLETOS:
                 resaltarCamposIncompletos(guardia);
                 break;
+            case HORARIO_INVALIDO:
+                marcarRangoDeHorasInvalido();
+                break;
+            case HORARIO_SIN_CLASES:
+                marcarHorarioSinClases(guardia);
+                break;
             case SIN_CAMBIOS:
                 Utilidad.generarAlerta("Modificación de guardia",
                         "No se detectaron cambios para guardar", Alert.AlertType.INFORMATION);
-                break;
-            case GUARDIA_DUPLICADA:
-                informarGuardiaDuplicada();
                 break;
             case MODIFICADA:
                 Utilidad.generarAlerta("Modificación de guardia",
@@ -164,41 +198,11 @@ public class GestionarGuardiaController implements Initializable {
         }
     }
 
-    private void procesarResultadoDeBaja(ResultadoBajaGuardia resultado) {
-        switch (resultado) {
-            case DADA_DE_BAJA:
-                Utilidad.generarAlerta("Baja de guardia",
-                        "Guardia dada de baja con éxito", Alert.AlertType.INFORMATION);
-                break;
-            case GUARDIA_NO_DISPONIBLE:
-                Utilidad.generarAlerta("Guardia no disponible",
-                        "La guardia ya no está activa.", Alert.AlertType.WARNING);
-                break;
-            default:
-                break;
-        }
-        cerrarVentana();
-    }
-
-    private boolean confirmarBaja() {
-        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmacion.setTitle("Baja de guardia");
-        confirmacion.setHeaderText(null);
-        confirmacion.setContentText("¿Seguro que deseas dar de baja la guardia \"" +
-                guardiaOriginal.obtenerNombre() + "\"?");
-        Optional<ButtonType> respuesta = confirmacion.showAndWait();
-        return respuesta.isPresent() && respuesta.get() == ButtonType.OK;
-    }
-
     private void informarGuardiaDuplicada() {
         Utilidad.generarAlerta("Guardia duplicada",
                 "Ya existe una guardia con el mismo nombre y horario." +
                 "\nCorrige los datos e inténtalo nuevamente.",
                 Alert.AlertType.WARNING);
-    }
-
-    private String obtenerTituloDeAlertas() {
-        return guardiaOriginal == null ? "Registro de guardia" : "Modificación de guardia";
     }
 
     /* Sección: lectura y validación del formulario */
@@ -209,8 +213,52 @@ public class GestionarGuardiaController implements Initializable {
         }
         guardia.establecerNombre(txtNombre.getText());
         guardia.establecerDescripcion(txtDescripcion.getText());
-        guardia.establecerHorario(txtHorario.getText());
+        guardia.establecerDias(obtenerDiasSeleccionados());
+        guardia.establecerHoraInicio(convertirHora(txtHoraInicio.getText()));
+        guardia.establecerHoraFin(convertirHora(txtHoraFin.getText()));
         return guardia;
+    }
+
+    private List<DiaSemana> obtenerDiasSeleccionados() {
+        List<DiaSemana> diasSeleccionados = new ArrayList<>();
+        for (Map.Entry<DiaSemana, CheckBox> casilla : casillasPorDia.entrySet()) {
+            if (casilla.getValue().isSelected()) {
+                diasSeleccionados.add(casilla.getKey());
+            }
+        }
+        return diasSeleccionados;
+    }
+
+    /* Una hora vacía se deja en null para que el servicio la reporte como campo
+       obligatorio; el formato ya se revisó en validarFormatoDeHoras */
+    private LocalTime convertirHora(String texto) {
+        if (texto == null || texto.trim().isEmpty()) {
+            return null;
+        }
+        return LocalTime.parse(texto.trim(), FORMATO_HORA);
+    }
+
+    private boolean validarFormatoDeHoras() {
+        boolean inicioEsValido = verificarFormatoDeHora(txtHoraInicio);
+        boolean finEsValido = verificarFormatoDeHora(txtHoraFin);
+        if (!inicioEsValido || !finEsValido) {
+            lblErrorHorario.setText(MENSAJE_FORMATO_DE_HORA);
+        }
+        return inicioEsValido && finEsValido;
+    }
+
+    private boolean verificarFormatoDeHora(TextField campoHora) {
+        String texto = campoHora.getText();
+        if (texto == null || texto.trim().isEmpty()) {
+            return true;
+        }
+        try {
+            LocalTime.parse(texto.trim(), FORMATO_HORA);
+            return true;
+        } catch (DateTimeParseException excepcion) {
+            campoHora.setStyle(ESTILO_CAMPO_CON_ERROR);
+            return false;
+        }
     }
 
     private void resaltarCamposIncompletos(Guardia guardia) {
@@ -222,8 +270,41 @@ public class GestionarGuardiaController implements Initializable {
             marcarCampoConError(txtDescripcion, lblErrorDescripcion);
         }
         if (camposIncompletos.contains(CampoGuardia.HORARIO)) {
-            marcarCampoConError(txtHorario, lblErrorHorario);
+            resaltarHorarioIncompleto(guardia);
         }
+    }
+
+    private void resaltarHorarioIncompleto(Guardia guardia) {
+        boolean faltaInicio = guardia.obtenerHoraInicio() == null;
+        boolean faltaFin = guardia.obtenerHoraFin() == null;
+        if (faltaInicio) {
+            txtHoraInicio.setStyle(ESTILO_CAMPO_CON_ERROR);
+        }
+        if (faltaFin) {
+            txtHoraFin.setStyle(ESTILO_CAMPO_CON_ERROR);
+        }
+        boolean soloFaltanDias = !faltaInicio && !faltaFin;
+        lblErrorHorario.setText(soloFaltanDias ? "Selecciona al menos un día" :
+                MENSAJE_CAMPO_OBLIGATORIO);
+    }
+
+    /* Se resalta en el formulario como cualquier dato inválido del campo Horario, porque
+       la descripción del caso de uso no contempla un mensaje aparte para este caso */
+    private void marcarHorarioSinClases(Guardia guardia) throws SQLException {
+        List<String> diasSinClases = new ArrayList<>();
+        for (DiaSemana dia : guardiaServicio.obtenerDiasSinClases(guardia)) {
+            diasSinClases.add(Guardia.obtenerAbreviaturaDelDia(dia));
+        }
+        txtHoraInicio.setStyle(ESTILO_CAMPO_CON_ERROR);
+        txtHoraFin.setStyle(ESTILO_CAMPO_CON_ERROR);
+        lblErrorHorario.setText("No hay clases de estudiantes en ese horario: " +
+                String.join(", ", diasSinClases));
+    }
+
+    private void marcarRangoDeHorasInvalido() {
+        txtHoraInicio.setStyle(ESTILO_CAMPO_CON_ERROR);
+        txtHoraFin.setStyle(ESTILO_CAMPO_CON_ERROR);
+        lblErrorHorario.setText("La hora de fin debe ser mayor que la de inicio");
     }
 
     private void marcarCampoConError(TextInputControl campo, Label etiquetaError) {
@@ -234,7 +315,8 @@ public class GestionarGuardiaController implements Initializable {
     private void limpiarErrores() {
         txtNombre.setStyle("");
         txtDescripcion.setStyle("");
-        txtHorario.setStyle("");
+        txtHoraInicio.setStyle("");
+        txtHoraFin.setStyle("");
         lblErrorNombre.setText("");
         lblErrorDescripcion.setText("");
         lblErrorHorario.setText("");
@@ -244,7 +326,11 @@ public class GestionarGuardiaController implements Initializable {
         limpiarErrores();
         txtNombre.clear();
         txtDescripcion.clear();
-        txtHorario.clear();
+        for (CheckBox casilla : casillasPorDia.values()) {
+            casilla.setSelected(false);
+        }
+        txtHoraInicio.clear();
+        txtHoraFin.clear();
     }
 
     private void limitarLongitud(TextInputControl campo, int longitudMaxima) {

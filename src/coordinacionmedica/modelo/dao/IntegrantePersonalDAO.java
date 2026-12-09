@@ -29,8 +29,12 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
             "JOIN Usuarios usuario ON usuario.idUsuario = persona.idUsuario ";
     private static final String CONSULTA_EXISTE_CORREO =
             "SELECT 1 FROM Personal WHERE LOWER(correo) = LOWER(?)";
-    private static final String CONSULTA_EXISTE_CORREO_EN_OTRA_CUENTA =
-            "SELECT 1 FROM Personal WHERE LOWER(correo) = LOWER(?) AND idPersonal <> ?";
+    private static final String CONSULTA_EXISTE_CORREO_EN_OTRO_INTEGRANTE_ACTIVO =
+            "SELECT 1 FROM Personal personal " +
+            "JOIN Personas persona ON persona.idPersona = personal.idPersona " +
+            "JOIN Usuarios usuario ON usuario.idUsuario = persona.idUsuario " +
+            "WHERE LOWER(personal.correo) = LOWER(?) AND personal.idPersonal <> ? " +
+            "AND usuario.estaActivo = 1";
     private static final String CONSULTA_EXISTE_NOMBRE_USUARIO =
             "SELECT 1 FROM Usuarios WHERE LOWER(nombreUsuario) = LOWER(?)";
     private static final String CONSULTA_PERSONAL_ACTIVO =
@@ -94,11 +98,11 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
     }
 
     @Override
-    public boolean verificarSiExisteCorreoEnOtraCuenta(String correo, int idPersonal)
-            throws SQLException {
+    public boolean verificarSiExisteCorreoEnOtroIntegranteActivo(String correo,
+            int idPersonal) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement consulta = conexion.prepareStatement(
-                CONSULTA_EXISTE_CORREO_EN_OTRA_CUENTA)) {
+                CONSULTA_EXISTE_CORREO_EN_OTRO_INTEGRANTE_ACTIVO)) {
             consulta.setString(1, correo);
             consulta.setInt(2, idPersonal);
             try (ResultSet resultado = consulta.executeQuery()) {
