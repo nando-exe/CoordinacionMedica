@@ -55,6 +55,8 @@
       </VBox>
       <HBox alignment="CENTER_RIGHT" spacing="12.0">
          <children>
+            <Button mnemonicParsing="false" prefWidth="110.0" text="Descargar" />
+            <Button mnemonicParsing="false" prefWidth="110.0" text="Imprimir" />
             <Button cancelButton="true" mnemonicParsing="false" onAction="#cerrar" prefWidth="110.0" text="Cerrar" />
          </children>
       </HBox>
