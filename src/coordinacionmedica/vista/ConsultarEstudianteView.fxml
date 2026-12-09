@@ -48,13 +48,10 @@
                      <children>
                         <Label text="Gestión de Estudiantes">
                            <font>
-                              <Font name="System Bold" size="13.0" />
+                              <Font size="13.0" />
                            </font>
                         </Label>
-                        <Label text="Consultar estudiantes" textFill="#1a5fb4">
-                           <font>
-                              <Font name="System Bold" size="12.0" />
-                           </font>
+                        <Label text="Consultar estudiantes">
                            <VBox.margin>
                               <Insets left="15.0" />
                            </VBox.margin>
