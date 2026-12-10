@@ -52,6 +52,7 @@
          </columnResizePolicy>
       </TableView>
       <Separator layoutX="30.0" layoutY="560.0" prefWidth="760.0" />
+      <Button layoutX="290.0" layoutY="580.0" mnemonicParsing="false" onAction="#verVistaPrevia" prefHeight="32.0" prefWidth="120.0" text="Vista previa" />
       <Button layoutX="420.0" layoutY="580.0" mnemonicParsing="false" onAction="#reimprimirConstancia" prefHeight="32.0" prefWidth="120.0" text="Reimprimir" />
       <Button layoutX="550.0" layoutY="580.0" mnemonicParsing="false" onAction="#generarConstancias" prefHeight="32.0" prefWidth="120.0" text="Generar" />
       <Button cancelButton="true" layoutX="680.0" layoutY="580.0" mnemonicParsing="false" onAction="#cancelar" prefHeight="32.0" prefWidth="110.0" text="Cancelar" />

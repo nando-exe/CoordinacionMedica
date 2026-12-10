@@ -13,6 +13,7 @@
       <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
    </padding>
    <children>
+      <Label fx:id="lblAvisoValidacion" maxWidth="560.0" style="-fx-background-color: #FFF3CD; -fx-border-color: #FFEEBA; -fx-text-fill: #856404; -fx-padding: 8 12 8 12; -fx-font-weight: bold;" text="VISTA PREVIA — Pendiente de validar. Debes validarla en Validar constancias para descargarla o imprimirla." wrapText="true" />
       <VBox fx:id="pnlDocumento" alignment="TOP_CENTER" prefWidth="560.0" spacing="12.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #888888;">
          <padding>
             <Insets bottom="36.0" left="40.0" right="40.0" top="36.0" />
@@ -55,8 +56,7 @@
       </VBox>
       <HBox alignment="CENTER_RIGHT" spacing="12.0">
          <children>
-            <Button mnemonicParsing="false" prefWidth="110.0" text="Descargar" />
-            <Button mnemonicParsing="false" prefWidth="110.0" text="Imprimir" />
+            <Button fx:id="btnDescargar" mnemonicParsing="false" onAction="#descargar" prefWidth="110.0" text="Descargar" />
             <Button cancelButton="true" mnemonicParsing="false" onAction="#cerrar" prefWidth="110.0" text="Cerrar" />
          </children>
       </HBox>

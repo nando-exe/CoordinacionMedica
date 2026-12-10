@@ -152,11 +152,10 @@ CREATE TABLE Calificaciones(
 CREATE TABLE Constancias(
     idConstancia INT NOT NULL AUTO_INCREMENT,
     idInscripcion INT NOT NULL UNIQUE,
+    idEstudiante INT NOT NULL,
+    idCurso INT NOT NULL,
     folio VARCHAR(30) NOT NULL UNIQUE,
     fechaEmision DATE NOT NULL,
-    nombreCurso VARCHAR(100) NOT NULL DEFAULT '',
-    nombreEstudiante VARCHAR(150) NOT NULL DEFAULT '',
-    periodo VARCHAR(30) NOT NULL DEFAULT '',
     -- CU-15 genera la constancia pendiente y CU-18 la valida
     estado ENUM('PENDIENTE_DE_VALIDAR', 'VALIDADA') NOT NULL DEFAULT 'PENDIENTE_DE_VALIDAR',
     PRIMARY KEY(idConstancia)
@@ -210,7 +209,9 @@ ALTER TABLE Calificaciones
 ADD FOREIGN KEY (idResponsable) REFERENCES Usuarios(idUsuario);
 
 ALTER TABLE Constancias
-ADD FOREIGN KEY (idInscripcion) REFERENCES Inscripciones(idInscripcion);
+ADD FOREIGN KEY (idInscripcion) REFERENCES Inscripciones(idInscripcion),
+ADD FOREIGN KEY (idEstudiante) REFERENCES Estudiantes(idEstudiante),
+ADD FOREIGN KEY (idCurso) REFERENCES Cursos(idCurso);
 
 -- ---------------------------------------------------------------------
 -- Datos de prueba (contrasenia de todos: 12345)
@@ -600,13 +601,10 @@ INSERT INTO Guardias (nombre, descripcion, dias, horaInicio, horaFin, estaActiva
 -- Constancias de ejemplo (CU-15 y CU-18)
 -- Dos quedan pendientes de validar y una ya validada, que no debe salir en el listado
 -- ---------------------------------------------------------------------
-INSERT INTO Constancias (idInscripcion, folio, fechaEmision, nombreCurso, nombreEstudiante,
-        periodo, estado)
-    SELECT i.idInscripcion, CONCAT('CONS-', LPAD(i.idInscripcion, 4, '0')), '2026-11-20',
-        c.nombre, CONCAT_WS(' ', p.nombre, p.apellidoPaterno, p.apellidoMaterno), i.periodo,
+INSERT INTO Constancias (idInscripcion, idEstudiante, idCurso, folio, fechaEmision, estado)
+    SELECT i.idInscripcion, i.idEstudiante, i.idCurso,
+        CONCAT('CONS-', LPAD(i.idInscripcion, 4, '0')), '2026-11-20',
         IF(e.matricula = 'S24000003', 'VALIDADA', 'PENDIENTE_DE_VALIDAR')
     FROM Inscripciones i
-    JOIN Cursos c ON c.idCurso = i.idCurso
     JOIN Estudiantes e ON e.idEstudiante = i.idEstudiante
-    JOIN Personas p ON p.idPersona = e.idPersona
     WHERE e.matricula IN ('S24000001', 'S24000002', 'S24000003');

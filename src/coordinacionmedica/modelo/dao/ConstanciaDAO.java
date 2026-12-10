@@ -20,16 +20,13 @@ import java.util.List;
 public class ConstanciaDAO implements IConstanciaRepositorio {
 
     /* Sección: consultas SQL de constancias */
-    /* Si la constancia ya existe se muestran los nombres que se guardaron al generarla, para
-       que el documento no cambie aunque despues se corrijan los datos del estudiante */
     private static final String SELECCION_CONSTANCIA =
             "SELECT inscripcion.idInscripcion, inscripcion.periodo, " +
             "COALESCE(constancia.idConstancia, 0) AS idConstancia, constancia.folio, " +
             "constancia.fechaEmision, constancia.estado, estudiante.matricula, " +
-            "COALESCE(NULLIF(constancia.nombreEstudiante, ''), CONCAT_WS(' ', " +
-            "persona.nombre, persona.apellidoPaterno, persona.apellidoMaterno)) " +
+            "CONCAT_WS(' ', persona.nombre, persona.apellidoPaterno, persona.apellidoMaterno) " +
             "AS nombreEstudiante, " +
-            "COALESCE(NULLIF(constancia.nombreCurso, ''), curso.nombre) AS nombreCurso, " +
+            "curso.nombre AS nombreCurso, " +
             "curso.horario AS horarioCurso " +
             "FROM Inscripciones inscripcion " +
             "JOIN Estudiantes estudiante ON estudiante.idEstudiante = inscripcion.idEstudiante " +
@@ -46,8 +43,9 @@ public class ConstanciaDAO implements IConstanciaRepositorio {
     private static final String CONSULTA_CONSTANCIA_POR_ID =
             SELECCION_CONSTANCIA + "WHERE constancia.idConstancia = ?";
     private static final String INSERTAR_CONSTANCIA =
-            "INSERT INTO Constancias (idInscripcion, folio, fechaEmision, nombreCurso, " +
-            "nombreEstudiante, periodo, estado) VALUES (?, ?, ?, ?, ?, ?, ?)";
+            "INSERT INTO Constancias (idInscripcion, idEstudiante, idCurso, folio, fechaEmision, estado) " +
+            "SELECT i.idInscripcion, i.idEstudiante, i.idCurso, ?, ?, ? " +
+            "FROM Inscripciones i WHERE i.idInscripcion = ?";
 
     /* La condicion sobre el estado evita validar dos veces la misma constancia si dos
        sesiones la validan al mismo tiempo */
@@ -74,14 +72,11 @@ public class ConstanciaDAO implements IConstanciaRepositorio {
             conexion.setAutoCommit(false);
             try (PreparedStatement consulta = conexion.prepareStatement(INSERTAR_CONSTANCIA)) {
                 for (Constancia constancia : constancias) {
-                    consulta.setInt(1, constancia.obtenerIdInscripcion());
-                    consulta.setString(2, constancia.obtenerFolio());
-                    consulta.setDate(3, Date.valueOf(LocalDate.parse(
+                    consulta.setString(1, constancia.obtenerFolio());
+                    consulta.setDate(2, Date.valueOf(LocalDate.parse(
                             constancia.obtenerFechaEmision())));
-                    consulta.setString(4, constancia.obtenerNombreCurso());
-                    consulta.setString(5, constancia.obtenerNombreEstudiante());
-                    consulta.setString(6, constancia.obtenerPeriodo());
-                    consulta.setString(7, constancia.obtenerEstado().name());
+                    consulta.setString(3, constancia.obtenerEstado().name());
+                    consulta.setInt(4, constancia.obtenerIdInscripcion());
                     consulta.addBatch();
                 }
                 consulta.executeBatch();

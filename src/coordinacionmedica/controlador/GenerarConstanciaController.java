@@ -114,7 +114,8 @@ public class GenerarConstanciaController implements Initializable {
     }
 
     private void cargarEstudiantes(Curso curso) {
-        tblEstudiantes.getItems().clear();
+        estudiantesFiltrados = null;
+        tblEstudiantes.setItems(FXCollections.observableArrayList());
         txtBuscarEstudiante.clear();
         if (curso == null) {
             lblCursoSeleccionado.setText("Estudiantes inscritos");
@@ -168,6 +169,9 @@ public class GenerarConstanciaController implements Initializable {
         try {
             List<Constancia> generadas = constanciaServicio.generarConstancias(seleccionadas);
             informarGeneracion(generadas.size(), conConstancia);
+            if (generadas.size() == 1) {
+                abrirDocumento(generadas.get(0));
+            }
         } catch (SQLException excepcion) {
             Utilidad.generarAlerta("Error", "Error en la conexión de la base de datos. " +
                     "No se generó ninguna constancia, puedes intentarlo de nuevo.",
@@ -192,8 +196,8 @@ public class GenerarConstanciaController implements Initializable {
         StringBuilder mensaje = new StringBuilder();
         if (numeroGeneradas > 0) {
             mensaje.append("Constancia generada correctamente (").append(numeroGeneradas)
-                    .append("). Queda pendiente de validar; podrás descargarla o imprimirla ")
-                    .append("cuando se valide en Validar constancias.");
+                    .append("). Queda pendiente de validar; puedes ver la vista previa aquí mismo, ")
+                    .append("y deberás validarla en Validar constancias para descargarla o imprimirla.");
         }
         /* FA01: estudiantes que ya tenian constancia del curso */
         if (!conConstancia.isEmpty()) {
@@ -208,7 +212,20 @@ public class GenerarConstanciaController implements Initializable {
                 Alert.AlertType.INFORMATION);
     }
 
-    /* Sección: reimpresión de constancias (FA01) */
+    /* Sección: vista previa y reimpresión de constancias (FA01) */
+    @FXML
+    private void verVistaPrevia(ActionEvent evento) {
+        Constancia seleccionada = tblEstudiantes.getSelectionModel().getSelectedItem();
+        int numeroSeleccionados = tblEstudiantes.getSelectionModel().getSelectedItems().size();
+        if (seleccionada == null || numeroSeleccionados > 1) {
+            Utilidad.generarAlerta("Selecciona un estudiante",
+                    "Selecciona un solo estudiante para ver la vista previa de su constancia",
+                    Alert.AlertType.WARNING);
+            return;
+        }
+        abrirDocumento(seleccionada);
+    }
+
     @FXML
     private void reimprimirConstancia(ActionEvent evento) {
         Constancia seleccionada = tblEstudiantes.getSelectionModel().getSelectedItem();
@@ -239,8 +256,10 @@ public class GenerarConstanciaController implements Initializable {
             FXMLLoader cargador = Navegador.cargarVista("ConstanciaDocumentoView");
             ConstanciaDocumentoController controlador = cargador.getController();
             controlador.inicializarConstancia(constancia);
-            Navegador.mostrarVentana(cargador, "Constancia " + constancia.obtenerFolio(),
-                    tblEstudiantes);
+            String tituloVentana = (constancia.obtenerFolio() != null
+                    ? "Constancia " + constancia.obtenerFolio()
+                    : "Vista previa de constancia");
+            Navegador.mostrarVentana(cargador, tituloVentana, tblEstudiantes);
         } catch (IOException excepcion) {
             Utilidad.generarAlerta("Error", "No se pudo generar el documento de la constancia",
                     Alert.AlertType.ERROR);
