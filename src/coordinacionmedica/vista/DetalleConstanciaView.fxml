@@ -42,7 +42,7 @@
             <Label fx:id="lblEstado" style="-fx-border-color: #9e9e9e; -fx-padding: 1 6 1 6; -fx-font-size: 10px;" GridPane.columnIndex="1" GridPane.rowIndex="5" />
          </children>
       </GridPane>
-      <Label fx:id="lblMensajeValidada" managed="false" maxWidth="Infinity" style="-fx-background-color: #EEF7EE; -fx-border-color: #66A866; -fx-padding: 8;" text="Constancia validada con éxito. Ya puede descargarse o imprimirse." textFill="#2E6B2E" visible="false" />
+      <Label fx:id="lblMensajeValidada" managed="false" maxWidth="Infinity" style="-fx-background-color: #EEF7EE; -fx-border-color: #66A866; -fx-padding: 8;" text="Constancia validada con éxito." textFill="#2E6B2E" visible="false" />
       <Region VBox.vgrow="ALWAYS" />
       <HBox alignment="CENTER_RIGHT" spacing="12.0">
          <children>
