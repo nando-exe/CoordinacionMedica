@@ -21,11 +21,12 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
     private static final String SELECCION_PERSONAL =
             "SELECT personal.idPersonal, persona.nombre, persona.apellidoPaterno, " +
             "persona.apellidoMaterno, personal.correo, personal.rolPersonal, " +
-            "personal.especialidad, usuario.nombreUsuario, usuario.contrasenia, " +
+            "tutor.especialidad, usuario.nombreUsuario, usuario.contrasenia, " +
             "usuario.estaActivo, personal.credencialesEnviadas " +
             "FROM Personal personal " +
             "JOIN Personas persona ON persona.idPersona = personal.idPersona " +
-            "JOIN Usuarios usuario ON usuario.idUsuario = persona.idUsuario ";
+            "JOIN Usuarios usuario ON usuario.idUsuario = persona.idUsuario " +
+            "LEFT JOIN Tutores tutor ON tutor.idPersonal = personal.idPersonal ";
     private static final String CONSULTA_EXISTE_CORREO =
             "SELECT 1 FROM Personal WHERE LOWER(correo) = LOWER(?)";
     private static final String CONSULTA_EXISTE_CORREO_EN_OTRO_INTEGRANTE_ACTIVO =
@@ -55,8 +56,8 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
             "INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno) " +
             "VALUES (?, ?, ?, ?)";
     private static final String INSERTAR_PERSONAL =
-            "INSERT INTO Personal (idPersona, correo, rolPersonal, especialidad, " +
-            "credencialesEnviadas) VALUES (?, ?, ?, ?, ?)";
+            "INSERT INTO Personal (idPersona, correo, rolPersonal, credencialesEnviadas) " +
+            "VALUES (?, ?, ?, ?)";
     private static final String GUARDAR_TUTOR =
             "INSERT INTO Tutores (idPersonal, nombre, apellidoPaterno, apellidoMaterno, " +
             "especialidad) VALUES (?, ?, ?, ?, ?) " +
@@ -71,8 +72,7 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
             "UPDATE Personas SET nombre = ?, apellidoPaterno = ?, apellidoMaterno = ? " +
             "WHERE idPersona = (SELECT idPersona FROM Personal WHERE idPersonal = ?)";
     private static final String ACTUALIZAR_PERSONAL =
-            "UPDATE Personal SET correo = ?, rolPersonal = ?, especialidad = ? " +
-            "WHERE idPersonal = ?";
+            "UPDATE Personal SET correo = ?, rolPersonal = ? WHERE idPersonal = ?";
     private static final String ACTUALIZAR_ROL_DE_USUARIO =
             "UPDATE Usuarios SET rol = ? WHERE idUsuario = " +
             "(SELECT persona.idUsuario FROM Personas persona " +
@@ -261,8 +261,7 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
             consulta.setInt(1, idPersona);
             consulta.setString(2, personal.obtenerCorreo());
             consulta.setString(3, personal.obtenerRol().name());
-            consulta.setString(4, personal.obtenerEspecialidad());
-            consulta.setBoolean(5, personal.obtenerCredencialesEnviadas());
+            consulta.setBoolean(4, personal.obtenerCredencialesEnviadas());
             verificarUnaFilaAfectada(consulta.executeUpdate(), "No se pudo registrar el personal.");
             return obtenerIdGenerado(consulta);
         }
@@ -296,8 +295,7 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
         try (PreparedStatement consulta = conexion.prepareStatement(ACTUALIZAR_PERSONAL)) {
             consulta.setString(1, personal.obtenerCorreo());
             consulta.setString(2, personal.obtenerRol().name());
-            consulta.setString(3, personal.obtenerEspecialidad());
-            consulta.setInt(4, personal.obtenerIdPersonal());
+            consulta.setInt(3, personal.obtenerIdPersonal());
             verificarUnaFilaAfectada(consulta.executeUpdate(),
                     "No se actualizaron los datos del personal.");
         }

@@ -30,8 +30,6 @@ CREATE TABLE Personal(
     -- modificar a otro integrante (FA02 de CU-20 solo lo impide con integrantes activos)
     correo VARCHAR(100) NOT NULL,
     rolPersonal ENUM('COORDINADORA', 'ADMINISTRATIVO', 'TUTOR') NOT NULL,
-    especialidad VARCHAR(100),
-    numeroPersonal VARCHAR(20) UNIQUE,
     credencialesEnviadas TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY(idPersonal),
     INDEX idxPersonalCorreo (correo)
@@ -240,10 +238,10 @@ INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno) VALUE
     (4, 'Luis',  'Ramirez',   'Torres');
 
 -- [CAMBIO] Ahora requiere correo y rolPersonal
-INSERT INTO Personal (idPersona, correo, rolPersonal, especialidad, credencialesEnviadas) VALUES
-    (1, 'jperez@coordinacion.com',     'COORDINADORA',   NULL,        1),
-    (2, 'asanchez@coordinacion.com',   'ADMINISTRATIVO', NULL,        1),
-    (3, 'mhernandez@coordinacion.com', 'TUTOR',          'Pediatria', 1);
+INSERT INTO Personal (idPersona, correo, rolPersonal, credencialesEnviadas) VALUES
+    (1, 'jperez@coordinacion.com',     'COORDINADORA',   1),
+    (2, 'asanchez@coordinacion.com',   'ADMINISTRATIVO', 1),
+    (3, 'mhernandez@coordinacion.com', 'TUTOR',          1);
 
 -- [CAMBIO] El segundo tutor es el integrante del personal Maria Hernandez
 INSERT INTO Tutores (idPersonal, nombre, apellidoPaterno, apellidoMaterno, especialidad) VALUES
@@ -480,11 +478,11 @@ INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno)
     UNION ALL
     SELECT idUsuario, 'Claudia', 'Navarro', 'Rios' FROM Usuarios WHERE nombreUsuario = 'cnavarro';
 
-INSERT INTO Personal (idPersona, correo, rolPersonal, especialidad, credencialesEnviadas)
-    SELECT p.idPersona, 'crivera@coordinacion.com', 'ADMINISTRATIVO', NULL, 1
+INSERT INTO Personal (idPersona, correo, rolPersonal, credencialesEnviadas)
+    SELECT p.idPersona, 'crivera@coordinacion.com', 'ADMINISTRATIVO', 1
     FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'crivera'
     UNION ALL
-    SELECT p.idPersona, 'dortiz@coordinacion.com', 'TUTOR', 'Medicina Familiar', 1
+    SELECT p.idPersona, 'dortiz@coordinacion.com', 'TUTOR', 1
     FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'dortiz';
 
 INSERT INTO Tutores (idPersonal, nombre, apellidoPaterno, apellidoMaterno, especialidad)
