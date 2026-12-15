@@ -26,8 +26,6 @@ public class ConstanciaServicioTest {
     private Constancia pendiente;
     private Constancia validada;
 
-    /* Sección: preparación de cada prueba */
-    // Cada prueba empieza con tres inscritos: sin constancia, pendiente y validada
     @Before
     public void prepararPrueba() {
         constanciaRepositorio = new ConstanciaRepositorioFalso();
@@ -38,8 +36,6 @@ public class ConstanciaServicioTest {
                 EstadoValidacionConstancia.VALIDADA);
         constanciaServicio = new ConstanciaServicio(constanciaRepositorio);
     }
-
-    /* Sección: CU-15 Generar constancias */
 
     @Test
     public void obtenerConstanciasDelCursoRegresaATodosLosInscritos() throws SQLException {
@@ -101,8 +97,6 @@ public class ConstanciaServicioTest {
     public void generarFolioUsaElIdentificadorDeLaInscripcion() {
         assertEquals("CONS-0042", constanciaServicio.generarFolio(42));
     }
-
-    /* Sección: CU-18 Validar constancia */
 
     @Test
     public void obtenerConstanciasPendientesSoloRegresaLasPendientes() throws SQLException {

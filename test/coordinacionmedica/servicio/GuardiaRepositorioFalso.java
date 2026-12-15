@@ -1,6 +1,7 @@
 package coordinacionmedica.servicio;
 
 import coordinacionmedica.servicio.interfaz.IGuardiaRepositorio;
+import coordinacionmedica.servicio.entidad.BloqueHorario;
 import coordinacionmedica.servicio.entidad.Guardia;
 import coordinacionmedica.servicio.entidad.Horario;
 import coordinacionmedica.servicio.entidad.enumeracion.DiaSemana;
@@ -18,11 +19,15 @@ public class GuardiaRepositorioFalso implements IGuardiaRepositorio {
     private final List<Horario> clasesActivas = new ArrayList<>();
     private int ultimoIdGuardia = 0;
     private boolean debeFallarLaConexion = false;
+    private boolean otraSesionDaDeBajaPrimero = false;
     private int numeroDeEscrituras = 0;
 
-    /* Sección: control del repositorio falso desde las pruebas */
     public void establecerDebeFallarLaConexion(boolean debeFallarLaConexion) {
         this.debeFallarLaConexion = debeFallarLaConexion;
+    }
+
+    public void establecerOtraSesionDaDeBajaPrimero(boolean otraSesionDaDeBajaPrimero) {
+        this.otraSesionDaDeBajaPrimero = otraSesionDaDeBajaPrimero;
     }
 
     public void agregarClase(DiaSemana dia, LocalTime horaEntrada, LocalTime horaSalida) {
@@ -42,7 +47,6 @@ public class GuardiaRepositorioFalso implements IGuardiaRepositorio {
         return null;
     }
 
-    /* Sección: implementación en memoria del repositorio */
     @Override
     public boolean verificarSiExisteGuardiaActiva(String nombre, List<DiaSemana> dias,
             LocalTime horaInicio, LocalTime horaFin) throws SQLException {
@@ -71,6 +75,27 @@ public class GuardiaRepositorioFalso implements IGuardiaRepositorio {
             }
         }
         return false;
+    }
+
+    @Override
+    public List<BloqueHorario> obtenerBloquesDeClases() throws SQLException {
+        lanzarErrorSiDebeFallar();
+        List<BloqueHorario> bloques = new ArrayList<>();
+        List<Horario> clasesPendientes = new ArrayList<>(clasesActivas);
+        while (!clasesPendientes.isEmpty()) {
+            Horario primera = clasesPendientes.get(0);
+            List<DiaSemana> dias = new ArrayList<>();
+            for (Horario clase : new ArrayList<>(clasesPendientes)) {
+                if (clase.obtenerHoraEntrada().equals(primera.obtenerHoraEntrada()) &&
+                        clase.obtenerHoraSalida().equals(primera.obtenerHoraSalida())) {
+                    dias.add(clase.obtenerDiaDeLaSemana());
+                    clasesPendientes.remove(clase);
+                }
+            }
+            bloques.add(new BloqueHorario(dias, primera.obtenerHoraEntrada(),
+                    primera.obtenerHoraSalida()));
+        }
+        return bloques;
     }
 
     @Override
@@ -116,10 +141,18 @@ public class GuardiaRepositorioFalso implements IGuardiaRepositorio {
     }
 
     @Override
-    public void darDeBajaGuardia(int idGuardia) throws SQLException {
+    public boolean darDeBajaGuardia(int idGuardia) throws SQLException {
         lanzarErrorSiDebeFallar();
-        obtenerGuardiaAlmacenada(idGuardia).establecerEstaActiva(false);
+        Guardia guardiaAlmacenada = obtenerGuardiaAlmacenada(idGuardia);
+        if (guardiaAlmacenada != null && otraSesionDaDeBajaPrimero) {
+            guardiaAlmacenada.establecerEstaActiva(false);
+        }
+        if (guardiaAlmacenada == null || !guardiaAlmacenada.obtenerEstaActiva()) {
+            return false;
+        }
+        guardiaAlmacenada.establecerEstaActiva(false);
         numeroDeEscrituras++;
+        return true;
     }
 
     private void lanzarErrorSiDebeFallar() throws SQLException {

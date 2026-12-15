@@ -3,6 +3,7 @@ package coordinacionmedica.modelo.dao;
 import coordinacionmedica.modelo.ConexionBD;
 import coordinacionmedica.servicio.excepcion.ConfirmacionTransaccionExcepcion;
 import coordinacionmedica.servicio.interfaz.IGuardiaRepositorio;
+import coordinacionmedica.servicio.entidad.BloqueHorario;
 import coordinacionmedica.servicio.entidad.Guardia;
 import coordinacionmedica.servicio.entidad.enumeracion.DiaSemana;
 import java.sql.Connection;
@@ -20,7 +21,6 @@ import java.util.List;
  */
 public class GuardiaDAO implements IGuardiaRepositorio {
 
-    /* Sección: consultas SQL de guardias */
     private static final String CONSULTA_EXISTE_GUARDIA_ACTIVA =
             "SELECT 1 FROM Guardias WHERE estaActiva = 1 AND LOWER(nombre) = LOWER(?) " +
             "AND dias = ? AND horaInicio = ? AND horaFin = ?";
@@ -31,6 +31,12 @@ public class GuardiaDAO implements IGuardiaRepositorio {
             "JOIN Asignaciones a ON a.idAsignacion = h.idAsignacion " +
             "WHERE a.estatus = 'ACTIVA' AND h.diaDeLaSemana = ? " +
             "AND h.horaEntrada <= ? AND h.horaSalida >= ? LIMIT 1";
+    private static final String CONSULTA_BLOQUES_DE_CLASES =
+            "SELECT h.horaEntrada, h.horaSalida, h.diaDeLaSemana FROM Horarios h " +
+            "JOIN Asignaciones a ON a.idAsignacion = h.idAsignacion " +
+            "WHERE a.estatus = 'ACTIVA' " +
+            "GROUP BY h.horaEntrada, h.horaSalida, h.diaDeLaSemana " +
+            "ORDER BY h.horaEntrada, h.horaSalida";
     private static final String CONSULTA_GUARDIAS_ACTIVAS =
             "SELECT idGuardia, nombre, descripcion, dias, horaInicio, horaFin, estaActiva " +
             "FROM Guardias WHERE estaActiva = 1 ORDER BY nombre, horaInicio";
@@ -39,11 +45,10 @@ public class GuardiaDAO implements IGuardiaRepositorio {
             "estaActiva) VALUES (?, ?, ?, ?, ?, 1)";
     private static final String ACTUALIZAR_GUARDIA =
             "UPDATE Guardias SET nombre = ?, descripcion = ?, dias = ?, horaInicio = ?, " +
-            "horaFin = ? WHERE idGuardia = ?";
+            "horaFin = ? WHERE idGuardia = ? AND estaActiva = 1";
     private static final String DAR_DE_BAJA_GUARDIA =
-            "UPDATE Guardias SET estaActiva = 0 WHERE idGuardia = ?";
+            "UPDATE Guardias SET estaActiva = 0 WHERE idGuardia = ? AND estaActiva = 1";
 
-    /* Sección: validaciones del catálogo de guardias */
     @Override
     public boolean verificarSiExisteGuardiaActiva(String nombre, List<DiaSemana> dias,
             LocalTime horaInicio, LocalTime horaFin) throws SQLException {
@@ -73,6 +78,39 @@ public class GuardiaDAO implements IGuardiaRepositorio {
     }
 
     @Override
+    public List<BloqueHorario> obtenerBloquesDeClases() throws SQLException {
+        List<BloqueHorario> bloques = new ArrayList<>();
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                PreparedStatement consulta = conexion.prepareStatement(
+                CONSULTA_BLOQUES_DE_CLASES);
+                ResultSet resultado = consulta.executeQuery()) {
+            List<DiaSemana> dias = new ArrayList<>();
+            LocalTime horaInicio = null;
+            LocalTime horaFin = null;
+            while (resultado.next()) {
+                LocalTime entrada = resultado.getTime("horaEntrada").toLocalTime();
+                LocalTime salida = resultado.getTime("horaSalida").toLocalTime();
+                if (!entrada.equals(horaInicio) || !salida.equals(horaFin)) {
+                    agregarBloque(bloques, dias, horaInicio, horaFin);
+                    dias = new ArrayList<>();
+                    horaInicio = entrada;
+                    horaFin = salida;
+                }
+                dias.add(DiaSemana.valueOf(resultado.getString("diaDeLaSemana")));
+            }
+            agregarBloque(bloques, dias, horaInicio, horaFin);
+        }
+        return bloques;
+    }
+
+    private void agregarBloque(List<BloqueHorario> bloques, List<DiaSemana> dias,
+            LocalTime horaInicio, LocalTime horaFin) {
+        if (!dias.isEmpty()) {
+            bloques.add(new BloqueHorario(dias, horaInicio, horaFin));
+        }
+    }
+
+    @Override
     public boolean verificarSiHayClasesEnHorario(DiaSemana dia, LocalTime horaInicio,
             LocalTime horaFin) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -87,7 +125,6 @@ public class GuardiaDAO implements IGuardiaRepositorio {
         }
     }
 
-    /* Sección: consulta del catálogo de guardias */
     @Override
     public List<Guardia> obtenerGuardiasActivas() throws SQLException {
         List<Guardia> guardiasActivas = new ArrayList<>();
@@ -102,7 +139,6 @@ public class GuardiaDAO implements IGuardiaRepositorio {
         return guardiasActivas;
     }
 
-    /* Sección: registro, modificación y baja de guardias */
     @Override
     public void guardarGuardia(Guardia guardia) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion()) {
@@ -112,7 +148,8 @@ public class GuardiaDAO implements IGuardiaRepositorio {
                 consulta.setString(1, guardia.obtenerNombre());
                 consulta.setString(2, guardia.obtenerDescripcion());
                 asignarHorario(consulta, guardia, 3);
-                consulta.executeUpdate();
+                verificarUnaFilaAfectada(consulta.executeUpdate(),
+                        "No se pudo registrar la guardia.");
                 int idGuardia = obtenerIdGenerado(consulta);
                 confirmarTransaccion(conexion);
                 guardia.establecerIdGuardia(idGuardia);
@@ -135,7 +172,8 @@ public class GuardiaDAO implements IGuardiaRepositorio {
                 consulta.setString(2, guardia.obtenerDescripcion());
                 asignarHorario(consulta, guardia, 3);
                 consulta.setInt(6, guardia.obtenerIdGuardia());
-                consulta.executeUpdate();
+                verificarUnaFilaAfectada(consulta.executeUpdate(),
+                        "La guardia ya no está activa; no se actualizó.");
                 confirmarTransaccion(conexion);
             } catch (ConfirmacionTransaccionExcepcion excepcion) {
                 throw excepcion;
@@ -147,13 +185,14 @@ public class GuardiaDAO implements IGuardiaRepositorio {
     }
 
     @Override
-    public void darDeBajaGuardia(int idGuardia) throws SQLException {
+    public boolean darDeBajaGuardia(int idGuardia) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion()) {
             conexion.setAutoCommit(false);
             try (PreparedStatement consulta = conexion.prepareStatement(DAR_DE_BAJA_GUARDIA)) {
                 consulta.setInt(1, idGuardia);
-                consulta.executeUpdate();
+                int filasAfectadas = consulta.executeUpdate();
                 confirmarTransaccion(conexion);
+                return filasAfectadas == 1;
             } catch (ConfirmacionTransaccionExcepcion excepcion) {
                 throw excepcion;
             } catch (SQLException excepcion) {
@@ -163,7 +202,13 @@ public class GuardiaDAO implements IGuardiaRepositorio {
         }
     }
 
-    /* Sección: confirmación de la transacción y conversión de filas a entidades */
+    private void verificarUnaFilaAfectada(int filasAfectadas, String mensaje)
+            throws SQLException {
+        if (filasAfectadas != 1) {
+            throw new SQLException(mensaje);
+        }
+    }
+
     private void confirmarTransaccion(Connection conexion) throws SQLException {
         try {
             conexion.commit();
@@ -195,7 +240,6 @@ public class GuardiaDAO implements IGuardiaRepositorio {
                 resultado.getTime("horaFin").toLocalTime(), resultado.getBoolean("estaActiva"));
     }
 
-    /* Sección: conversión de los días de la guardia */
     private void asignarHorario(PreparedStatement consulta, Guardia guardia, int posicion)
             throws SQLException {
         consulta.setString(posicion, convertirDiasATexto(guardia.obtenerDias()));
@@ -203,8 +247,6 @@ public class GuardiaDAO implements IGuardiaRepositorio {
         consulta.setTime(posicion + 2, Time.valueOf(guardia.obtenerHoraFin()));
     }
 
-    /* Los días se guardan como "LUNES,MIERCOLES" con los mismos nombres del ENUM de
-       Horarios para poder compararlos directamente con el horario de clases */
     private String convertirDiasATexto(List<DiaSemana> dias) {
         List<String> nombres = new ArrayList<>();
         for (DiaSemana dia : dias) {
@@ -215,6 +257,9 @@ public class GuardiaDAO implements IGuardiaRepositorio {
 
     private List<DiaSemana> convertirTextoADias(String texto) {
         List<DiaSemana> dias = new ArrayList<>();
+        if (texto == null || texto.isEmpty()) {
+            return dias;
+        }
         for (String nombre : texto.split(",")) {
             dias.add(DiaSemana.valueOf(nombre.trim()));
         }

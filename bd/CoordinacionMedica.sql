@@ -26,12 +26,15 @@ CREATE TABLE Personas(
 CREATE TABLE Personal(
     idPersonal INT NOT NULL AUTO_INCREMENT,
     idPersona INT NOT NULL UNIQUE,
-    correo VARCHAR(100) NOT NULL UNIQUE,
+    -- Sin UNIQUE: el correo de una cuenta dada de baja se puede volver a usar al
+    -- modificar a otro integrante (FA02 de CU-20 solo lo impide con integrantes activos)
+    correo VARCHAR(100) NOT NULL,
     rolPersonal ENUM('COORDINADORA', 'ADMINISTRATIVO', 'TUTOR') NOT NULL,
     especialidad VARCHAR(100),
     numeroPersonal VARCHAR(20) UNIQUE,
     credencialesEnviadas TINYINT(1) NOT NULL DEFAULT 0,
-    PRIMARY KEY(idPersonal)
+    PRIMARY KEY(idPersonal),
+    INDEX idxPersonalCorreo (correo)
 );
 
 CREATE TABLE Estudiantes(
@@ -111,13 +114,21 @@ CREATE TABLE Guardias(
     idGuardia INT NOT NULL AUTO_INCREMENT,
     nombre VARCHAR(80) NOT NULL,
     descripcion VARCHAR(255) NOT NULL,
-    dias VARCHAR(70) NOT NULL,
+    -- SET solo acepta los mismos dias que Horarios.diaDeLaSemana
+    dias SET('LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO')
+        NOT NULL,
     horaInicio TIME NOT NULL,
     horaFin TIME NOT NULL,
     estaActiva TINYINT(1) NOT NULL DEFAULT 1,
+    -- Solo tiene valor si la guardia esta activa, asi el UNIQUE impide dos guardias
+    -- activas con el mismo nombre y horario (FA02 de CU-16) sin bloquear las inactivas
+    claveGuardiaActiva VARCHAR(200) GENERATED ALWAYS AS (
+        CASE WHEN estaActiva = 1
+            THEN CONCAT(LOWER(nombre), '|', dias, '|', horaInicio, '|', horaFin)
+        END) VIRTUAL,
     PRIMARY KEY(idGuardia),
-    INDEX idxGuardiasNombreHorario (nombre, dias, horaInicio, horaFin),
-    CHECK (horaFin > horaInicio)
+    CONSTRAINT uqGuardiasActivas UNIQUE (claveGuardiaActiva),
+    CONSTRAINT chkGuardiasHoras CHECK (horaFin > horaInicio)
 );
 
 CREATE TABLE Cursos(
@@ -451,10 +462,73 @@ INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
     UNION ALL
     SELECT a.idAsignacion, 'VIERNES', '10:30', '10:31' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000108';
 
+-- Personal activo para mostrar CU-20 (Modificar/Dar de baja personal).
+-- Carlos Rivera se puede editar y dar de baja; Daniel Ortiz es Tutor con dos
+-- estudiantes activos, para mostrar FA06 (asignaciones activas). Contrasenia: 12345
+INSERT INTO Usuarios (nombreUsuario, contrasenia, rol, estaActivo) VALUES
+    ('crivera', SHA2('12345', 256), 'PERSONAL', 1),
+    ('dortiz', SHA2('12345', 256), 'PERSONAL', 1),
+    ('imartinez', SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('cnavarro', SHA2('12345', 256), 'ESTUDIANTE', 1);
+
+INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno)
+    SELECT idUsuario, 'Carlos', 'Rivera', 'Lopez' FROM Usuarios WHERE nombreUsuario = 'crivera'
+    UNION ALL
+    SELECT idUsuario, 'Daniel', 'Ortiz', 'Rojas' FROM Usuarios WHERE nombreUsuario = 'dortiz'
+    UNION ALL
+    SELECT idUsuario, 'Ivan', 'Martinez', 'Luna' FROM Usuarios WHERE nombreUsuario = 'imartinez'
+    UNION ALL
+    SELECT idUsuario, 'Claudia', 'Navarro', 'Rios' FROM Usuarios WHERE nombreUsuario = 'cnavarro';
+
+INSERT INTO Personal (idPersona, correo, rolPersonal, especialidad, credencialesEnviadas)
+    SELECT p.idPersona, 'crivera@coordinacion.com', 'ADMINISTRATIVO', NULL, 1
+    FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'crivera'
+    UNION ALL
+    SELECT p.idPersona, 'dortiz@coordinacion.com', 'TUTOR', 'Medicina Familiar', 1
+    FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'dortiz';
+
+INSERT INTO Tutores (idPersonal, nombre, apellidoPaterno, apellidoMaterno, especialidad)
+    SELECT pl.idPersonal, 'Daniel', 'Ortiz', 'Rojas', 'Medicina Familiar'
+    FROM Personal pl JOIN Personas p ON p.idPersona = pl.idPersona
+    JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'dortiz';
+
+INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNacimiento, sexo, telefono)
+    SELECT p.idPersona, t.idTutor, 'S24000301', 1, '1999-03-21', 'MASCULINO', '2283100001'
+    FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario
+    JOIN Tutores t ON t.nombre = 'Daniel' AND t.apellidoPaterno = 'Ortiz'
+    WHERE u.nombreUsuario = 'imartinez'
+    UNION ALL
+    SELECT p.idPersona, t.idTutor, 'S24000302', 1, '1999-10-02', 'FEMENINO', '2283100002'
+    FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario
+    JOIN Tutores t ON t.nombre = 'Daniel' AND t.apellidoPaterno = 'Ortiz'
+    WHERE u.nombreUsuario = 'cnavarro';
+
 -- Asignacion y horario (lunes a viernes de 09:00 a 13:00) para los estudiantes que aun no tienen
 INSERT INTO Asignaciones (idEstudiante, fechaInicio, fechaFin)
     SELECT e.idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes e
     WHERE NOT EXISTS (SELECT 1 FROM Asignaciones a WHERE a.idEstudiante = e.idEstudiante);
+
+-- Horarios mas largos y variados para elegir al registrar guardias (CU-16 y CU-17).
+-- Son de estudiantes que no se usan en las pruebas de asistencia, asi que esas
+-- pruebas no cambian; los demas reciben lunes a viernes de 09:00 a 13:00 abajo.
+INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
+    SELECT a.idAsignacion, 'LUNES', '14:00', '18:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S23000008'
+    UNION ALL
+    SELECT a.idAsignacion, 'MIERCOLES', '14:00', '18:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S23000008'
+    UNION ALL
+    SELECT a.idAsignacion, 'VIERNES', '14:00', '18:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S23000008'
+    UNION ALL
+    SELECT a.idAsignacion, 'LUNES', '14:00', '18:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S23000015'
+    UNION ALL
+    SELECT a.idAsignacion, 'MIERCOLES', '14:00', '18:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S23000015'
+    UNION ALL
+    SELECT a.idAsignacion, 'VIERNES', '14:00', '18:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S23000015'
+    UNION ALL
+    SELECT a.idAsignacion, 'MARTES', '08:00', '12:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000030'
+    UNION ALL
+    SELECT a.idAsignacion, 'JUEVES', '08:00', '12:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000030'
+    UNION ALL
+    SELECT a.idAsignacion, 'SABADO', '08:00', '14:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S22000004';
 
 INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
     SELECT a.idAsignacion, d.dia, '09:00', '13:00'
@@ -590,11 +664,11 @@ INSERT INTO Guardias (nombre, descripcion, dias, horaInicio, horaFin, estaActiva
     ('Guardia de urgencias', 'Atencion en el area de urgencias adultos',
         'LUNES,MARTES,MIERCOLES,JUEVES,VIERNES', '09:00', '13:00', 1),
     ('Guardia de hospitalizacion', 'Cobertura de pacientes hospitalizados',
-        'LUNES,MIERCOLES,VIERNES', '10:00', '12:00', 1),
+        'LUNES,MIERCOLES,VIERNES', '14:00', '18:00', 1),
     ('Guardia de pediatria', 'Apoyo en urgencias pediatricas',
-        'MARTES,JUEVES', '09:00', '11:00', 1),
+        'MARTES,JUEVES', '08:00', '12:00', 1),
     ('Guardia anterior (inactiva)', 'Guardia dada de baja, solo para pruebas',
-        'VIERNES', '11:00', '13:00', 0);
+        'SABADO', '08:00', '14:00', 0);
 
 -- ---------------------------------------------------------------------
 -- Constancias de ejemplo (CU-15 y CU-18)

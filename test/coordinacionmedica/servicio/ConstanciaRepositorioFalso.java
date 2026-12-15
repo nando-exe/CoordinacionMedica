@@ -18,7 +18,6 @@ public class ConstanciaRepositorioFalso implements IConstanciaRepositorio {
     private int numeroDeRegistros = 0;
     private boolean debeFallarLaConexion = false;
 
-    /* Sección: control del repositorio falso desde las pruebas */
     public Constancia agregarInscripcion(int idInscripcion, EstadoValidacionConstancia estado) {
         Constancia constancia = new Constancia();
         constancia.establecerIdInscripcion(idInscripcion);
@@ -49,7 +48,6 @@ public class ConstanciaRepositorioFalso implements IConstanciaRepositorio {
         return numeroDeRegistros;
     }
 
-    /* Sección: implementación en memoria del repositorio */
     @Override
     public List<Constancia> consultarConstanciasDelCurso(int idCurso) throws SQLException {
         lanzarErrorSiDebeFallar();

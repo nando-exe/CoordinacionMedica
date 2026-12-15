@@ -1,5 +1,6 @@
 package coordinacionmedica.servicio.interfaz;
 
+import coordinacionmedica.servicio.entidad.BloqueHorario;
 import coordinacionmedica.servicio.entidad.Guardia;
 import coordinacionmedica.servicio.entidad.enumeracion.DiaSemana;
 import java.sql.SQLException;
@@ -11,7 +12,6 @@ import java.util.List;
  */
 public interface IGuardiaRepositorio {
 
-    /* Sección: validaciones del catálogo de guardias */
     public boolean verificarSiExisteGuardiaActiva(String nombre, List<DiaSemana> dias,
             LocalTime horaInicio, LocalTime horaFin) throws SQLException;
 
@@ -20,12 +20,13 @@ public interface IGuardiaRepositorio {
     public boolean verificarSiHayClasesEnHorario(DiaSemana dia, LocalTime horaInicio,
             LocalTime horaFin) throws SQLException;
 
-    /* Sección: consulta, registro, modificación y baja de guardias */
+    public List<BloqueHorario> obtenerBloquesDeClases() throws SQLException;
+
     public List<Guardia> obtenerGuardiasActivas() throws SQLException;
 
     public void guardarGuardia(Guardia guardia) throws SQLException;
 
     public void actualizarGuardia(Guardia guardia) throws SQLException;
 
-    public void darDeBajaGuardia(int idGuardia) throws SQLException;
+    public boolean darDeBajaGuardia(int idGuardia) throws SQLException;
 }

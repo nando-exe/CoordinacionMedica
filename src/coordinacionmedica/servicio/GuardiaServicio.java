@@ -1,6 +1,7 @@
 package coordinacionmedica.servicio;
 
 import coordinacionmedica.servicio.interfaz.IGuardiaRepositorio;
+import coordinacionmedica.servicio.entidad.BloqueHorario;
 import coordinacionmedica.servicio.entidad.Guardia;
 import coordinacionmedica.servicio.entidad.enumeracion.CampoGuardia;
 import coordinacionmedica.servicio.entidad.enumeracion.DiaSemana;
@@ -22,7 +23,6 @@ public class GuardiaServicio {
         this.guardiaRepositorio = guardiaRepositorio;
     }
 
-    /* Sección: registro de guardias */
     public List<CampoGuardia> obtenerCamposIncompletos(Guardia guardia) {
         List<CampoGuardia> camposIncompletos = new ArrayList<>();
         if (verificarSiEstaVacio(guardia.obtenerNombre())) {
@@ -60,7 +60,6 @@ public class GuardiaServicio {
         return ResultadoRegistroGuardia.REGISTRADA;
     }
 
-    /* Sección: consulta, modificación y baja de guardias */
     public List<Guardia> obtenerGuardiasActivas() throws SQLException {
         return guardiaRepositorio.obtenerGuardiasActivas();
     }
@@ -89,15 +88,16 @@ public class GuardiaServicio {
         if (!guardiaRepositorio.verificarSiGuardiaEstaActiva(idGuardia)) {
             return ResultadoBajaGuardia.GUARDIA_NO_DISPONIBLE;
         }
-        guardiaRepositorio.darDeBajaGuardia(idGuardia);
+        if (!guardiaRepositorio.darDeBajaGuardia(idGuardia)) {
+            return ResultadoBajaGuardia.GUARDIA_NO_DISPONIBLE;
+        }
         return ResultadoBajaGuardia.DADA_DE_BAJA;
     }
 
-    /* Sección: coincidencia con el horario de clases de los estudiantes */
-    /* No puede haber guardia donde no hay clases: cada día elegido debe quedar dentro del
-       horario de clases de al menos un estudiante con asignación activa. Es parte de la
-       validación del campo Horario, por eso se atiende con el flujo de campos incompletos
-       (FA03 de CU-16 y FA02 de CU-17) */
+    public List<BloqueHorario> obtenerBloquesDeClases() throws SQLException {
+        return guardiaRepositorio.obtenerBloquesDeClases();
+    }
+
     public List<DiaSemana> obtenerDiasSinClases(Guardia guardia) throws SQLException {
         List<DiaSemana> diasSinClases = new ArrayList<>();
         for (DiaSemana dia : guardia.obtenerDias()) {
@@ -110,7 +110,6 @@ public class GuardiaServicio {
         return diasSinClases;
     }
 
-    /* Sección: validaciones auxiliares */
     private boolean verificarSiRangoDeHorasEsValido(Guardia guardia) {
         return guardia.obtenerHoraFin().isAfter(guardia.obtenerHoraInicio());
     }
@@ -127,8 +126,6 @@ public class GuardiaServicio {
         return texto == null || texto.trim().isEmpty();
     }
 
-    /* Se recortan los espacios antes de comparar para que "Urgencias " y "Urgencias"
-       cuenten como la misma guardia */
     private void eliminarEspaciosSobrantes(Guardia guardia) {
         guardia.establecerNombre(guardia.obtenerNombre().trim());
         guardia.establecerDescripcion(guardia.obtenerDescripcion().trim());

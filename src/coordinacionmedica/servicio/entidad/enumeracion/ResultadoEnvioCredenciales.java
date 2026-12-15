@@ -5,4 +5,4 @@ package coordinacionmedica.servicio.entidad.enumeracion;
  */
 public enum ResultadoEnvioCredenciales {
     ENVIADAS, ENVIO_FALLIDO
-        }
+}

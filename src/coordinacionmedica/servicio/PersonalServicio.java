@@ -13,9 +13,9 @@ import coordinacionmedica.servicio.entidad.enumeracion.ResultadoModificacionPers
 import coordinacionmedica.servicio.entidad.enumeracion.ResultadoRegistroPersonal;
 import coordinacionmedica.servicio.entidad.enumeracion.RolPersonal;
 import coordinacionmedica.utilidad.Cifrador;
+import coordinacionmedica.utilidad.GeneradorNombreUsuario;
 import java.security.SecureRandom;
 import java.sql.SQLException;
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -26,6 +26,7 @@ import java.util.regex.Pattern;
  */
 public class PersonalServicio {
 
+    private static final Pattern PATRON_NOMBRE = Pattern.compile("^\\p{L}+( \\p{L}+)*$");
     private static final Pattern PATRON_CORREO =
             Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
     private static final String CARACTERES_CONTRASENA =
@@ -50,7 +51,6 @@ public class PersonalServicio {
         this.personalSesionRepositorio = null;
     }
 
-    /* Sección: consulta del personal en sesión */
     public Optional<Personal> obtenerPorIdPersona(int idPersona) throws SQLException {
         if (personalSesionRepositorio == null) {
             throw new IllegalStateException("Repositorio de sesion de personal no configurado");
@@ -58,7 +58,6 @@ public class PersonalServicio {
         return personalSesionRepositorio.obtenerPorIdPersona(idPersona);
     }
 
-    /* Sección: registro de personal */
     public List<CampoPersonal> obtenerCamposIncompletos(IntegrantePersonal personal) {
         List<CampoPersonal> camposIncompletos = new ArrayList<>();
         if (verificarSiEstaVacio(personal.obtenerNombre())) {
@@ -76,6 +75,24 @@ public class PersonalServicio {
         return camposIncompletos;
     }
 
+    public List<CampoPersonal> obtenerCamposConNombreInvalido(IntegrantePersonal personal) {
+        List<CampoPersonal> camposInvalidos = new ArrayList<>();
+        if (!verificarSiElNombreEsValido(personal.obtenerNombre())) {
+            camposInvalidos.add(CampoPersonal.NOMBRE);
+        }
+        boolean apellidoMaternoEsValido = verificarSiEstaVacio(personal.obtenerApellidoMaterno())
+                || verificarSiElNombreEsValido(personal.obtenerApellidoMaterno());
+        if (!verificarSiElNombreEsValido(personal.obtenerApellidoPaterno()) ||
+                !apellidoMaternoEsValido) {
+            camposInvalidos.add(CampoPersonal.APELLIDOS);
+        }
+        return camposInvalidos;
+    }
+
+    public boolean verificarSiElNombreEsValido(String nombre) {
+        return nombre != null && PATRON_NOMBRE.matcher(nombre.trim()).matches();
+    }
+
     public boolean verificarSiElCorreoEsValido(String correo) {
         return correo != null && PATRON_CORREO.matcher(correo.trim()).matches();
     }
@@ -86,6 +103,9 @@ public class PersonalServicio {
             return ResultadoRegistroPersonal.CAMPOS_INCOMPLETOS;
         }
         eliminarEspaciosSobrantes(personal);
+        if (!obtenerCamposConNombreInvalido(personal).isEmpty()) {
+            return ResultadoRegistroPersonal.NOMBRE_INVALIDO;
+        }
         if (!verificarSiElCorreoEsValido(personal.obtenerCorreo())) {
             return ResultadoRegistroPersonal.CORREO_INVALIDO;
         }
@@ -96,8 +116,6 @@ public class PersonalServicio {
         personal.establecerEstaActivo(true);
         personal.establecerCredencialesEnviadas(false);
         personalRepositorio.guardarPersonal(personal);
-        // Si el correo falla la cuenta no se revierte, para reenviar despues las
-        // credenciales (EX03)
         ResultadoEnvioCredenciales envio = reenviarCredenciales(personal);
         if (envio == ResultadoEnvioCredenciales.ENVIO_FALLIDO) {
             return ResultadoRegistroPersonal.REGISTRADO_CON_ENVIO_PENDIENTE;
@@ -105,7 +123,6 @@ public class PersonalServicio {
         return ResultadoRegistroPersonal.REGISTRADO;
     }
 
-    // Esta separado del registro porque tambien se usa para reenviar las credenciales (EX03)
     public ResultadoEnvioCredenciales reenviarCredenciales(IntegrantePersonal personal)
             throws SQLException {
         try {
@@ -119,7 +136,6 @@ public class PersonalServicio {
         return ResultadoEnvioCredenciales.ENVIADAS;
     }
 
-    /* Sección: consulta, modificación y baja de personal */
     public List<IntegrantePersonal> obtenerPersonalActivo() throws SQLException {
         return personalRepositorio.obtenerPersonalActivo();
     }
@@ -130,11 +146,12 @@ public class PersonalServicio {
             return ResultadoModificacionPersonal.CAMPOS_INCOMPLETOS;
         }
         eliminarEspaciosSobrantes(modificado);
+        if (!obtenerCamposConNombreInvalido(modificado).isEmpty()) {
+            return ResultadoModificacionPersonal.NOMBRE_INVALIDO;
+        }
         if (!verificarSiElCorreoEsValido(modificado.obtenerCorreo())) {
             return ResultadoModificacionPersonal.CORREO_INVALIDO;
         }
-        /* Quitar el rol de Tutor a quien tiene estudiantes es un dato inválido del campo Rol,
-           por eso se valida junto con los campos (FA03) antes de revisar el correo (FA02) */
         boolean dejaDeSerTutor = original.obtenerRol() == RolPersonal.TUTOR &&
                 modificado.obtenerRol() != RolPersonal.TUTOR;
         if (dejaDeSerTutor && personalRepositorio.contarEstudiantesActivosAsignados(
@@ -162,11 +179,12 @@ public class PersonalServicio {
                 personalRepositorio.contarEstudiantesActivosAsignados(idPersonal) > 0) {
             return ResultadoBajaPersonal.TUTOR_CON_ESTUDIANTES;
         }
-        personalRepositorio.darDeBajaPersonal(idPersonal);
+        if (!personalRepositorio.darDeBajaPersonal(idPersonal)) {
+            return ResultadoBajaPersonal.PERSONAL_NO_DISPONIBLE;
+        }
         return ResultadoBajaPersonal.DADO_DE_BAJA;
     }
 
-    /* Sección: generación de credenciales */
     private void generarCredenciales(IntegrantePersonal personal) throws SQLException {
         personal.establecerNombreUsuario(generarNombreUsuarioDisponible(personal));
         String contrasenaTemporal = generarContrasenaTemporal();
@@ -175,11 +193,9 @@ public class PersonalServicio {
                 Cifrador.generarCifradoSHA256(contrasenaTemporal));
     }
 
-    /* Primera letra del nombre + apellido paterno, en minusculas y sin acentos; si ya existe
-       se agrega un numero consecutivo */
     private String generarNombreUsuarioDisponible(IntegrantePersonal personal) throws SQLException {
-        String base = quitarAcentosYEspacios(personal.obtenerNombre().substring(0, 1) +
-                personal.obtenerApellidoPaterno()).toLowerCase();
+        String base = GeneradorNombreUsuario.generarBase(personal.obtenerNombre(),
+                personal.obtenerApellidoPaterno(), personal.obtenerApellidoMaterno());
         String nombreUsuario = base;
         int consecutivo = 1;
         while (personalRepositorio.verificarSiExisteNombreUsuario(nombreUsuario)) {
@@ -187,12 +203,6 @@ public class PersonalServicio {
             nombreUsuario = base + consecutivo;
         }
         return nombreUsuario;
-    }
-
-    private String quitarAcentosYEspacios(String texto) {
-        String sinAcentos = Normalizer.normalize(texto, Normalizer.Form.NFD)
-                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
-        return sinAcentos.replaceAll("[^A-Za-z0-9]", "");
     }
 
     private String generarContrasenaTemporal() {
@@ -204,7 +214,6 @@ public class PersonalServicio {
         return contrasena.toString();
     }
 
-    /* Sección: validaciones auxiliares */
     private boolean verificarSiEstaVacio(String texto) {
         return texto == null || texto.trim().isEmpty();
     }

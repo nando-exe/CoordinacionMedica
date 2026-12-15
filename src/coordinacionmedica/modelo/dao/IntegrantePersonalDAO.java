@@ -18,7 +18,6 @@ import java.util.List;
  */
 public class IntegrantePersonalDAO implements IPersonalRepositorio {
 
-    /* Sección: consultas SQL de personal */
     private static final String SELECCION_PERSONAL =
             "SELECT personal.idPersonal, persona.nombre, persona.apellidoPaterno, " +
             "persona.apellidoMaterno, personal.correo, personal.rolPersonal, " +
@@ -83,9 +82,8 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
             "UPDATE Usuarios SET estaActivo = 0 WHERE idUsuario = " +
             "(SELECT persona.idUsuario FROM Personas persona " +
             "JOIN Personal personal ON personal.idPersona = persona.idPersona " +
-            "WHERE personal.idPersonal = ?)";
+            "WHERE personal.idPersonal = ?) AND estaActivo = 1";
 
-    /* Sección: validaciones de correo y nombre de usuario */
     @Override
     public boolean verificarSiExisteCorreo(String correo) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -123,7 +121,6 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
         }
     }
 
-    /* Sección: registro del personal y envío de credenciales */
     @Override
     public void guardarPersonal(IntegrantePersonal personal) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion()) {
@@ -156,7 +153,6 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
         }
     }
 
-    /* Sección: consulta del personal */
     @Override
     public List<IntegrantePersonal> obtenerPersonalActivo() throws SQLException {
         List<IntegrantePersonal> personalActivo = new ArrayList<>();
@@ -194,7 +190,6 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
         }
     }
 
-    /* Sección: modificación y baja del personal */
     @Override
     public void actualizarPersonal(IntegrantePersonal personal) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion()) {
@@ -217,15 +212,23 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
     }
 
     @Override
-    public void darDeBajaPersonal(int idPersonal) throws SQLException {
-        try (Connection conexion = ConexionBD.obtenerConexion();
-                PreparedStatement consulta = conexion.prepareStatement(DAR_DE_BAJA_USUARIO)) {
-            consulta.setInt(1, idPersonal);
-            consulta.executeUpdate();
+    public boolean darDeBajaPersonal(int idPersonal) throws SQLException {
+        try (Connection conexion = ConexionBD.obtenerConexion()) {
+            conexion.setAutoCommit(false);
+            try (PreparedStatement consulta = conexion.prepareStatement(DAR_DE_BAJA_USUARIO)) {
+                consulta.setInt(1, idPersonal);
+                int filasAfectadas = consulta.executeUpdate();
+                confirmarTransaccion(conexion);
+                return filasAfectadas == 1;
+            } catch (ConfirmacionTransaccionExcepcion excepcion) {
+                throw excepcion;
+            } catch (SQLException excepcion) {
+                conexion.rollback();
+                throw excepcion;
+            }
         }
     }
 
-    /* Sección: pasos del registro dentro de la transacción */
     private int insertarUsuario(Connection conexion, IntegrantePersonal personal)
             throws SQLException {
         try (PreparedStatement consulta = conexion.prepareStatement(INSERTAR_USUARIO,
@@ -233,7 +236,7 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
             consulta.setString(1, personal.obtenerNombreUsuario());
             consulta.setString(2, personal.obtenerContrasenaCifrada());
             consulta.setString(3, obtenerRolDeUsuario(personal.obtenerRol()));
-            consulta.executeUpdate();
+            verificarUnaFilaAfectada(consulta.executeUpdate(), "No se pudo registrar el usuario.");
             return obtenerIdGenerado(consulta);
         }
     }
@@ -246,7 +249,7 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
             consulta.setString(2, personal.obtenerNombre());
             consulta.setString(3, personal.obtenerApellidoPaterno());
             consulta.setString(4, personal.obtenerApellidoMaterno());
-            consulta.executeUpdate();
+            verificarUnaFilaAfectada(consulta.executeUpdate(), "No se pudo registrar la persona.");
             return obtenerIdGenerado(consulta);
         }
     }
@@ -260,12 +263,11 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
             consulta.setString(3, personal.obtenerRol().name());
             consulta.setString(4, personal.obtenerEspecialidad());
             consulta.setBoolean(5, personal.obtenerCredencialesEnviadas());
-            consulta.executeUpdate();
+            verificarUnaFilaAfectada(consulta.executeUpdate(), "No se pudo registrar el personal.");
             return obtenerIdGenerado(consulta);
         }
     }
 
-    // Un Tutor del personal tambien debe existir en Tutores para poder asignarle estudiantes
     private void guardarTutor(Connection conexion, IntegrantePersonal personal)
             throws SQLException {
         try (PreparedStatement consulta = conexion.prepareStatement(GUARDAR_TUTOR)) {
@@ -278,7 +280,6 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
         }
     }
 
-    /* Sección: pasos de la modificación dentro de la transacción */
     private void actualizarPersona(Connection conexion, IntegrantePersonal personal)
             throws SQLException {
         try (PreparedStatement consulta = conexion.prepareStatement(ACTUALIZAR_PERSONA)) {
@@ -286,7 +287,7 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
             consulta.setString(2, personal.obtenerApellidoPaterno());
             consulta.setString(3, personal.obtenerApellidoMaterno());
             consulta.setInt(4, personal.obtenerIdPersonal());
-            consulta.executeUpdate();
+            verificarUnaFilaAfectada(consulta.executeUpdate(), "No se actualizó la persona.");
         }
     }
 
@@ -297,7 +298,8 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
             consulta.setString(2, personal.obtenerRol().name());
             consulta.setString(3, personal.obtenerEspecialidad());
             consulta.setInt(4, personal.obtenerIdPersonal());
-            consulta.executeUpdate();
+            verificarUnaFilaAfectada(consulta.executeUpdate(),
+                    "No se actualizaron los datos del personal.");
         }
     }
 
@@ -306,11 +308,18 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
         try (PreparedStatement consulta = conexion.prepareStatement(ACTUALIZAR_ROL_DE_USUARIO)) {
             consulta.setString(1, obtenerRolDeUsuario(personal.obtenerRol()));
             consulta.setInt(2, personal.obtenerIdPersonal());
-            consulta.executeUpdate();
+            verificarUnaFilaAfectada(consulta.executeUpdate(),
+                    "No se actualizó el rol del usuario.");
         }
     }
 
-    /* Sección: confirmación de la transacción y conversión de filas a entidades */
+    private void verificarUnaFilaAfectada(int filasAfectadas, String mensaje)
+            throws SQLException {
+        if (filasAfectadas != 1) {
+            throw new SQLException(mensaje);
+        }
+    }
+
     private void confirmarTransaccion(Connection conexion) throws SQLException {
         try {
             conexion.commit();
@@ -334,7 +343,6 @@ public class IntegrantePersonalDAO implements IPersonalRepositorio {
         }
     }
 
-    // Usuarios.rol solo distingue COORDINADORA de PERSONAL (administrativo y tutor)
     private String obtenerRolDeUsuario(RolPersonal rol) {
         return rol == RolPersonal.COORDINADORA ? "COORDINADORA" : "PERSONAL";
     }

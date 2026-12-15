@@ -19,7 +19,6 @@ public class PersonalDAO implements IPersonalSesionRepositorio {
             "FROM Personal " +
             "WHERE idPersona = ?";
 
-    /* Sección: consulta del personal que inicia sesión */
     @Override
     public Optional<Personal> obtenerPorIdPersona(int idPersona) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -36,8 +35,6 @@ public class PersonalDAO implements IPersonalSesionRepositorio {
             }
         }
     }
-
-    /* Sección: conversion de cada fila del resultado a su entidad */
 
     private Personal mapearPersonal(ResultSet resultado) throws SQLException {
         Personal personal = new Personal();

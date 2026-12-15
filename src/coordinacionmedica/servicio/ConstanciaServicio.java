@@ -22,7 +22,6 @@ public class ConstanciaServicio {
         this.constanciaRepositorio = constanciaRepositorio;
     }
 
-    /* Sección: generación de constancias */
     public List<Constancia> obtenerConstanciasDelCurso(int idCurso) throws SQLException {
         return constanciaRepositorio.consultarConstanciasDelCurso(idCurso);
     }
@@ -45,13 +44,10 @@ public class ConstanciaServicio {
         return porGenerar;
     }
 
-    // Se usa el identificador de la inscripcion porque cada una tiene a lo
-    // mas una constancia; asi el folio no se repite
     public String generarFolio(int idInscripcion) {
         return String.format(FORMATO_FOLIO, idInscripcion);
     }
 
-    /* Sección: validación de constancias */
     public List<Constancia> obtenerConstanciasPendientes() throws SQLException {
         return constanciaRepositorio.obtenerConstanciasPendientes();
     }
