@@ -18,7 +18,6 @@ public class PersonalRepositorioFalso implements IPersonalRepositorio {
     private int ultimoIdPersonal = 0;
     private int numeroDeEscrituras = 0;
 
-    /* Sección: control del repositorio falso desde las pruebas */
     public void asignarEstudiantesActivos(int idPersonal, int numeroDeEstudiantes) {
         estudiantesPorTutor.put(idPersonal, numeroDeEstudiantes);
     }
@@ -27,7 +26,6 @@ public class PersonalRepositorioFalso implements IPersonalRepositorio {
         return numeroDeEscrituras;
     }
 
-    /* Sección: implementación en memoria del repositorio */
     @Override
     public boolean verificarSiExisteCorreo(String correo) throws SQLException {
         for (IntegrantePersonal integrante : personalAlmacenado) {
@@ -112,8 +110,13 @@ public class PersonalRepositorioFalso implements IPersonalRepositorio {
     }
 
     @Override
-    public void darDeBajaPersonal(int idPersonal) throws SQLException {
-        obtenerPersonalPorId(idPersonal).establecerEstaActivo(false);
+    public boolean darDeBajaPersonal(int idPersonal) throws SQLException {
+        IntegrantePersonal integrante = obtenerPersonalPorId(idPersonal);
+        if (integrante == null || !integrante.obtenerEstaActivo()) {
+            return false;
+        }
+        integrante.establecerEstaActivo(false);
         numeroDeEscrituras++;
+        return true;
     }
 }

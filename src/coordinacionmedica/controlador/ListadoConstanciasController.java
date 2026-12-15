@@ -10,6 +10,8 @@ import java.net.URL;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -27,6 +29,18 @@ import javafx.stage.Stage;
  * @author yajseel
  */
 public class ListadoConstanciasController implements Initializable {
+
+    private static final Logger REGISTRADOR =
+            Logger.getLogger(ListadoConstanciasController.class.getName());
+    private static final String ESTILO_BOTON_PRINCIPAL =
+            "-fx-background-color: #424242; -fx-text-fill: white;";
+    private static final String TITULO_ERROR = "Error";
+    private static final String TITULO_LISTADO = "Validar constancias";
+    private static final String MENSAJE_SIN_PENDIENTES = "No hay constancias pendientes de validar";
+    private static final String MENSAJE_ERROR_AL_ABRIR_DETALLE =
+            "No se pudo abrir la pantalla de detalles.";
+    private static final String MENSAJE_ERROR_AL_CONSULTAR =
+            "Error de base de datos. No se pudo consultar las constancias.";
 
     @FXML
     private TableView<Constancia> tblConstancias;
@@ -48,7 +62,6 @@ public class ListadoConstanciasController implements Initializable {
     private ConstanciaServicio constanciaServicio;
     private boolean hayConstanciasParaMostrar;
 
-    /* Sección: inicialización de la pantalla */
     @Override
     public void initialize(URL ubicacion, ResourceBundle recursos) {
         constanciaServicio = new ConstanciaServicio(new ConstanciaDAO());
@@ -56,13 +69,10 @@ public class ListadoConstanciasController implements Initializable {
         cargarConstancias();
     }
 
-    // Se consulta antes de mostrar la ventana para no abrir un listado vacio;
-    // FA03 y EX01 ya avisaron al usuario
     public boolean verificarSiHayConstanciasParaMostrar() {
         return hayConstanciasParaMostrar;
     }
 
-    /* Sección: detalle de la constancia seleccionada */
     private void verDetalle(Constancia constancia) {
         abrirDetalles(constancia);
         recargarConstancias();
@@ -75,13 +85,12 @@ public class ListadoConstanciasController implements Initializable {
             controlador.inicializarConstancia(constancia);
             Navegador.mostrarVentana(cargador, "Detalle de la constancia", tblConstancias);
         } catch (IOException excepcion) {
-            Utilidad.generarAlerta("Error", "No se pudo abrir la pantalla de detalles.",
+            REGISTRADOR.log(Level.SEVERE, MENSAJE_ERROR_AL_ABRIR_DETALLE, excepcion);
+            Utilidad.generarAlerta(TITULO_ERROR, MENSAJE_ERROR_AL_ABRIR_DETALLE,
                     Alert.AlertType.ERROR);
         }
     }
 
-    /* Sección: carga de las constancias pendientes */
-    // Despues de validar, el listado se refresca y puede quedar vacio
     private void recargarConstancias() {
         cargarConstancias();
         if (!hayConstanciasParaMostrar) {
@@ -91,21 +100,22 @@ public class ListadoConstanciasController implements Initializable {
 
     private void cargarConstancias() {
         hayConstanciasParaMostrar = false;
+        List<Constancia> pendientes;
         try {
-            List<Constancia> pendientes = constanciaServicio.obtenerConstanciasPendientes();
-            tblConstancias.setItems(FXCollections.observableArrayList(pendientes));
-            hayConstanciasParaMostrar = !pendientes.isEmpty();
-            lblTotal.setText(pendientes.size() + (pendientes.size() == 1 ?
-                    " constancia pendiente" : " constancias pendientes"));
-            if (!hayConstanciasParaMostrar) {
-                Utilidad.generarAlerta("Validar constancias",
-                        "No hay constancias pendientes de validar",
-                        Alert.AlertType.INFORMATION);
-            }
+            pendientes = constanciaServicio.obtenerConstanciasPendientes();
         } catch (SQLException excepcion) {
-            Utilidad.generarAlerta("Error",
-                    "Error de base de datos. No se pudo consultar las constancias.",
+            REGISTRADOR.log(Level.SEVERE, MENSAJE_ERROR_AL_CONSULTAR, excepcion);
+            Utilidad.generarAlerta(TITULO_ERROR, MENSAJE_ERROR_AL_CONSULTAR,
                     Alert.AlertType.ERROR);
+            return;
+        }
+        tblConstancias.setItems(FXCollections.observableArrayList(pendientes));
+        hayConstanciasParaMostrar = !pendientes.isEmpty();
+        lblTotal.setText(pendientes.size() + (pendientes.size() == 1 ?
+                " constancia pendiente" : " constancias pendientes"));
+        if (!hayConstanciasParaMostrar) {
+            Utilidad.generarAlerta(TITULO_LISTADO, MENSAJE_SIN_PENDIENTES,
+                    Alert.AlertType.INFORMATION);
         }
     }
 
@@ -120,14 +130,13 @@ public class ListadoConstanciasController implements Initializable {
                 new SimpleStringProperty(celda.getValue().obtenerFechaEmision()));
         colEstado.setCellValueFactory(celda -> new SimpleStringProperty(
                 celda.getValue().obtenerEstado().toString().toUpperCase()));
-        // Una celda cuyo valor es un nodo lo dibuja tal cual, así cada fila trae sus botones
         colAcciones.setCellValueFactory(celda ->
                 new SimpleObjectProperty<>(crearBotonVerDetalle(celda.getValue())));
     }
 
     private Button crearBotonVerDetalle(Constancia constancia) {
         Button btnVerDetalle = new Button("Ver detalle");
-        btnVerDetalle.setStyle("-fx-background-color: #424242; -fx-text-fill: white;");
+        btnVerDetalle.setStyle(ESTILO_BOTON_PRINCIPAL);
         btnVerDetalle.setOnAction(evento -> verDetalle(constancia));
         return btnVerDetalle;
     }

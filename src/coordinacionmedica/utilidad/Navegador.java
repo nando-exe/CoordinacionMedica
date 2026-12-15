@@ -21,9 +21,6 @@ public final class Navegador {
     private Navegador() {
     }
 
-    /* Sección: carga y apertura de vistas */
-    // Regresa el cargador para que quien abre la vista le pase sus datos al controlador
-    // antes de mostrarla
     public static FXMLLoader cargarVista(String nombreVista) throws IOException {
         FXMLLoader cargador = new FXMLLoader(CoordinacionMedica.class.getResource(
                 CARPETA_VISTAS + nombreVista + EXTENSION_VISTA));
@@ -31,7 +28,6 @@ public final class Navegador {
         return cargador;
     }
 
-    // Espera a que se cierre para que quien la abrio pueda refrescar sus datos al regresar
     public static void mostrarVentana(FXMLLoader cargador, String titulo, Node nodoOrigen) {
         Stage escenario = new Stage();
         escenario.setScene(new Scene(cargador.<Parent>getRoot()));
@@ -55,7 +51,6 @@ public final class Navegador {
         escenario.show();
     }
 
-    /* Sección: cierre de ventanas */
     public static void cerrarVentana(Node nodo) {
         Stage escenario = (Stage) nodo.getScene().getWindow();
         escenario.close();

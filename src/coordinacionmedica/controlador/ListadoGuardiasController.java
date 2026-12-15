@@ -7,20 +7,20 @@ import coordinacionmedica.servicio.entidad.enumeracion.ResultadoBajaGuardia;
 import coordinacionmedica.servicio.excepcion.ConfirmacionTransaccionExcepcion;
 import coordinacionmedica.utilidad.Navegador;
 import coordinacionmedica.utilidad.Utilidad;
+import coordinacionmedica.utilidad.VentanaConfirmacion;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.TilePane;
@@ -32,12 +32,27 @@ import javafx.stage.Stage;
  */
 public class ListadoGuardiasController implements Initializable {
 
+    private static final Logger REGISTRADOR =
+            Logger.getLogger(ListadoGuardiasController.class.getName());
     private static final String ESTILO_TARJETA = "-fx-background-color: white; " +
-            "-fx-border-color: #9e9e9e; -fx-border-radius: 3; -fx-background-radius: 3;";
+            "-fx-border-color: #9e9e9e; -fx-border-radius: 3; -fx-background-radius: 3; " +
+            "-fx-padding: 12;";
     private static final String ESTILO_BOTON_PRINCIPAL =
             "-fx-background-color: #424242; -fx-text-fill: white;";
-    private static final String ESTILO_BOTON_BAJA =
-            "-fx-background-color: #8e2424; -fx-text-fill: white;";
+    private static final String TITULO_ERROR = "Error";
+    private static final String TITULO_GESTION = "Gestión de guardias";
+    private static final String TITULO_BAJA = "Dar de baja guardia";
+    private static final String MENSAJE_SIN_GUARDIAS = "No hay guardias activas";
+    private static final String MENSAJE_GUARDIA_DADA_DE_BAJA = "Guardia dada de baja con éxito";
+    private static final String MENSAJE_GUARDIA_NO_DISPONIBLE = "La guardia ya no está activa.";
+    private static final String MENSAJE_ERROR_AL_ABRIR_EDICION =
+            "No se pudo abrir la pantalla de edición.";
+    private static final String MENSAJE_ERROR_AL_CONSULTAR =
+            "Error de base de datos. No se pudo consultar el catálogo de guardias.";
+    private static final String MENSAJE_ERROR_DE_BASE_DE_DATOS =
+            "Error de base de datos. La operación no fue realizada.";
+    private static final String MENSAJE_ERROR_AL_CONFIRMAR =
+            "No se pudo confirmar la operación. Los cambios fueron revertidos.";
 
     @FXML
     private TilePane pnlGuardias;
@@ -45,20 +60,16 @@ public class ListadoGuardiasController implements Initializable {
     private GuardiaServicio guardiaServicio;
     private boolean hayGuardiasParaMostrar;
 
-    /* Sección: inicialización de la pantalla */
     @Override
     public void initialize(URL ubicacion, ResourceBundle recursos) {
         guardiaServicio = new GuardiaServicio(new GuardiaDAO());
         cargarGuardias();
     }
 
-    // Se consulta antes de mostrar la ventana para no abrir un catalogo vacio;
-    // PRE02 y EX01 ya avisaron al usuario
     public boolean verificarSiHayGuardiasParaMostrar() {
         return hayGuardiasParaMostrar;
     }
 
-    /* Sección: acciones de cada tarjeta del catálogo */
     private void editarGuardia(Guardia guardia) {
         try {
             FXMLLoader cargador = Navegador.cargarVista("GestionarGuardiaView");
@@ -66,60 +77,49 @@ public class ListadoGuardiasController implements Initializable {
             controlador.inicializarEdicion(guardia);
             Navegador.mostrarVentana(cargador, "Modificar guardia", pnlGuardias);
         } catch (IOException excepcion) {
-            Utilidad.generarAlerta("Error", "No se pudo abrir la pantalla de edición.",
+            REGISTRADOR.log(Level.SEVERE, MENSAJE_ERROR_AL_ABRIR_EDICION, excepcion);
+            Utilidad.generarAlerta(TITULO_ERROR, MENSAJE_ERROR_AL_ABRIR_EDICION,
                     Alert.AlertType.ERROR);
         }
         recargarGuardias();
     }
 
     private void darDeBajaGuardia(Guardia guardia) {
-        if (!confirmarBaja(guardia)) {
+        boolean confirmoLaBaja = VentanaConfirmacion.solicitarConfirmacionDeBaja(TITULO_BAJA,
+                "¿Desea dar de baja la guardia " + guardia.obtenerNombre() +
+                "? Su estado cambiará a INACTIVO y se conservará el historial.");
+        if (!confirmoLaBaja) {
             return;
         }
+        ResultadoBajaGuardia resultado = null;
         try {
-            procesarResultadoDeBaja(guardiaServicio.darDeBajaGuardia(guardia.obtenerIdGuardia()));
+            resultado = guardiaServicio.darDeBajaGuardia(guardia.obtenerIdGuardia());
         } catch (ConfirmacionTransaccionExcepcion excepcion) {
-            Utilidad.generarAlerta("Error",
-                    "No se pudo confirmar la operación. Los cambios fueron revertidos.",
-                    Alert.AlertType.ERROR);
+            informarError(MENSAJE_ERROR_AL_CONFIRMAR, excepcion);
         } catch (SQLException excepcion) {
-            Utilidad.generarAlerta("Error",
-                    "Error de base de datos. La operación no fue realizada.",
-                    Alert.AlertType.ERROR);
+            informarError(MENSAJE_ERROR_DE_BASE_DE_DATOS, excepcion);
+        }
+        if (resultado != null) {
+            procesarResultadoDeBaja(resultado);
         }
         recargarGuardias();
-    }
-
-    private boolean confirmarBaja(Guardia guardia) {
-        ButtonType botonCancelar = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
-        ButtonType botonDarDeBaja = new ButtonType("Dar de baja", ButtonBar.ButtonData.OK_DONE);
-        Alert confirmacion = new Alert(Alert.AlertType.NONE, "", botonCancelar, botonDarDeBaja);
-        confirmacion.setTitle("Dar de baja guardia");
-        confirmacion.setHeaderText("Dar de baja guardia");
-        confirmacion.setContentText("¿Desea dar de baja la guardia " + guardia.obtenerNombre() +
-                "? Su estado cambiará a INACTIVO y se conservará el historial.");
-        confirmacion.getDialogPane().lookupButton(botonDarDeBaja).setStyle(ESTILO_BOTON_BAJA);
-        Optional<ButtonType> respuesta = confirmacion.showAndWait();
-        return respuesta.isPresent() && respuesta.get() == botonDarDeBaja;
     }
 
     private void procesarResultadoDeBaja(ResultadoBajaGuardia resultado) {
         switch (resultado) {
             case DADA_DE_BAJA:
-                Utilidad.generarAlerta("Baja de guardia",
-                        "Guardia dada de baja con éxito", Alert.AlertType.INFORMATION);
+                Utilidad.generarAlerta(TITULO_BAJA, MENSAJE_GUARDIA_DADA_DE_BAJA,
+                        Alert.AlertType.INFORMATION);
                 break;
             case GUARDIA_NO_DISPONIBLE:
-                Utilidad.generarAlerta("Guardia no disponible",
-                        "La guardia ya no está activa.", Alert.AlertType.WARNING);
+                Utilidad.generarAlerta(TITULO_BAJA, MENSAJE_GUARDIA_NO_DISPONIBLE,
+                        Alert.AlertType.WARNING);
                 break;
             default:
                 break;
         }
     }
 
-    /* Sección: carga del catálogo de guardias */
-    // Despues de editar o dar de baja, el catalogo se refresca y puede quedar vacio
     private void recargarGuardias() {
         cargarGuardias();
         if (!hayGuardiasParaMostrar) {
@@ -130,20 +130,20 @@ public class ListadoGuardiasController implements Initializable {
     private void cargarGuardias() {
         hayGuardiasParaMostrar = false;
         pnlGuardias.getChildren().clear();
+        List<Guardia> guardiasActivas;
         try {
-            List<Guardia> guardiasActivas = guardiaServicio.obtenerGuardiasActivas();
-            for (Guardia guardia : guardiasActivas) {
-                pnlGuardias.getChildren().add(crearTarjeta(guardia));
-            }
-            hayGuardiasParaMostrar = !guardiasActivas.isEmpty();
-            if (!hayGuardiasParaMostrar) {
-                Utilidad.generarAlerta("Gestión de guardias", "No hay guardias activas",
-                        Alert.AlertType.INFORMATION);
-            }
+            guardiasActivas = guardiaServicio.obtenerGuardiasActivas();
         } catch (SQLException excepcion) {
-            Utilidad.generarAlerta("Error",
-                    "Error de base de datos. No se pudo consultar el catálogo de guardias.",
-                    Alert.AlertType.ERROR);
+            informarError(MENSAJE_ERROR_AL_CONSULTAR, excepcion);
+            return;
+        }
+        for (Guardia guardia : guardiasActivas) {
+            pnlGuardias.getChildren().add(crearTarjeta(guardia));
+        }
+        hayGuardiasParaMostrar = !guardiasActivas.isEmpty();
+        if (!hayGuardiasParaMostrar) {
+            Utilidad.generarAlerta(TITULO_GESTION, MENSAJE_SIN_GUARDIAS,
+                    Alert.AlertType.INFORMATION);
         }
     }
 
@@ -160,9 +160,14 @@ public class ListadoGuardiasController implements Initializable {
         btnEditar.setOnAction(evento -> editarGuardia(guardia));
         HBox pnlBotones = new HBox(8.0, btnDarDeBaja, btnEditar);
         pnlBotones.setAlignment(Pos.CENTER_RIGHT);
-        VBox tarjeta = new VBox(6.0, lblNombre, lblHorario, pnlBotones);
-        tarjeta.setStyle(ESTILO_TARJETA + " -fx-padding: 12;");
-        return tarjeta;
+        VBox pnlTarjeta = new VBox(6.0, lblNombre, lblHorario, pnlBotones);
+        pnlTarjeta.setStyle(ESTILO_TARJETA);
+        return pnlTarjeta;
+    }
+
+    private void informarError(String mensaje, SQLException excepcion) {
+        REGISTRADOR.log(Level.SEVERE, mensaje, excepcion);
+        Utilidad.generarAlerta(TITULO_ERROR, mensaje, Alert.AlertType.ERROR);
     }
 
     private void cerrarVentana() {

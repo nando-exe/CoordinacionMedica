@@ -15,11 +15,10 @@ import java.util.Optional;
 public class PersonalDAO implements IPersonalSesionRepositorio {
 
     private static final String CONSULTA_OBTENER_POR_ID_PERSONA =
-            "SELECT idPersonal, idPersona, correo, especialidad, numeroPersonal " +
+            "SELECT idPersonal, idPersona, correo " +
             "FROM Personal " +
             "WHERE idPersona = ?";
 
-    /* Sección: consulta del personal que inicia sesión */
     @Override
     public Optional<Personal> obtenerPorIdPersona(int idPersona) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -37,15 +36,11 @@ public class PersonalDAO implements IPersonalSesionRepositorio {
         }
     }
 
-    /* Sección: conversion de cada fila del resultado a su entidad */
-
     private Personal mapearPersonal(ResultSet resultado) throws SQLException {
         Personal personal = new Personal();
         personal.establecerIdPersonal(resultado.getInt("idPersonal"));
         personal.establecerIdPersona(resultado.getInt("idPersona"));
         personal.establecerCorreo(resultado.getString("correo"));
-        personal.establecerEspecialidad(resultado.getString("especialidad"));
-        personal.establecerNumeroPersonal(resultado.getString("numeroPersonal"));
         return personal;
     }
 }

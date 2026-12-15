@@ -7,7 +7,6 @@ import coordinacionmedica.servicio.interfaz.ICorreoServicio;
  */
 public class CorreoSimulado implements ICorreoServicio {
 
-    /* Sección: envío simulado de credenciales */
     @Override
     public void enviarCredenciales(String correo, String nombreUsuario,
             String contrasenaTemporal) {

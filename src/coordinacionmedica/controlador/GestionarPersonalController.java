@@ -15,6 +15,8 @@ import java.net.URL;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -33,8 +35,37 @@ import javafx.stage.Stage;
  */
 public class GestionarPersonalController implements Initializable {
 
+    private static final Logger REGISTRADOR =
+            Logger.getLogger(GestionarPersonalController.class.getName());
     private static final String ESTILO_CAMPO_CON_ERROR = "-fx-border-color: #c62828;";
+    private static final String TITULO_ERROR = "Error";
+    private static final String TITULO_REGISTRO = "Registro de personal";
+    private static final String TITULO_MODIFICACION = "Modificación de personal";
+    private static final String TITULO_CORREO_DUPLICADO = "Correo duplicado";
+    private static final String TITULO_CREDENCIALES_PENDIENTES = "Credenciales pendientes";
     private static final String MENSAJE_CAMPO_OBLIGATORIO = "Este campo es obligatorio";
+    private static final String MENSAJE_FALTA_APELLIDO = "Captura al menos el apellido paterno";
+    private static final String MENSAJE_SOLO_LETRAS = "Solo se permiten letras y espacios";
+    private static final String MENSAJE_CORREO_INVALIDO = "Ingresa un correo válido";
+    private static final String MENSAJE_CORREO_YA_REGISTRADO = "Correo ya registrado";
+    private static final String MENSAJE_CORREGIR = "\nCorrígelo e inténtalo nuevamente.";
+    private static final String MENSAJE_CORREO_DUPLICADO_REGISTRO =
+            "El correo ya está registrado." + MENSAJE_CORREGIR;
+    private static final String MENSAJE_CORREO_DUPLICADO_MODIFICACION =
+            "El correo pertenece a otro integrante activo." + MENSAJE_CORREGIR;
+    private static final String MENSAJE_TUTOR_CON_ESTUDIANTES =
+            "Reasigna sus estudiantes antes de cambiar el rol";
+    private static final String MENSAJE_PERSONAL_REGISTRADO = "Personal registrado con éxito";
+    private static final String MENSAJE_DATOS_ACTUALIZADOS = "Datos actualizados correctamente";
+    private static final String MENSAJE_CREDENCIALES_ENVIADAS = "Credenciales enviadas con éxito";
+    private static final String MENSAJE_OPERACION_CANCELADA = "Operación cancelada";
+    private static final String MENSAJE_ENVIO_PENDIENTE =
+            "El personal fue registrado, pero no se pudieron enviar las credenciales al " +
+            "correo.\nPuedes reenviarlas con el botón «Reenviar credenciales».";
+    private static final String MENSAJE_ERROR_DE_BASE_DE_DATOS =
+            "Error de base de datos. La operación no fue realizada.";
+    private static final String MENSAJE_ERROR_AL_CONFIRMAR =
+            "No se pudo confirmar la operación. Los cambios fueron revertidos.";
 
     @FXML
     private Label lblTitulo;
@@ -67,10 +98,8 @@ public class GestionarPersonalController implements Initializable {
     private IntegrantePersonal personalRegistrado;
     private IntegrantePersonal personalOriginal;
 
-    /* Sección: inicialización y modo de edición */
     @Override
     public void initialize(URL ubicacion, ResourceBundle recursos) {
-        // El correo es simulado; para enviar correos reales solo se cambia CorreoSimulado
         personalServicio = new PersonalServicio(new IntegrantePersonalDAO(), new CorreoSimulado());
         cmbRol.setItems(FXCollections.observableArrayList(RolPersonal.values()));
         limitarLongitud(txtNombre, IntegrantePersonal.LONGITUD_MAXIMA_NOMBRE);
@@ -90,74 +119,79 @@ public class GestionarPersonalController implements Initializable {
         btnRegistrar.setText("Guardar");
     }
 
-    /* Sección: acciones de los botones */
     @FXML
     private void guardarPersonal(ActionEvent evento) {
         limpiarErrores();
         IntegrantePersonal personal = construirPersonalDesdeFormulario();
+        ResultadoRegistroPersonal resultadoDeRegistro = null;
+        ResultadoModificacionPersonal resultadoDeModificacion = null;
         try {
             if (personalOriginal == null) {
-                procesarResultadoDeRegistro(personalServicio.registrarPersonal(personal),
-                        personal);
+                resultadoDeRegistro = personalServicio.registrarPersonal(personal);
             } else {
-                procesarResultadoDeModificacion(
-                        personalServicio.modificarPersonal(personalOriginal, personal),
-                        personal);
+                resultadoDeModificacion =
+                        personalServicio.modificarPersonal(personalOriginal, personal);
             }
         } catch (ConfirmacionTransaccionExcepcion excepcion) {
-            informarErrorAlConfirmar();
+            informarErrorYCerrar(MENSAJE_ERROR_AL_CONFIRMAR, excepcion);
+            return;
         } catch (SQLException excepcion) {
-            informarErrorDeBaseDeDatos();
+            informarErrorYCerrar(MENSAJE_ERROR_DE_BASE_DE_DATOS, excepcion);
+            return;
+        }
+        if (resultadoDeRegistro != null) {
+            procesarResultadoDeRegistro(resultadoDeRegistro, personal);
+        } else {
+            procesarResultadoDeModificacion(resultadoDeModificacion, personal);
         }
     }
 
     @FXML
     private void reenviarCredenciales(ActionEvent evento) {
+        ResultadoEnvioCredenciales resultado;
         try {
-            ResultadoEnvioCredenciales resultado =
-                    personalServicio.reenviarCredenciales(personalRegistrado);
-            if (resultado == ResultadoEnvioCredenciales.ENVIADAS) {
-                Utilidad.generarAlerta(obtenerTituloDeAlertas(),
-                        "Credenciales enviadas con éxito", Alert.AlertType.INFORMATION);
-                cerrarVentana();
-            } else {
-                informarEnvioPendiente();
-            }
+            resultado = personalServicio.reenviarCredenciales(personalRegistrado);
         } catch (SQLException excepcion) {
-            informarErrorDeBaseDeDatos();
+            informarErrorYCerrar(MENSAJE_ERROR_DE_BASE_DE_DATOS, excepcion);
+            return;
+        }
+        if (resultado == ResultadoEnvioCredenciales.ENVIADAS) {
+            Utilidad.generarAlerta(obtenerTituloDeAlertas(), MENSAJE_CREDENCIALES_ENVIADAS,
+                    Alert.AlertType.INFORMATION);
+            cerrarVentana();
+        } else {
+            informarEnvioPendiente();
         }
     }
 
     @FXML
     private void cancelarRegistro(ActionEvent evento) {
-        // Al editar (FA01 de CU-20) solo se descartan los cambios, sin mensaje
         if (personalOriginal == null && personalRegistrado == null) {
             limpiarFormulario();
-            Utilidad.generarAlerta(obtenerTituloDeAlertas(), "Operación cancelada",
+            Utilidad.generarAlerta(obtenerTituloDeAlertas(), MENSAJE_OPERACION_CANCELADA,
                     Alert.AlertType.INFORMATION);
         }
         cerrarVentana();
     }
 
-    /* Sección: resultados del registro y la modificación */
     private void procesarResultadoDeRegistro(ResultadoRegistroPersonal resultado,
             IntegrantePersonal personal) {
         switch (resultado) {
             case CAMPOS_INCOMPLETOS:
                 resaltarCamposIncompletos(personal);
                 break;
+            case NOMBRE_INVALIDO:
+                resaltarNombresInvalidos(personal);
+                break;
             case CORREO_INVALIDO:
-                marcarCampoConError(txtCorreo, lblErrorCorreo, "Ingresa un correo válido");
+                marcarCampoConError(txtCorreo, lblErrorCorreo, MENSAJE_CORREO_INVALIDO);
                 break;
             case CORREO_DUPLICADO:
-                Utilidad.generarAlerta("Correo duplicado",
-                        "El correo ya está registrado." +
-                        "\nCorrígelo e inténtalo nuevamente.", Alert.AlertType.WARNING);
-                marcarCampoConError(txtCorreo, lblErrorCorreo, "Correo ya registrado");
+                informarCorreoDuplicado(MENSAJE_CORREO_DUPLICADO_REGISTRO);
                 break;
             case REGISTRADO:
-                Utilidad.generarAlerta(obtenerTituloDeAlertas(),
-                        "Personal registrado con éxito", Alert.AlertType.INFORMATION);
+                Utilidad.generarAlerta(TITULO_REGISTRO, MENSAJE_PERSONAL_REGISTRADO,
+                        Alert.AlertType.INFORMATION);
                 cerrarVentana();
                 break;
             case REGISTRADO_CON_ENVIO_PENDIENTE:
@@ -176,23 +210,22 @@ public class GestionarPersonalController implements Initializable {
             case CAMPOS_INCOMPLETOS:
                 resaltarCamposIncompletos(personal);
                 break;
+            case NOMBRE_INVALIDO:
+                resaltarNombresInvalidos(personal);
+                break;
             case CORREO_INVALIDO:
-                marcarCampoConError(txtCorreo, lblErrorCorreo, "Ingresa un correo válido");
+                marcarCampoConError(txtCorreo, lblErrorCorreo, MENSAJE_CORREO_INVALIDO);
                 break;
             case CORREO_DUPLICADO:
-                Utilidad.generarAlerta("Correo duplicado",
-                        "El correo pertenece a otro integrante activo." +
-                        "\nCorrígelo e inténtalo nuevamente.",
-                        Alert.AlertType.WARNING);
-                marcarCampoConError(txtCorreo, lblErrorCorreo, "Correo ya registrado");
+                informarCorreoDuplicado(MENSAJE_CORREO_DUPLICADO_MODIFICACION);
                 break;
             case TUTOR_CON_ESTUDIANTES:
                 cmbRol.setStyle(ESTILO_CAMPO_CON_ERROR);
-                lblErrorRol.setText("Reasigna sus estudiantes antes de cambiar el rol");
+                lblErrorRol.setText(MENSAJE_TUTOR_CON_ESTUDIANTES);
                 break;
             case MODIFICADO:
-                Utilidad.generarAlerta(obtenerTituloDeAlertas(),
-                        "Datos actualizados correctamente", Alert.AlertType.INFORMATION);
+                Utilidad.generarAlerta(TITULO_MODIFICACION, MENSAJE_DATOS_ACTUALIZADOS,
+                        Alert.AlertType.INFORMATION);
                 cerrarVentana();
                 break;
             default:
@@ -201,14 +234,16 @@ public class GestionarPersonalController implements Initializable {
     }
 
     private String obtenerTituloDeAlertas() {
-        return personalOriginal == null ? "Registro de personal" : "Modificación de personal";
+        return personalOriginal == null ? TITULO_REGISTRO : TITULO_MODIFICACION;
     }
 
-    // EX03: la cuenta ya existe, solo falta enviar las credenciales
+    private void informarCorreoDuplicado(String mensaje) {
+        Utilidad.generarAlerta(TITULO_CORREO_DUPLICADO, mensaje, Alert.AlertType.WARNING);
+        marcarCampoConError(txtCorreo, lblErrorCorreo, MENSAJE_CORREO_YA_REGISTRADO);
+    }
+
     private void informarEnvioPendiente() {
-        Utilidad.generarAlerta("Credenciales pendientes",
-                "El personal fue registrado, pero no se pudieron enviar las credenciales al " +
-                "correo.\nPuedes reenviarlas con el botón «Reenviar credenciales».",
+        Utilidad.generarAlerta(TITULO_CREDENCIALES_PENDIENTES, MENSAJE_ENVIO_PENDIENTE,
                 Alert.AlertType.WARNING);
     }
 
@@ -224,7 +259,6 @@ public class GestionarPersonalController implements Initializable {
         btnReenviar.setManaged(true);
     }
 
-    /* Sección: lectura y validación del formulario */
     private IntegrantePersonal construirPersonalDesdeFormulario() {
         IntegrantePersonal personal = new IntegrantePersonal();
         if (personalOriginal != null) {
@@ -236,8 +270,6 @@ public class GestionarPersonalController implements Initializable {
         personal.establecerApellidoMaterno(txtApellidoMaterno.getText());
         personal.establecerCorreo(txtCorreo.getText());
         personal.establecerRol(cmbRol.getValue());
-        /* El formulario de CU-19 y CU-20 no captura especialidad; al editar se conserva la que
-           ya tenía el Tutor para no borrarla de la pantalla de Asignar tutor */
         personal.establecerEspecialidad(personalOriginal == null ? "" :
                 personalOriginal.obtenerEspecialidad());
         return personal;
@@ -249,8 +281,7 @@ public class GestionarPersonalController implements Initializable {
             marcarCampoConError(txtNombre, lblErrorNombre, MENSAJE_CAMPO_OBLIGATORIO);
         }
         if (campos.contains(CampoPersonal.APELLIDOS)) {
-            marcarCampoConError(txtApellidoPaterno, lblErrorApellidos,
-                    "Captura al menos el apellido paterno");
+            marcarCampoConError(txtApellidoPaterno, lblErrorApellidos, MENSAJE_FALTA_APELLIDO);
         }
         if (campos.contains(CampoPersonal.CORREO)) {
             marcarCampoConError(txtCorreo, lblErrorCorreo, MENSAJE_CAMPO_OBLIGATORIO);
@@ -258,6 +289,17 @@ public class GestionarPersonalController implements Initializable {
         if (campos.contains(CampoPersonal.ROL)) {
             cmbRol.setStyle(ESTILO_CAMPO_CON_ERROR);
             lblErrorRol.setText(MENSAJE_CAMPO_OBLIGATORIO);
+        }
+    }
+
+    private void resaltarNombresInvalidos(IntegrantePersonal personal) {
+        List<CampoPersonal> campos = personalServicio.obtenerCamposConNombreInvalido(personal);
+        if (campos.contains(CampoPersonal.NOMBRE)) {
+            marcarCampoConError(txtNombre, lblErrorNombre, MENSAJE_SOLO_LETRAS);
+        }
+        if (campos.contains(CampoPersonal.APELLIDOS)) {
+            txtApellidoMaterno.setStyle(ESTILO_CAMPO_CON_ERROR);
+            marcarCampoConError(txtApellidoPaterno, lblErrorApellidos, MENSAJE_SOLO_LETRAS);
         }
     }
 
@@ -270,6 +312,7 @@ public class GestionarPersonalController implements Initializable {
     private void limpiarErrores() {
         txtNombre.setStyle("");
         txtApellidoPaterno.setStyle("");
+        txtApellidoMaterno.setStyle("");
         txtCorreo.setStyle("");
         cmbRol.setStyle("");
         lblErrorNombre.setText("");
@@ -292,18 +335,9 @@ public class GestionarPersonalController implements Initializable {
                 cambio.getControlNewText().length() <= longitudMaxima ? cambio : null));
     }
 
-    /* Sección: avisos de error y cierre */
-    private void informarErrorDeBaseDeDatos() {
-        Utilidad.generarAlerta("Error",
-                "Error de base de datos. La operación no fue realizada.",
-                Alert.AlertType.ERROR);
-        cerrarVentana();
-    }
-
-    private void informarErrorAlConfirmar() {
-        Utilidad.generarAlerta("Error",
-                "No se pudo confirmar el registro. Los cambios fueron revertidos.",
-                Alert.AlertType.ERROR);
+    private void informarErrorYCerrar(String mensaje, SQLException excepcion) {
+        REGISTRADOR.log(Level.SEVERE, mensaje, excepcion);
+        Utilidad.generarAlerta(TITULO_ERROR, mensaje, Alert.AlertType.ERROR);
         cerrarVentana();
     }
 

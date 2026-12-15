@@ -7,8 +7,8 @@ import coordinacionmedica.servicio.entidad.enumeracion.RolPersonal;
  */
 public class IntegrantePersonal {
 
-    public static final int LONGITUD_MAXIMA_NOMBRE = 60;
-    public static final int LONGITUD_MAXIMA_APELLIDO = 60;
+    public static final int LONGITUD_MAXIMA_NOMBRE = 100;
+    public static final int LONGITUD_MAXIMA_APELLIDO = 100;
     public static final int LONGITUD_MAXIMA_CORREO = 100;
 
     private int idPersonal;
@@ -22,10 +22,8 @@ public class IntegrantePersonal {
     private String contrasenaCifrada;
     private boolean estaActivo;
     private boolean credencialesEnviadas;
-    /* Solo vive en memoria para poder reenviarla (FA04); nunca se guarda en el repositorio */
     private String contrasenaTemporal;
 
-    /* Sección: accesores de los datos */
     public int obtenerIdPersonal() {
         return idPersonal;
     }

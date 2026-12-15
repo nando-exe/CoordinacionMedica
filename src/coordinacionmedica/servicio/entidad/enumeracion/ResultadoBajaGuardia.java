@@ -5,4 +5,4 @@ package coordinacionmedica.servicio.entidad.enumeracion;
  */
 public enum ResultadoBajaGuardia {
     DADA_DE_BAJA, GUARDIA_NO_DISPONIBLE
-        }
+}

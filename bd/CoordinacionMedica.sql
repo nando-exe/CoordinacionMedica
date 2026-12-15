@@ -26,12 +26,13 @@ CREATE TABLE Personas(
 CREATE TABLE Personal(
     idPersonal INT NOT NULL AUTO_INCREMENT,
     idPersona INT NOT NULL UNIQUE,
-    correo VARCHAR(100) NOT NULL UNIQUE,
+    -- Sin UNIQUE: el correo de una cuenta dada de baja se puede volver a usar al
+    -- modificar a otro integrante (FA02 de CU-20 solo lo impide con integrantes activos)
+    correo VARCHAR(100) NOT NULL,
     rolPersonal ENUM('COORDINADORA', 'ADMINISTRATIVO', 'TUTOR') NOT NULL,
-    especialidad VARCHAR(100),
-    numeroPersonal VARCHAR(20) UNIQUE,
     credencialesEnviadas TINYINT(1) NOT NULL DEFAULT 0,
-    PRIMARY KEY(idPersonal)
+    PRIMARY KEY(idPersonal),
+    INDEX idxPersonalCorreo (correo)
 );
 
 CREATE TABLE Estudiantes(
@@ -111,13 +112,21 @@ CREATE TABLE Guardias(
     idGuardia INT NOT NULL AUTO_INCREMENT,
     nombre VARCHAR(80) NOT NULL,
     descripcion VARCHAR(255) NOT NULL,
-    dias VARCHAR(70) NOT NULL,
+    -- SET solo acepta los mismos dias que Horarios.diaDeLaSemana
+    dias SET('LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO')
+        NOT NULL,
     horaInicio TIME NOT NULL,
     horaFin TIME NOT NULL,
     estaActiva TINYINT(1) NOT NULL DEFAULT 1,
+    -- Solo tiene valor si la guardia esta activa, asi el UNIQUE impide dos guardias
+    -- activas con el mismo nombre y horario (FA02 de CU-16) sin bloquear las inactivas
+    claveGuardiaActiva VARCHAR(200) GENERATED ALWAYS AS (
+        CASE WHEN estaActiva = 1
+            THEN CONCAT(LOWER(nombre), '|', dias, '|', horaInicio, '|', horaFin)
+        END) VIRTUAL,
     PRIMARY KEY(idGuardia),
-    INDEX idxGuardiasNombreHorario (nombre, dias, horaInicio, horaFin),
-    CHECK (horaFin > horaInicio)
+    CONSTRAINT uqGuardiasActivas UNIQUE (claveGuardiaActiva),
+    CONSTRAINT chkGuardiasHoras CHECK (horaFin > horaInicio)
 );
 
 CREATE TABLE Cursos(
@@ -221,19 +230,28 @@ INSERT INTO Usuarios (nombreUsuario, contrasenia, rol, estaActivo) VALUES
     ('jperez',     SHA2('12345', 256), 'COORDINADORA', 1),
     ('asanchez',   SHA2('12345', 256), 'PERSONAL',     0),
     ('mhernandez', SHA2('12345', 256), 'PERSONAL',     0),
+    ('crivera',    SHA2('12345', 256), 'PERSONAL',     1),
+    ('dortiz',     SHA2('12345', 256), 'PERSONAL',     1),
     ('lramirez',   SHA2('12345', 256), 'ESTUDIANTE',   1);
 
 INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno) VALUES
     (1, 'Juan',  'Perez',     'Garcia'),
     (2, 'Ana',   'Sanchez',   'Gonzalez'),
     (3, 'Maria', 'Hernandez', 'Garcia'),
-    (4, 'Luis',  'Ramirez',   'Torres');
+    (4, 'Carlos', 'Rivera',   'Lopez'),
+    (5, 'Daniel', 'Ortiz',    'Rojas'),
+    (6, 'Luis',  'Ramirez',   'Torres');
 
 -- [CAMBIO] Ahora requiere correo y rolPersonal
-INSERT INTO Personal (idPersona, correo, rolPersonal, especialidad, credencialesEnviadas) VALUES
-    (1, 'jperez@coordinacion.com',     'COORDINADORA',   NULL,        1),
-    (2, 'asanchez@coordinacion.com',   'ADMINISTRATIVO', NULL,        1),
-    (3, 'mhernandez@coordinacion.com', 'TUTOR',          'Pediatria', 1);
+-- Carlos Rivera y Daniel Ortiz son el personal activo para mostrar CU-20 (Modificar/Dar de
+-- baja personal): Carlos se puede editar y dar de baja; Daniel es Tutor con dos estudiantes
+-- activos, para mostrar FA06 (asignaciones activas). Contrasenia: 12345
+INSERT INTO Personal (idPersona, correo, rolPersonal, credencialesEnviadas) VALUES
+    (1, 'jperez@coordinacion.com',     'COORDINADORA',   1),
+    (2, 'asanchez@coordinacion.com',   'ADMINISTRATIVO', 1),
+    (3, 'mhernandez@coordinacion.com', 'TUTOR',          1),
+    (4, 'crivera@coordinacion.com',    'ADMINISTRATIVO', 1),
+    (5, 'dortiz@coordinacion.com',     'TUTOR',          1);
 
 -- [CAMBIO] El segundo tutor es el integrante del personal Maria Hernandez
 INSERT INTO Tutores (idPersonal, nombre, apellidoPaterno, apellidoMaterno, especialidad) VALUES
@@ -247,7 +265,7 @@ INSERT INTO Tutores (nombre, apellidoPaterno, apellidoMaterno, especialidad) VAL
     ('Patricia','Navarro',  'Silva',  'Ginecologia y Obstetricia');
 
 INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNacimiento, sexo, telefono) VALUES
-    (4, 1, 'S24000001', 1, '1998-05-14', 'MASCULINO', '2281234567');
+    (6, 1, 'S24000001', 1, '1998-05-14', 'MASCULINO', '2281234567');
 
 -- Mas estudiantes de prueba para visualizar la tabla de consulta
 INSERT INTO Usuarios (nombreUsuario, contrasenia, rol, estaActivo) VALUES
@@ -270,6 +288,9 @@ INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno)
     SELECT idUsuario, 'Sofia',  'Mendez',    'Rojas'   FROM Usuarios WHERE nombreUsuario = 'smendez'
     UNION ALL
     SELECT idUsuario, 'Carlos', 'Vega',      'Morales' FROM Usuarios WHERE nombreUsuario = 'cvega';
+-- INSERT ... SELECT reserva ids de mas; se reinicia el contador para que
+-- los ids queden consecutivos (MySQL lo deja en MAX(id) + 1)
+ALTER TABLE Personas AUTO_INCREMENT = 1;
 
 INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNacimiento, sexo, telefono)
     SELECT p.idPersona, 1, 'S24000002', 1, '1999-03-22', 'FEMENINO',  '2281112233' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'alopez'
@@ -283,6 +304,7 @@ INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNac
     SELECT p.idPersona, 1, 'S24000030', 1, '1999-09-09', 'FEMENINO',  '2282334455' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'smendez'
     UNION ALL
     SELECT p.idPersona, NULL, 'S22000004', 3, '1996-12-12', 'MASCULINO', '2282667788' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'cvega';
+ALTER TABLE Estudiantes AUTO_INCREMENT = 1;
 
 INSERT INTO Areas (nombre, descripcion) VALUES
     ('Urgencias', 'Area de atencion de urgencias');
@@ -336,6 +358,7 @@ INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno)
     SELECT idUsuario, 'Andres', 'Juarez', 'Pineda' FROM Usuarios WHERE nombreUsuario = 'ajuarez'
     UNION ALL
     SELECT idUsuario, 'Natalia', 'Ortega', 'Campos' FROM Usuarios WHERE nombreUsuario = 'nortega';
+ALTER TABLE Personas AUTO_INCREMENT = 1;
 
 INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNacimiento, sexo, telefono)
     SELECT p.idPersona, 1, 'S24000101', 1, '1999-01-15', 'MASCULINO', '2283000001' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'dramos'
@@ -353,6 +376,7 @@ INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNac
     SELECT p.idPersona, 1, 'S24000107', 1, '1999-07-15', 'MASCULINO', '2283000007' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'ajuarez'
     UNION ALL
     SELECT p.idPersona, 1, 'S24000108', 1, '1999-08-15', 'FEMENINO', '2283000008' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'nortega';
+ALTER TABLE Estudiantes AUTO_INCREMENT = 1;
 
 INSERT INTO Asignaciones (idEstudiante, fechaInicio, fechaFin)
     SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula = 'S24000101'
@@ -370,6 +394,7 @@ INSERT INTO Asignaciones (idEstudiante, fechaInicio, fechaFin)
     SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula = 'S24000107'
     UNION ALL
     SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula = 'S24000108';
+ALTER TABLE Asignaciones AUTO_INCREMENT = 1;
 
 INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
     SELECT a.idAsignacion, 'LUNES', '09:55', '09:56' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000101'
@@ -451,11 +476,65 @@ INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
     SELECT a.idAsignacion, 'JUEVES', '10:30', '10:31' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000108'
     UNION ALL
     SELECT a.idAsignacion, 'VIERNES', '10:30', '10:31' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000108';
+ALTER TABLE Horarios AUTO_INCREMENT = 1;
+
+-- Registro de Tutor de Daniel Ortiz y sus dos estudiantes activos (FA06 de CU-20)
+INSERT INTO Usuarios (nombreUsuario, contrasenia, rol, estaActivo) VALUES
+    ('imartinez', SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('cnavarro', SHA2('12345', 256), 'ESTUDIANTE', 1);
+
+INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno)
+    SELECT idUsuario, 'Ivan', 'Martinez', 'Luna' FROM Usuarios WHERE nombreUsuario = 'imartinez'
+    UNION ALL
+    SELECT idUsuario, 'Claudia', 'Navarro', 'Rios' FROM Usuarios WHERE nombreUsuario = 'cnavarro';
+ALTER TABLE Personas AUTO_INCREMENT = 1;
+
+INSERT INTO Tutores (idPersonal, nombre, apellidoPaterno, apellidoMaterno, especialidad)
+    SELECT pl.idPersonal, 'Daniel', 'Ortiz', 'Rojas', 'Medicina Familiar'
+    FROM Personal pl JOIN Personas p ON p.idPersona = pl.idPersona
+    JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'dortiz';
+ALTER TABLE Tutores AUTO_INCREMENT = 1;
+
+INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNacimiento, sexo, telefono)
+    SELECT p.idPersona, t.idTutor, 'S24000301', 1, '1999-03-21', 'MASCULINO', '2283100001'
+    FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario
+    JOIN Tutores t ON t.nombre = 'Daniel' AND t.apellidoPaterno = 'Ortiz'
+    WHERE u.nombreUsuario = 'imartinez'
+    UNION ALL
+    SELECT p.idPersona, t.idTutor, 'S24000302', 1, '1999-10-02', 'FEMENINO', '2283100002'
+    FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario
+    JOIN Tutores t ON t.nombre = 'Daniel' AND t.apellidoPaterno = 'Ortiz'
+    WHERE u.nombreUsuario = 'cnavarro';
+ALTER TABLE Estudiantes AUTO_INCREMENT = 1;
 
 -- Asignacion y horario (lunes a viernes de 09:00 a 13:00) para los estudiantes que aun no tienen
 INSERT INTO Asignaciones (idEstudiante, fechaInicio, fechaFin)
     SELECT e.idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes e
     WHERE NOT EXISTS (SELECT 1 FROM Asignaciones a WHERE a.idEstudiante = e.idEstudiante);
+ALTER TABLE Asignaciones AUTO_INCREMENT = 1;
+
+-- Horarios mas largos y variados para elegir al registrar guardias (CU-16 y CU-17).
+-- Son de estudiantes que no se usan en las pruebas de asistencia, asi que esas
+-- pruebas no cambian; los demas reciben lunes a viernes de 09:00 a 13:00 abajo.
+INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
+    SELECT a.idAsignacion, 'LUNES', '14:00', '18:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S23000008'
+    UNION ALL
+    SELECT a.idAsignacion, 'MIERCOLES', '14:00', '18:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S23000008'
+    UNION ALL
+    SELECT a.idAsignacion, 'VIERNES', '14:00', '18:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S23000008'
+    UNION ALL
+    SELECT a.idAsignacion, 'LUNES', '14:00', '18:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S23000015'
+    UNION ALL
+    SELECT a.idAsignacion, 'MIERCOLES', '14:00', '18:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S23000015'
+    UNION ALL
+    SELECT a.idAsignacion, 'VIERNES', '14:00', '18:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S23000015'
+    UNION ALL
+    SELECT a.idAsignacion, 'MARTES', '08:00', '12:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000030'
+    UNION ALL
+    SELECT a.idAsignacion, 'JUEVES', '08:00', '12:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S24000030'
+    UNION ALL
+    SELECT a.idAsignacion, 'SABADO', '08:00', '14:00' FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante WHERE e.matricula = 'S22000004';
+ALTER TABLE Horarios AUTO_INCREMENT = 1;
 
 INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
     SELECT a.idAsignacion, d.dia, '09:00', '13:00'
@@ -463,6 +542,7 @@ INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
     CROSS JOIN (SELECT 'LUNES' AS dia UNION ALL SELECT 'MARTES' UNION ALL SELECT 'MIERCOLES'
                 UNION ALL SELECT 'JUEVES' UNION ALL SELECT 'VIERNES') d
     WHERE NOT EXISTS (SELECT 1 FROM Horarios h WHERE h.idAsignacion = a.idAsignacion);
+ALTER TABLE Horarios AUTO_INCREMENT = 1;
 
 -- =====================================================================
 -- DATOS PARA PROBAR LOS FLUJOS DE ASISTENCIA (revision del proyecto)
@@ -502,14 +582,17 @@ INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno)
     SELECT idUsuario, 'Rosa', 'Medina', 'Ortiz' FROM Usuarios WHERE nombreUsuario = 'rmedina'
     UNION ALL
     SELECT idUsuario, 'Hugo', 'Pena',   'Salas' FROM Usuarios WHERE nombreUsuario = 'hpena';
+ALTER TABLE Personas AUTO_INCREMENT = 1;
 
 INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNacimiento, sexo, telefono)
     SELECT p.idPersona, 1, 'S24000201', 1, '1999-04-10', 'FEMENINO',  '2284100001' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'rmedina'
     UNION ALL
     SELECT p.idPersona, 1, 'S24000202', 1, '1998-08-21', 'MASCULINO', '2284100002' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'hpena';
+ALTER TABLE Estudiantes AUTO_INCREMENT = 1;
 
 INSERT INTO Asignaciones (idEstudiante, fechaInicio, fechaFin)
     SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula IN ('S24000201', 'S24000202');
+ALTER TABLE Asignaciones AUTO_INCREMENT = 1;
 
 INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
     SELECT a.idAsignacion, d.dia, '00:00', '00:01'
@@ -519,6 +602,7 @@ INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
                 UNION ALL SELECT 'JUEVES' UNION ALL SELECT 'VIERNES' UNION ALL SELECT 'SABADO'
                 UNION ALL SELECT 'DOMINGO') d
     WHERE e.matricula IN ('S24000201', 'S24000202');
+ALTER TABLE Horarios AUTO_INCREMENT = 1;
 
 -- ---------------------------------------------------------------------
 -- 2) Flujo EXTEMPORANEA (se prueba como coordinadora: jperez).
@@ -534,6 +618,7 @@ INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, horaSalida, estado)
     SELECT a.idAsignacion, '2026-12-04', '09:10', NULL, 'INCOMPLETA'
     FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante
     WHERE e.matricula = 'S24000001';
+ALTER TABLE Asistencias AUTO_INCREMENT = 1;
 
 -- 2b) Corregir una ANOMALA: Luis Hernandez (lhernandez, S24000003) llego tarde
 --     el jueves 03/12/2026 (09:40).
@@ -542,6 +627,7 @@ INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, horaSalida, estado)
     SELECT a.idAsignacion, '2026-12-03', '09:40', '13:00', 'ANOMALA'
     FROM Asignaciones a JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante
     WHERE e.matricula = 'S24000003';
+ALTER TABLE Asistencias AUTO_INCREMENT = 1;
 
 -- 2c) Dia sin asistencia: Ana Lopez (alopez, S24000002) asistio de lunes 30/11
 --     a jueves 03/12/2026, pero el viernes 04/12/2026 no tiene registro.
@@ -558,6 +644,52 @@ INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, horaSalida, estado)
     CROSS JOIN (SELECT '2026-11-30' AS fecha, '08:57' AS entrada UNION ALL SELECT '2026-12-01', '09:02'
                 UNION ALL SELECT '2026-12-02', '08:55' UNION ALL SELECT '2026-12-03', '09:01') f
     WHERE e.matricula = 'S24000002';
+ALTER TABLE Asistencias AUTO_INCREMENT = 1;
+
+-- ---------------------------------------------------------------------
+-- Orden de los ids: las asignaciones, sus horarios y sus asistencias se insertan en varios
+-- bloques; se vuelven a numerar para que queden ordenados por estudiante, asignacion, dia y
+-- fecha. Ninguna otra tabla hace referencia a estas tres
+-- ---------------------------------------------------------------------
+CREATE TEMPORARY TABLE AsignacionesAnteriores AS
+    SELECT idAsignacion, idEstudiante, fechaInicio, fechaFin, estatus,
+        ROW_NUMBER() OVER (ORDER BY idEstudiante, fechaInicio, idAsignacion) AS idNuevo
+    FROM Asignaciones;
+CREATE TEMPORARY TABLE HorariosAnteriores AS
+    SELECT idAsignacion, diaDeLaSemana, horaEntrada, horaSalida FROM Horarios;
+CREATE TEMPORARY TABLE AsistenciasAnteriores AS
+    SELECT idAsignacion, fecha, horaEntrada, horaSalida, estado, idSupervisor FROM Asistencias;
+
+DELETE FROM Asistencias WHERE idAsistencia > 0;
+DELETE FROM Horarios WHERE idHorario > 0;
+DELETE FROM Asignaciones WHERE idAsignacion > 0;
+ALTER TABLE Asistencias AUTO_INCREMENT = 1;
+ALTER TABLE Horarios AUTO_INCREMENT = 1;
+ALTER TABLE Asignaciones AUTO_INCREMENT = 1;
+
+INSERT INTO Asignaciones (idAsignacion, idEstudiante, fechaInicio, fechaFin, estatus)
+    SELECT idNuevo, idEstudiante, fechaInicio, fechaFin, estatus FROM AsignacionesAnteriores
+    ORDER BY idNuevo;
+ALTER TABLE Asignaciones AUTO_INCREMENT = 1;
+
+INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
+    SELECT anterior.idNuevo, horario.diaDeLaSemana, horario.horaEntrada, horario.horaSalida
+    FROM HorariosAnteriores horario
+    JOIN AsignacionesAnteriores anterior ON anterior.idAsignacion = horario.idAsignacion
+    ORDER BY anterior.idNuevo, horario.diaDeLaSemana, horario.horaEntrada;
+ALTER TABLE Horarios AUTO_INCREMENT = 1;
+
+INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, horaSalida, estado, idSupervisor)
+    SELECT anterior.idNuevo, asistencia.fecha, asistencia.horaEntrada, asistencia.horaSalida,
+        asistencia.estado, asistencia.idSupervisor
+    FROM AsistenciasAnteriores asistencia
+    JOIN AsignacionesAnteriores anterior ON anterior.idAsignacion = asistencia.idAsignacion
+    ORDER BY anterior.idNuevo, asistencia.fecha;
+ALTER TABLE Asistencias AUTO_INCREMENT = 1;
+
+DROP TEMPORARY TABLE AsistenciasAnteriores;
+DROP TEMPORARY TABLE HorariosAnteriores;
+DROP TEMPORARY TABLE AsignacionesAnteriores;
 
 -- ---------------------------------------------------------------------
 -- Cursos de ejemplo (CU-11 a CU-15)
@@ -572,17 +704,20 @@ INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, estaActiva)
     SELECT e.idEstudiante, c.idCurso, '2026-A', 1
     FROM Estudiantes e JOIN Cursos c ON c.nombre = 'Primeros auxilios'
     WHERE e.matricula IN ('S24000001', 'S24000002');
+ALTER TABLE Inscripciones AUTO_INCREMENT = 1;
 
 INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, estaActiva)
     SELECT e.idEstudiante, c.idCurso, '2026-A', 1
     FROM Estudiantes e JOIN Cursos c ON c.nombre = 'Reanimacion cardiopulmonar'
     WHERE e.matricula = 'S24000003';
+ALTER TABLE Inscripciones AUTO_INCREMENT = 1;
 
 -- Inscritos sin constancia, para probar el CU-15
 INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, estaActiva)
     SELECT e.idEstudiante, c.idCurso, '2026-A', 1
     FROM Estudiantes e JOIN Cursos c ON c.nombre = 'Primeros auxilios'
     WHERE e.matricula IN ('S24000101', 'S24000102', 'S24000103');
+ALTER TABLE Inscripciones AUTO_INCREMENT = 1;
 
 -- ---------------------------------------------------------------------
 -- Guardias de ejemplo (CU-16 y CU-17)
@@ -591,11 +726,11 @@ INSERT INTO Guardias (nombre, descripcion, dias, horaInicio, horaFin, estaActiva
     ('Guardia de urgencias', 'Atencion en el area de urgencias adultos',
         'LUNES,MARTES,MIERCOLES,JUEVES,VIERNES', '09:00', '13:00', 1),
     ('Guardia de hospitalizacion', 'Cobertura de pacientes hospitalizados',
-        'LUNES,MIERCOLES,VIERNES', '10:00', '12:00', 1),
+        'LUNES,MIERCOLES,VIERNES', '14:00', '18:00', 1),
     ('Guardia de pediatria', 'Apoyo en urgencias pediatricas',
-        'MARTES,JUEVES', '09:00', '11:00', 1),
+        'MARTES,JUEVES', '08:00', '12:00', 1),
     ('Guardia anterior (inactiva)', 'Guardia dada de baja, solo para pruebas',
-        'VIERNES', '11:00', '13:00', 0);
+        'SABADO', '08:00', '14:00', 0);
 
 -- ---------------------------------------------------------------------
 -- Constancias de ejemplo (CU-15 y CU-18)
@@ -608,3 +743,4 @@ INSERT INTO Constancias (idInscripcion, idEstudiante, idCurso, folio, fechaEmisi
     FROM Inscripciones i
     JOIN Estudiantes e ON e.idEstudiante = i.idEstudiante
     WHERE e.matricula IN ('S24000001', 'S24000002', 'S24000003');
+ALTER TABLE Constancias AUTO_INCREMENT = 1;

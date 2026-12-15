@@ -29,8 +29,6 @@ public class PersonalServicioTest {
     private CorreoServicioFalso correoServicio;
     private PersonalServicio personalServicio;
 
-    /* Sección: preparación de cada prueba */
-    // Cada prueba empieza sin personal registrado y con el correo funcionando
     @Before
     public void prepararPrueba() {
         personalRepositorio = new PersonalRepositorioFalso();
@@ -38,7 +36,6 @@ public class PersonalServicioTest {
         personalServicio = new PersonalServicio(personalRepositorio, correoServicio);
     }
 
-    /* Sección: datos de ejemplo para las pruebas */
     private IntegrantePersonal crearIntegrante(String nombre, String apellidoPaterno,
             String correo, RolPersonal rol) {
         IntegrantePersonal integrante = new IntegrantePersonal();
@@ -68,8 +65,6 @@ public class PersonalServicioTest {
         copia.establecerEstaActivo(integrante.obtenerEstaActivo());
         return copia;
     }
-
-    /* Sección: CU-19 Registrar personal */
 
     @Test
     public void registrarPersonalCompletoLoGuardaActivoYEnviaCredenciales() throws SQLException {
@@ -141,6 +136,42 @@ public class PersonalServicioTest {
     }
 
     @Test
+    public void registrarPersonalConNumerosEnElNombreRegresaNombreInvalido()
+            throws SQLException {
+        IntegrantePersonal integrante = crearIntegrante("Juan123", "Perez", CORREO,
+                RolPersonal.ADMINISTRATIVO);
+
+        ResultadoRegistroPersonal resultado = personalServicio.registrarPersonal(integrante);
+
+        assertEquals(ResultadoRegistroPersonal.NOMBRE_INVALIDO, resultado);
+        assertEquals(0, personalRepositorio.obtenerNumeroDeEscrituras());
+    }
+
+    @Test
+    public void obtenerCamposConNombreInvalidoRevisaTambienElApellidoMaterno() {
+        IntegrantePersonal integrante = crearIntegrante("María José", "Núñez", CORREO,
+                RolPersonal.ADMINISTRATIVO);
+        integrante.establecerApellidoMaterno("Lopez#");
+
+        List<CampoPersonal> camposInvalidos =
+                personalServicio.obtenerCamposConNombreInvalido(integrante);
+
+        assertEquals(1, camposInvalidos.size());
+        assertTrue(camposInvalidos.contains(CampoPersonal.APELLIDOS));
+    }
+
+    @Test
+    public void registrarPersonalConApellidoMuyLargoGeneraUsuarioDeVeinteCaracteres()
+            throws SQLException {
+        IntegrantePersonal integrante = crearIntegrante("Ana",
+                "Fernandez De La Garza Montemayor", CORREO, RolPersonal.ADMINISTRATIVO);
+
+        personalServicio.registrarPersonal(integrante);
+
+        assertTrue(integrante.obtenerNombreUsuario().length() <= 20);
+    }
+
+    @Test
     public void registrarPersonalSinDatosRegresaCamposIncompletos() throws SQLException {
         ResultadoRegistroPersonal resultado = personalServicio.registrarPersonal(
                 crearIntegrante("", " ", "", null));
@@ -188,8 +219,6 @@ public class PersonalServicioTest {
                 integrante.obtenerIdPersonal()).obtenerCredencialesEnviadas());
     }
 
-    /* Sección: CU-20 Modificar personal */
-
     @Test
     public void modificarPersonalConSuMismoCorreoLoActualiza() throws SQLException {
         IntegrantePersonal original = crearIntegrante("Juan", "Perez", CORREO,
@@ -204,6 +233,21 @@ public class PersonalServicioTest {
         assertEquals(ResultadoModificacionPersonal.MODIFICADO, resultado);
         assertEquals("Perez Lara", personalRepositorio.obtenerPersonalPorId(
                 original.obtenerIdPersonal()).obtenerApellidoPaterno());
+    }
+
+    @Test
+    public void modificarPersonalConSimbolosEnElApellidoRegresaNombreInvalido()
+            throws SQLException {
+        IntegrantePersonal original = crearIntegrante("Juan", "Perez", CORREO,
+                RolPersonal.ADMINISTRATIVO);
+        personalServicio.registrarPersonal(original);
+        IntegrantePersonal modificado = copiarIntegrante(original);
+        modificado.establecerApellidoPaterno("Perez_2");
+
+        ResultadoModificacionPersonal resultado = personalServicio.modificarPersonal(
+                copiarIntegrante(original), modificado);
+
+        assertEquals(ResultadoModificacionPersonal.NOMBRE_INVALIDO, resultado);
     }
 
     @Test
@@ -251,8 +295,6 @@ public class PersonalServicioTest {
         assertEquals(RolPersonal.TUTOR, personalRepositorio.obtenerPersonalPorId(
                 original.obtenerIdPersonal()).obtenerRol());
     }
-
-    /* Sección: CU-20 Dar de baja personal */
 
     @Test
     public void darDeBajaPersonalActivoLoDejaInactivo() throws SQLException {

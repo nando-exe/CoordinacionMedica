@@ -12,7 +12,6 @@ public class CorreoServicioFalso implements ICorreoServicio {
     private int numeroDeEnvios = 0;
     private String ultimaContrasenaEnviada;
 
-    /* Sección: control del repositorio falso desde las pruebas */
     public void establecerDebeFallarElEnvio(boolean debeFallarElEnvio) {
         this.debeFallarElEnvio = debeFallarElEnvio;
     }
@@ -25,7 +24,6 @@ public class CorreoServicioFalso implements ICorreoServicio {
         return ultimaContrasenaEnviada;
     }
 
-    /* Sección: implementación en memoria del repositorio */
     @Override
     public void enviarCredenciales(String correo, String nombreUsuario,
             String contrasenaTemporal) throws EnvioCorreoExcepcion {

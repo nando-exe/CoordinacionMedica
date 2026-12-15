@@ -2,7 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextArea?>
@@ -33,28 +33,7 @@
       <TextArea fx:id="txtDescripcion" prefRowCount="4" wrapText="true" />
       <Label fx:id="lblErrorDescripcion" textFill="#c62828" />
       <Label text="Horario asignado:" />
-      <HBox spacing="10.0">
-         <children>
-            <CheckBox fx:id="chkLunes" mnemonicParsing="false" text="Lun" />
-            <CheckBox fx:id="chkMartes" mnemonicParsing="false" text="Mar" />
-            <CheckBox fx:id="chkMiercoles" mnemonicParsing="false" text="Mié" />
-            <CheckBox fx:id="chkJueves" mnemonicParsing="false" text="Jue" />
-            <CheckBox fx:id="chkViernes" mnemonicParsing="false" text="Vie" />
-            <CheckBox fx:id="chkSabado" mnemonicParsing="false" text="Sáb" />
-            <CheckBox fx:id="chkDomingo" mnemonicParsing="false" text="Dom" />
-         </children>
-      </HBox>
-      <HBox alignment="CENTER_LEFT" spacing="8.0">
-         <VBox.margin>
-            <Insets top="4.0" />
-         </VBox.margin>
-         <children>
-            <TextField fx:id="txtHoraInicio" prefWidth="80.0" promptText="09:00" />
-            <Label text="a" />
-            <TextField fx:id="txtHoraFin" prefWidth="80.0" promptText="13:00" />
-            <Label text="(HH:mm, dentro del horario de clases)" textFill="#666666" />
-         </children>
-      </HBox>
+      <ComboBox fx:id="cmbHorario" maxWidth="Infinity" promptText="Seleccione un horario de clases..." />
       <Label fx:id="lblErrorHorario" textFill="#c62828" />
       <HBox alignment="CENTER_RIGHT" spacing="12.0">
          <children>

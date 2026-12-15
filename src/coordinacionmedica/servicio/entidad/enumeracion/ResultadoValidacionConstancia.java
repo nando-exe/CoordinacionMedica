@@ -5,4 +5,4 @@ package coordinacionmedica.servicio.entidad.enumeracion;
  */
 public enum ResultadoValidacionConstancia {
     VALIDADA, CONSTANCIA_NO_PENDIENTE
-        }
+}
