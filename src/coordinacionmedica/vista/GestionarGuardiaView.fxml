@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
@@ -32,9 +33,34 @@
       <Label text="Descripción:" />
       <TextArea fx:id="txtDescripcion" prefRowCount="4" wrapText="true" />
       <Label fx:id="lblErrorDescripcion" textFill="#c62828" />
-      <Label text="Horario asignado:" />
-      <ComboBox fx:id="cmbHorario" maxWidth="Infinity" promptText="Seleccione un horario de clases..." />
+      <Label text="Días de la guardia:" />
+      <HBox fx:id="pnlDias" spacing="10.0">
+         <children>
+            <CheckBox fx:id="chkLunes" mnemonicParsing="false" text="Lun" />
+            <CheckBox fx:id="chkMartes" mnemonicParsing="false" text="Mar" />
+            <CheckBox fx:id="chkMiercoles" mnemonicParsing="false" text="Mié" />
+            <CheckBox fx:id="chkJueves" mnemonicParsing="false" text="Jue" />
+            <CheckBox fx:id="chkViernes" mnemonicParsing="false" text="Vie" />
+            <CheckBox fx:id="chkSabado" mnemonicParsing="false" text="Sáb" />
+            <CheckBox fx:id="chkDomingo" mnemonicParsing="false" text="Dom" />
+         </children>
+         <padding>
+            <Insets bottom="4.0" left="4.0" right="4.0" top="4.0" />
+         </padding>
+      </HBox>
+      <Label text="Horario de la guardia:" />
+      <HBox alignment="CENTER_LEFT" spacing="8.0">
+         <children>
+            <Label text="De" />
+            <ComboBox fx:id="cmbHoraInicio" prefWidth="110.0" promptText="Inicio" />
+            <Label text="a" />
+            <ComboBox fx:id="cmbHoraFin" prefWidth="110.0" promptText="Fin" />
+         </children>
+      </HBox>
       <Label fx:id="lblErrorHorario" textFill="#c62828" />
+      <Label text="Estudiante asignado:" />
+      <ComboBox fx:id="cmbEstudiante" disable="true" maxWidth="Infinity" promptText="Primero elige los días y el horario" />
+      <Label fx:id="lblErrorEstudiante" textFill="#c62828" />
       <HBox alignment="CENTER_RIGHT" spacing="12.0">
          <children>
             <Button fx:id="btnCancelar" cancelButton="true" mnemonicParsing="false" onAction="#cancelarRegistro" text="Cancelar" />

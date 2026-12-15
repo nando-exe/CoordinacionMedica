@@ -1,14 +1,16 @@
 package coordinacionmedica.servicio;
 
 import coordinacionmedica.servicio.interfaz.IGuardiaRepositorio;
-import coordinacionmedica.servicio.entidad.BloqueHorario;
+import coordinacionmedica.servicio.entidad.EstudianteDeGuardia;
 import coordinacionmedica.servicio.entidad.Guardia;
 import coordinacionmedica.servicio.entidad.Horario;
 import coordinacionmedica.servicio.entidad.enumeracion.DiaSemana;
 import java.sql.SQLException;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author yajseel
@@ -16,7 +18,8 @@ import java.util.List;
 public class GuardiaRepositorioFalso implements IGuardiaRepositorio {
 
     private final List<Guardia> guardiasAlmacenadas = new ArrayList<>();
-    private final List<Horario> clasesActivas = new ArrayList<>();
+    private final Map<EstudianteDeGuardia, List<Horario>> horariosPorEstudiante =
+            new LinkedHashMap<>();
     private int ultimoIdGuardia = 0;
     private boolean debeFallarLaConexion = false;
     private boolean otraSesionDaDeBajaPrimero = false;
@@ -30,8 +33,10 @@ public class GuardiaRepositorioFalso implements IGuardiaRepositorio {
         this.otraSesionDaDeBajaPrimero = otraSesionDaDeBajaPrimero;
     }
 
-    public void agregarClase(DiaSemana dia, LocalTime horaEntrada, LocalTime horaSalida) {
-        clasesActivas.add(new Horario(0, 0, dia, horaEntrada, horaSalida));
+    public void agregarHorario(EstudianteDeGuardia estudiante, DiaSemana dia,
+            LocalTime horaEntrada, LocalTime horaSalida) {
+        horariosPorEstudiante.computeIfAbsent(estudiante, clave -> new ArrayList<>())
+                .add(new Horario(0, 0, dia, horaEntrada, horaSalida));
     }
 
     public int obtenerNumeroDeEscrituras() {
@@ -64,45 +69,48 @@ public class GuardiaRepositorioFalso implements IGuardiaRepositorio {
     }
 
     @Override
-    public boolean verificarSiHayClasesEnHorario(DiaSemana dia, LocalTime horaInicio,
-            LocalTime horaFin) throws SQLException {
-        lanzarErrorSiDebeFallar();
-        for (Horario clase : clasesActivas) {
-            if (clase.obtenerDiaDeLaSemana() == dia &&
-                    !clase.obtenerHoraEntrada().isAfter(horaInicio) &&
-                    !clase.obtenerHoraSalida().isBefore(horaFin)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    @Override
-    public List<BloqueHorario> obtenerBloquesDeClases() throws SQLException {
-        lanzarErrorSiDebeFallar();
-        List<BloqueHorario> bloques = new ArrayList<>();
-        List<Horario> clasesPendientes = new ArrayList<>(clasesActivas);
-        while (!clasesPendientes.isEmpty()) {
-            Horario primera = clasesPendientes.get(0);
-            List<DiaSemana> dias = new ArrayList<>();
-            for (Horario clase : new ArrayList<>(clasesPendientes)) {
-                if (clase.obtenerHoraEntrada().equals(primera.obtenerHoraEntrada()) &&
-                        clase.obtenerHoraSalida().equals(primera.obtenerHoraSalida())) {
-                    dias.add(clase.obtenerDiaDeLaSemana());
-                    clasesPendientes.remove(clase);
-                }
-            }
-            bloques.add(new BloqueHorario(dias, primera.obtenerHoraEntrada(),
-                    primera.obtenerHoraSalida()));
-        }
-        return bloques;
-    }
-
-    @Override
     public boolean verificarSiGuardiaEstaActiva(int idGuardia) throws SQLException {
         lanzarErrorSiDebeFallar();
         Guardia guardiaAlmacenada = obtenerGuardiaAlmacenada(idGuardia);
         return guardiaAlmacenada != null && guardiaAlmacenada.obtenerEstaActiva();
+    }
+
+    @Override
+    public List<EstudianteDeGuardia> obtenerEstudiantesDisponibles(List<DiaSemana> dias,
+            LocalTime horaInicio, LocalTime horaFin) throws SQLException {
+        lanzarErrorSiDebeFallar();
+        List<EstudianteDeGuardia> disponibles = new ArrayList<>();
+        for (EstudianteDeGuardia estudiante : horariosPorEstudiante.keySet()) {
+            boolean cubreTodosLosDias = true;
+            for (DiaSemana dia : dias) {
+                cubreTodosLosDias = cubreTodosLosDias && verificarSiEstudianteCubreHorario(
+                        estudiante.obtenerIdEstudiante(), dia, horaInicio, horaFin);
+            }
+            if (cubreTodosLosDias) {
+                disponibles.add(estudiante);
+            }
+        }
+        return disponibles;
+    }
+
+    @Override
+    public boolean verificarSiEstudianteCubreHorario(int idEstudiante, DiaSemana dia,
+            LocalTime horaInicio, LocalTime horaFin) throws SQLException {
+        lanzarErrorSiDebeFallar();
+        for (Map.Entry<EstudianteDeGuardia, List<Horario>> entrada :
+                horariosPorEstudiante.entrySet()) {
+            if (entrada.getKey().obtenerIdEstudiante() != idEstudiante) {
+                continue;
+            }
+            for (Horario horario : entrada.getValue()) {
+                if (horario.obtenerDiaDeLaSemana() == dia &&
+                        !horario.obtenerHoraEntrada().isAfter(horaInicio) &&
+                        !horario.obtenerHoraSalida().isBefore(horaFin)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     @Override
@@ -122,9 +130,11 @@ public class GuardiaRepositorioFalso implements IGuardiaRepositorio {
         lanzarErrorSiDebeFallar();
         ultimoIdGuardia++;
         guardia.establecerIdGuardia(ultimoIdGuardia);
-        guardiasAlmacenadas.add(new Guardia(ultimoIdGuardia, guardia.obtenerNombre(),
+        Guardia guardiaAlmacenada = new Guardia(ultimoIdGuardia, guardia.obtenerNombre(),
                 guardia.obtenerDescripcion(), guardia.obtenerDias(), guardia.obtenerHoraInicio(),
-                guardia.obtenerHoraFin(), guardia.obtenerEstaActiva()));
+                guardia.obtenerHoraFin(), guardia.obtenerEstaActiva());
+        guardiaAlmacenada.establecerEstudiante(guardia.obtenerEstudiante());
+        guardiasAlmacenadas.add(guardiaAlmacenada);
         numeroDeEscrituras++;
     }
 
@@ -137,6 +147,7 @@ public class GuardiaRepositorioFalso implements IGuardiaRepositorio {
         guardiaAlmacenada.establecerDias(guardia.obtenerDias());
         guardiaAlmacenada.establecerHoraInicio(guardia.obtenerHoraInicio());
         guardiaAlmacenada.establecerHoraFin(guardia.obtenerHoraFin());
+        guardiaAlmacenada.establecerEstudiante(guardia.obtenerEstudiante());
         numeroDeEscrituras++;
     }
 

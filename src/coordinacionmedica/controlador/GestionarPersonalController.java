@@ -56,6 +56,9 @@ public class GestionarPersonalController implements Initializable {
     private static final String MENSAJE_TUTOR_CON_ESTUDIANTES =
             "Reasigna sus estudiantes antes de cambiar el rol";
     private static final String MENSAJE_PERSONAL_REGISTRADO = "Personal registrado con éxito";
+    private static final String FORMATO_CREDENCIALES =
+            "\n\nUsuario: %s\nContraseña temporal: %s";
+    private static final String FORMATO_CREDENCIALES_ENVIADAS = "\nEnviadas a: %s";
     private static final String MENSAJE_DATOS_ACTUALIZADOS = "Datos actualizados correctamente";
     private static final String MENSAJE_CREDENCIALES_ENVIADAS = "Credenciales enviadas con éxito";
     private static final String MENSAJE_OPERACION_CANCELADA = "Operación cancelada";
@@ -190,7 +193,9 @@ public class GestionarPersonalController implements Initializable {
                 informarCorreoDuplicado(MENSAJE_CORREO_DUPLICADO_REGISTRO);
                 break;
             case REGISTRADO:
-                Utilidad.generarAlerta(TITULO_REGISTRO, MENSAJE_PERSONAL_REGISTRADO,
+                Utilidad.generarAlerta(TITULO_REGISTRO, MENSAJE_PERSONAL_REGISTRADO +
+                        describirCredenciales(personal) +
+                        String.format(FORMATO_CREDENCIALES_ENVIADAS, personal.obtenerCorreo()),
                         Alert.AlertType.INFORMATION);
                 cerrarVentana();
                 break;
@@ -243,8 +248,13 @@ public class GestionarPersonalController implements Initializable {
     }
 
     private void informarEnvioPendiente() {
-        Utilidad.generarAlerta(TITULO_CREDENCIALES_PENDIENTES, MENSAJE_ENVIO_PENDIENTE,
-                Alert.AlertType.WARNING);
+        Utilidad.generarAlerta(TITULO_CREDENCIALES_PENDIENTES, MENSAJE_ENVIO_PENDIENTE +
+                describirCredenciales(personalRegistrado), Alert.AlertType.WARNING);
+    }
+
+    private String describirCredenciales(IntegrantePersonal personal) {
+        return String.format(FORMATO_CREDENCIALES, personal.obtenerNombreUsuario(),
+                personal.obtenerContrasenaTemporal());
     }
 
     private void bloquearFormularioYOfrecerReenvio() {

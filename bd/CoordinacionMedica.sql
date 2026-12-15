@@ -117,6 +117,8 @@ CREATE TABLE Guardias(
         NOT NULL,
     horaInicio TIME NOT NULL,
     horaFin TIME NOT NULL,
+    -- Estudiante que cubre la guardia; su horario asignado debe cubrir dias y horas
+    idEstudiante INT NOT NULL,
     estaActiva TINYINT(1) NOT NULL DEFAULT 1,
     -- Solo tiene valor si la guardia esta activa, asi el UNIQUE impide dos guardias
     -- activas con el mismo nombre y horario (FA02 de CU-16) sin bloquear las inactivas
@@ -218,6 +220,9 @@ ADD FOREIGN KEY (idResponsable) REFERENCES Usuarios(idUsuario);
 
 ALTER TABLE Constancias
 ADD FOREIGN KEY (idInscripcion) REFERENCES Inscripciones(idInscripcion);
+
+ALTER TABLE Guardias
+ADD FOREIGN KEY (idEstudiante) REFERENCES Estudiantes(idEstudiante);
 
 -- ---------------------------------------------------------------------
 -- Datos de prueba (contrasenia de todos: 12345)
@@ -717,17 +722,23 @@ INSERT INTO Inscripciones (idEstudiante, idCurso, periodo, estaActiva)
 ALTER TABLE Inscripciones AUTO_INCREMENT = 1;
 
 -- ---------------------------------------------------------------------
--- Guardias de ejemplo (CU-16 y CU-17)
+-- Guardias de ejemplo (CU-16 y CU-17); cada estudiante tiene horario asignado que cubre
+-- los dias y las horas de su guardia
 -- ---------------------------------------------------------------------
-INSERT INTO Guardias (nombre, descripcion, dias, horaInicio, horaFin, estaActiva) VALUES
+INSERT INTO Guardias (nombre, descripcion, dias, horaInicio, horaFin, idEstudiante,
+        estaActiva) VALUES
     ('Guardia de urgencias', 'Atencion en el area de urgencias adultos',
-        'LUNES,MARTES,MIERCOLES,JUEVES,VIERNES', '09:00', '13:00', 1),
+        'LUNES,MARTES,MIERCOLES,JUEVES,VIERNES', '09:00', '13:00',
+        (SELECT idEstudiante FROM Estudiantes WHERE matricula = 'S24000001'), 1),
     ('Guardia de hospitalizacion', 'Cobertura de pacientes hospitalizados',
-        'LUNES,MIERCOLES,VIERNES', '14:00', '18:00', 1),
+        'LUNES,MIERCOLES,VIERNES', '14:00', '18:00',
+        (SELECT idEstudiante FROM Estudiantes WHERE matricula = 'S23000008'), 1),
     ('Guardia de pediatria', 'Apoyo en urgencias pediatricas',
-        'MARTES,JUEVES', '08:00', '12:00', 1),
+        'MARTES,JUEVES', '08:00', '12:00',
+        (SELECT idEstudiante FROM Estudiantes WHERE matricula = 'S24000030'), 1),
     ('Guardia anterior (inactiva)', 'Guardia dada de baja, solo para pruebas',
-        'SABADO', '08:00', '14:00', 0);
+        'SABADO', '08:00', '14:00',
+        (SELECT idEstudiante FROM Estudiantes WHERE matricula = 'S22000004'), 0);
 
 -- ---------------------------------------------------------------------
 -- Constancias de ejemplo (CU-15 y CU-18)

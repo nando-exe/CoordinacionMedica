@@ -153,6 +153,9 @@ public class ListadoGuardiasController implements Initializable {
         Label lblHorario = new Label("Horario: " + guardia.obtenerHorario());
         lblHorario.setStyle("-fx-text-fill: #616161; -fx-font-size: 11px;");
         lblHorario.setWrapText(true);
+        Label lblEstudiante = new Label("Estudiante: " + guardia.obtenerEstudiante());
+        lblEstudiante.setStyle("-fx-text-fill: #616161; -fx-font-size: 11px;");
+        lblEstudiante.setWrapText(true);
         Button btnDarDeBaja = new Button("Dar de baja");
         btnDarDeBaja.setOnAction(evento -> darDeBajaGuardia(guardia));
         Button btnEditar = new Button("Editar");
@@ -160,7 +163,7 @@ public class ListadoGuardiasController implements Initializable {
         btnEditar.setOnAction(evento -> editarGuardia(guardia));
         HBox pnlBotones = new HBox(8.0, btnDarDeBaja, btnEditar);
         pnlBotones.setAlignment(Pos.CENTER_RIGHT);
-        VBox pnlTarjeta = new VBox(6.0, lblNombre, lblHorario, pnlBotones);
+        VBox pnlTarjeta = new VBox(6.0, lblNombre, lblHorario, lblEstudiante, pnlBotones);
         pnlTarjeta.setStyle(ESTILO_TARJETA);
         return pnlTarjeta;
     }

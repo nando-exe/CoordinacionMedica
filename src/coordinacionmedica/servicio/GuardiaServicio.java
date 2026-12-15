@@ -1,7 +1,7 @@
 package coordinacionmedica.servicio;
 
 import coordinacionmedica.servicio.interfaz.IGuardiaRepositorio;
-import coordinacionmedica.servicio.entidad.BloqueHorario;
+import coordinacionmedica.servicio.entidad.EstudianteDeGuardia;
 import coordinacionmedica.servicio.entidad.Guardia;
 import coordinacionmedica.servicio.entidad.enumeracion.CampoGuardia;
 import coordinacionmedica.servicio.entidad.enumeracion.DiaSemana;
@@ -9,6 +9,7 @@ import coordinacionmedica.servicio.entidad.enumeracion.ResultadoBajaGuardia;
 import coordinacionmedica.servicio.entidad.enumeracion.ResultadoModificacionGuardia;
 import coordinacionmedica.servicio.entidad.enumeracion.ResultadoRegistroGuardia;
 import java.sql.SQLException;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,6 +36,9 @@ public class GuardiaServicio {
                 guardia.obtenerHoraFin() == null) {
             camposIncompletos.add(CampoGuardia.HORARIO);
         }
+        if (guardia.obtenerEstudiante() == null) {
+            camposIncompletos.add(CampoGuardia.ESTUDIANTE);
+        }
         return camposIncompletos;
     }
 
@@ -46,8 +50,8 @@ public class GuardiaServicio {
         if (!verificarSiRangoDeHorasEsValido(guardia)) {
             return ResultadoRegistroGuardia.HORARIO_INVALIDO;
         }
-        if (!obtenerDiasSinClases(guardia).isEmpty()) {
-            return ResultadoRegistroGuardia.HORARIO_SIN_CLASES;
+        if (!obtenerDiasFueraDelHorarioDelEstudiante(guardia).isEmpty()) {
+            return ResultadoRegistroGuardia.ESTUDIANTE_FUERA_DE_HORARIO;
         }
         boolean esDuplicada = guardiaRepositorio.verificarSiExisteGuardiaActiva(
                 guardia.obtenerNombre(), guardia.obtenerDias(), guardia.obtenerHoraInicio(),
@@ -73,8 +77,8 @@ public class GuardiaServicio {
         if (!verificarSiRangoDeHorasEsValido(modificada)) {
             return ResultadoModificacionGuardia.HORARIO_INVALIDO;
         }
-        if (!obtenerDiasSinClases(modificada).isEmpty()) {
-            return ResultadoModificacionGuardia.HORARIO_SIN_CLASES;
+        if (!obtenerDiasFueraDelHorarioDelEstudiante(modificada).isEmpty()) {
+            return ResultadoModificacionGuardia.ESTUDIANTE_FUERA_DE_HORARIO;
         }
         if (!verificarSiHayCambios(original, modificada)) {
             return ResultadoModificacionGuardia.SIN_CAMBIOS;
@@ -94,20 +98,27 @@ public class GuardiaServicio {
         return ResultadoBajaGuardia.DADA_DE_BAJA;
     }
 
-    public List<BloqueHorario> obtenerBloquesDeClases() throws SQLException {
-        return guardiaRepositorio.obtenerBloquesDeClases();
+    public List<EstudianteDeGuardia> obtenerEstudiantesDisponibles(List<DiaSemana> dias,
+            LocalTime horaInicio, LocalTime horaFin) throws SQLException {
+        boolean horarioCompleto = !dias.isEmpty() && horaInicio != null && horaFin != null;
+        if (!horarioCompleto || !horaFin.isAfter(horaInicio)) {
+            return new ArrayList<>();
+        }
+        return guardiaRepositorio.obtenerEstudiantesDisponibles(dias, horaInicio, horaFin);
     }
 
-    public List<DiaSemana> obtenerDiasSinClases(Guardia guardia) throws SQLException {
-        List<DiaSemana> diasSinClases = new ArrayList<>();
+    public List<DiaSemana> obtenerDiasFueraDelHorarioDelEstudiante(Guardia guardia)
+            throws SQLException {
+        List<DiaSemana> diasFueraDeHorario = new ArrayList<>();
+        int idEstudiante = guardia.obtenerEstudiante().obtenerIdEstudiante();
         for (DiaSemana dia : guardia.obtenerDias()) {
-            boolean hayClases = guardiaRepositorio.verificarSiHayClasesEnHorario(dia,
-                    guardia.obtenerHoraInicio(), guardia.obtenerHoraFin());
-            if (!hayClases) {
-                diasSinClases.add(dia);
+            boolean cubreLaGuardia = guardiaRepositorio.verificarSiEstudianteCubreHorario(
+                    idEstudiante, dia, guardia.obtenerHoraInicio(), guardia.obtenerHoraFin());
+            if (!cubreLaGuardia) {
+                diasFueraDeHorario.add(dia);
             }
         }
-        return diasSinClases;
+        return diasFueraDeHorario;
     }
 
     private boolean verificarSiRangoDeHorasEsValido(Guardia guardia) {
@@ -119,7 +130,8 @@ public class GuardiaServicio {
                 !original.obtenerDescripcion().equals(modificada.obtenerDescripcion()) ||
                 !original.obtenerDias().equals(modificada.obtenerDias()) ||
                 !original.obtenerHoraInicio().equals(modificada.obtenerHoraInicio()) ||
-                !original.obtenerHoraFin().equals(modificada.obtenerHoraFin());
+                !original.obtenerHoraFin().equals(modificada.obtenerHoraFin()) ||
+                !original.obtenerEstudiante().equals(modificada.obtenerEstudiante());
     }
 
     private boolean verificarSiEstaVacio(String texto) {

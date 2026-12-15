@@ -23,6 +23,7 @@ public class Guardia {
     private List<DiaSemana> dias = new ArrayList<>();
     private LocalTime horaInicio;
     private LocalTime horaFin;
+    private EstudianteDeGuardia estudiante;
     private boolean estaActiva;
 
     public Guardia() {
@@ -85,6 +86,14 @@ public class Guardia {
 
     public void establecerHoraFin(LocalTime horaFin) {
         this.horaFin = horaFin;
+    }
+
+    public EstudianteDeGuardia obtenerEstudiante() {
+        return estudiante;
+    }
+
+    public void establecerEstudiante(EstudianteDeGuardia estudiante) {
+        this.estudiante = estudiante;
     }
 
     public boolean obtenerEstaActiva() {
