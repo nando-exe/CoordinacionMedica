@@ -160,9 +160,8 @@ CREATE TABLE Calificaciones(
 
 CREATE TABLE Constancias(
     idConstancia INT NOT NULL AUTO_INCREMENT,
+    -- El estudiante y el curso se obtienen de la inscripcion; no se repiten aqui
     idInscripcion INT NOT NULL UNIQUE,
-    idEstudiante INT NOT NULL,
-    idCurso INT NOT NULL,
     folio VARCHAR(30) NOT NULL UNIQUE,
     fechaEmision DATE NOT NULL,
     -- CU-15 genera la constancia pendiente y CU-18 la valida
@@ -218,9 +217,7 @@ ALTER TABLE Calificaciones
 ADD FOREIGN KEY (idResponsable) REFERENCES Usuarios(idUsuario);
 
 ALTER TABLE Constancias
-ADD FOREIGN KEY (idInscripcion) REFERENCES Inscripciones(idInscripcion),
-ADD FOREIGN KEY (idEstudiante) REFERENCES Estudiantes(idEstudiante),
-ADD FOREIGN KEY (idCurso) REFERENCES Cursos(idCurso);
+ADD FOREIGN KEY (idInscripcion) REFERENCES Inscripciones(idInscripcion);
 
 -- ---------------------------------------------------------------------
 -- Datos de prueba (contrasenia de todos: 12345)
@@ -736,9 +733,8 @@ INSERT INTO Guardias (nombre, descripcion, dias, horaInicio, horaFin, estaActiva
 -- Constancias de ejemplo (CU-15 y CU-18)
 -- Dos quedan pendientes de validar y una ya validada, que no debe salir en el listado
 -- ---------------------------------------------------------------------
-INSERT INTO Constancias (idInscripcion, idEstudiante, idCurso, folio, fechaEmision, estado)
-    SELECT i.idInscripcion, i.idEstudiante, i.idCurso,
-        CONCAT('CONS-', LPAD(i.idInscripcion, 4, '0')), '2026-11-20',
+INSERT INTO Constancias (idInscripcion, folio, fechaEmision, estado)
+    SELECT i.idInscripcion, CONCAT('CONS-', LPAD(i.idInscripcion, 4, '0')), '2026-11-20',
         IF(e.matricula = 'S24000003', 'VALIDADA', 'PENDIENTE_DE_VALIDAR')
     FROM Inscripciones i
     JOIN Estudiantes e ON e.idEstudiante = i.idEstudiante

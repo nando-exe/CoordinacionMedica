@@ -43,9 +43,8 @@ public class ConstanciaDAO implements IConstanciaRepositorio {
     private static final String CONSULTA_CONSTANCIA_POR_ID =
             SELECCION_CONSTANCIA + "WHERE constancia.idConstancia = ?";
     private static final String INSERTAR_CONSTANCIA =
-            "INSERT INTO Constancias (idInscripcion, idEstudiante, idCurso, folio, fechaEmision, estado) " +
-            "SELECT i.idInscripcion, i.idEstudiante, i.idCurso, ?, ?, ? " +
-            "FROM Inscripciones i WHERE i.idInscripcion = ?";
+            "INSERT INTO Constancias (idInscripcion, folio, fechaEmision, estado) " +
+            "VALUES (?, ?, ?, ?)";
 
     /* La condicion sobre el estado evita validar dos veces la misma constancia si dos
        sesiones la validan al mismo tiempo */
@@ -72,11 +71,11 @@ public class ConstanciaDAO implements IConstanciaRepositorio {
             conexion.setAutoCommit(false);
             try (PreparedStatement consulta = conexion.prepareStatement(INSERTAR_CONSTANCIA)) {
                 for (Constancia constancia : constancias) {
-                    consulta.setString(1, constancia.obtenerFolio());
-                    consulta.setDate(2, Date.valueOf(LocalDate.parse(
+                    consulta.setInt(1, constancia.obtenerIdInscripcion());
+                    consulta.setString(2, constancia.obtenerFolio());
+                    consulta.setDate(3, Date.valueOf(LocalDate.parse(
                             constancia.obtenerFechaEmision())));
-                    consulta.setString(3, constancia.obtenerEstado().name());
-                    consulta.setInt(4, constancia.obtenerIdInscripcion());
+                    consulta.setString(4, constancia.obtenerEstado().name());
                     consulta.addBatch();
                 }
                 consulta.executeBatch();
