@@ -53,15 +53,15 @@ public class GuardiaRepositorioFalso implements IGuardiaRepositorio {
     }
 
     @Override
-    public boolean verificarSiExisteGuardiaActiva(String nombre, List<DiaSemana> dias,
-            LocalTime horaInicio, LocalTime horaFin) throws SQLException {
+    public boolean verificarSiExisteOtraGuardiaIgual(Guardia guardia) throws SQLException {
         lanzarErrorSiDebeFallar();
         for (Guardia guardiaAlmacenada : guardiasAlmacenadas) {
             if (guardiaAlmacenada.obtenerEstaActiva() &&
-                    guardiaAlmacenada.obtenerNombre().equalsIgnoreCase(nombre) &&
-                    guardiaAlmacenada.obtenerDias().equals(dias) &&
-                    guardiaAlmacenada.obtenerHoraInicio().equals(horaInicio) &&
-                    guardiaAlmacenada.obtenerHoraFin().equals(horaFin)) {
+                    guardiaAlmacenada.obtenerIdGuardia() != guardia.obtenerIdGuardia() &&
+                    guardiaAlmacenada.obtenerNombre().equalsIgnoreCase(guardia.obtenerNombre()) &&
+                    guardiaAlmacenada.obtenerDias().equals(guardia.obtenerDias()) &&
+                    guardiaAlmacenada.obtenerHoraInicio().equals(guardia.obtenerHoraInicio()) &&
+                    guardiaAlmacenada.obtenerHoraFin().equals(guardia.obtenerHoraFin())) {
                 return true;
             }
         }
@@ -76,41 +76,27 @@ public class GuardiaRepositorioFalso implements IGuardiaRepositorio {
     }
 
     @Override
-    public List<EstudianteDeGuardia> obtenerEstudiantesDisponibles(List<DiaSemana> dias,
-            LocalTime horaInicio, LocalTime horaFin) throws SQLException {
+    public Map<EstudianteDeGuardia, List<Horario>> obtenerHorariosDeEstudiantes()
+            throws SQLException {
         lanzarErrorSiDebeFallar();
-        List<EstudianteDeGuardia> disponibles = new ArrayList<>();
-        for (EstudianteDeGuardia estudiante : horariosPorEstudiante.keySet()) {
-            boolean cubreTodosLosDias = true;
-            for (DiaSemana dia : dias) {
-                cubreTodosLosDias = cubreTodosLosDias && verificarSiEstudianteCubreHorario(
-                        estudiante.obtenerIdEstudiante(), dia, horaInicio, horaFin);
-            }
-            if (cubreTodosLosDias) {
-                disponibles.add(estudiante);
-            }
+        Map<EstudianteDeGuardia, List<Horario>> copia = new LinkedHashMap<>();
+        for (Map.Entry<EstudianteDeGuardia, List<Horario>> entrada :
+                horariosPorEstudiante.entrySet()) {
+            copia.put(entrada.getKey(), new ArrayList<>(entrada.getValue()));
         }
-        return disponibles;
+        return copia;
     }
 
     @Override
-    public boolean verificarSiEstudianteCubreHorario(int idEstudiante, DiaSemana dia,
-            LocalTime horaInicio, LocalTime horaFin) throws SQLException {
+    public List<Horario> obtenerHorarioDeClases(int idEstudiante) throws SQLException {
         lanzarErrorSiDebeFallar();
         for (Map.Entry<EstudianteDeGuardia, List<Horario>> entrada :
                 horariosPorEstudiante.entrySet()) {
-            if (entrada.getKey().obtenerIdEstudiante() != idEstudiante) {
-                continue;
-            }
-            for (Horario horario : entrada.getValue()) {
-                if (horario.obtenerDiaDeLaSemana() == dia &&
-                        !horario.obtenerHoraEntrada().isAfter(horaInicio) &&
-                        !horario.obtenerHoraSalida().isBefore(horaFin)) {
-                    return true;
-                }
+            if (entrada.getKey().obtenerIdEstudiante() == idEstudiante) {
+                return new ArrayList<>(entrada.getValue());
             }
         }
-        return false;
+        return new ArrayList<>();
     }
 
     @Override

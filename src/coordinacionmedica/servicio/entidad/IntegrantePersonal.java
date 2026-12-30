@@ -22,7 +22,7 @@ public class IntegrantePersonal {
     private String contrasenaCifrada;
     private boolean estaActivo;
     private boolean credencialesEnviadas;
-    private String contrasenaTemporal;
+    private String contrasenaGenerada;
 
     public int obtenerIdPersonal() {
         return idPersonal;
@@ -112,11 +112,11 @@ public class IntegrantePersonal {
         this.credencialesEnviadas = credencialesEnviadas;
     }
 
-    public String obtenerContrasenaTemporal() {
-        return contrasenaTemporal;
+    public String obtenerContrasenaGenerada() {
+        return contrasenaGenerada;
     }
 
-    public void establecerContrasenaTemporal(String contrasenaTemporal) {
-        this.contrasenaTemporal = contrasenaTemporal;
+    public void establecerContrasenaGenerada(String contrasenaGenerada) {
+        this.contrasenaGenerada = contrasenaGenerada;
     }
 }

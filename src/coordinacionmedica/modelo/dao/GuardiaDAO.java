@@ -5,6 +5,7 @@ import coordinacionmedica.servicio.excepcion.ConfirmacionTransaccionExcepcion;
 import coordinacionmedica.servicio.interfaz.IGuardiaRepositorio;
 import coordinacionmedica.servicio.entidad.EstudianteDeGuardia;
 import coordinacionmedica.servicio.entidad.Guardia;
+import coordinacionmedica.servicio.entidad.Horario;
 import coordinacionmedica.servicio.entidad.enumeracion.DiaSemana;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -14,40 +15,44 @@ import java.sql.Statement;
 import java.sql.Time;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author yajseel
  */
 public class GuardiaDAO implements IGuardiaRepositorio {
 
-    private static final String CONSULTA_EXISTE_GUARDIA_ACTIVA =
+    private static final String ORDEN_DE_DIAS = "FIELD(h.diaDeLaSemana, 'LUNES', 'MARTES', " +
+            "'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO')";
+    private static final String CONSULTA_EXISTE_OTRA_GUARDIA_IGUAL =
             "SELECT 1 FROM Guardias WHERE estaActiva = 1 AND LOWER(nombre) = LOWER(?) " +
-            "AND dias = ? AND horaInicio = ? AND horaFin = ?";
+            "AND dias = ? AND horaInicio = ? AND horaFin = ? AND idGuardia <> ?";
     private static final String CONSULTA_GUARDIA_ACTIVA_POR_ID =
             "SELECT 1 FROM Guardias WHERE idGuardia = ? AND estaActiva = 1";
-    private static final String CONSULTA_ESTUDIANTES_DISPONIBLES =
+    private static final String CONSULTA_HORARIOS_DE_ESTUDIANTES =
             "SELECT e.idEstudiante, e.matricula, " +
-            "CONCAT_WS(' ', p.nombre, p.apellidoPaterno, p.apellidoMaterno) AS nombreCompleto " +
+            "CONCAT_WS(' ', p.nombre, p.apellidoPaterno, p.apellidoMaterno) AS nombreCompleto, " +
+            "h.idHorario, h.idAsignacion, h.diaDeLaSemana, h.horaEntrada, h.horaSalida " +
             "FROM Estudiantes e " +
             "JOIN Personas p ON p.idPersona = e.idPersona " +
             "JOIN Usuarios u ON u.idUsuario = p.idUsuario " +
             "JOIN Asignaciones a ON a.idEstudiante = e.idEstudiante AND a.estatus = 'ACTIVA' " +
+            "AND a.fechaInicio <= CURDATE() AND (a.fechaFin IS NULL OR a.fechaFin >= CURDATE()) " +
             "JOIN Horarios h ON h.idAsignacion = a.idAsignacion " +
-            "WHERE u.estaActivo = 1 AND FIND_IN_SET(h.diaDeLaSemana, ?) > 0 " +
-            "AND h.horaEntrada <= ? AND h.horaSalida >= ? " +
-            "GROUP BY e.idEstudiante, e.matricula, p.nombre, p.apellidoPaterno, " +
-            "p.apellidoMaterno " +
-            "HAVING COUNT(DISTINCT h.diaDeLaSemana) = ? " +
-            "ORDER BY nombreCompleto";
-    private static final String CONSULTA_ESTUDIANTE_CUBRE_HORARIO =
-            "SELECT 1 FROM Horarios h " +
+            "WHERE u.estaActivo = 1 " +
+            "ORDER BY nombreCompleto, e.idEstudiante, " + ORDEN_DE_DIAS + ", h.horaEntrada";
+    private static final String CONSULTA_HORARIO_DE_CLASES =
+            "SELECT h.idHorario, h.idAsignacion, h.diaDeLaSemana, h.horaEntrada, h.horaSalida " +
+            "FROM Horarios h " +
             "JOIN Asignaciones a ON a.idAsignacion = h.idAsignacion " +
             "JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante " +
             "JOIN Personas p ON p.idPersona = e.idPersona " +
             "JOIN Usuarios u ON u.idUsuario = p.idUsuario " +
-            "WHERE e.idEstudiante = ? AND a.estatus = 'ACTIVA' AND u.estaActivo = 1 " +
-            "AND h.diaDeLaSemana = ? AND h.horaEntrada <= ? AND h.horaSalida >= ? LIMIT 1";
+            "WHERE a.idEstudiante = ? AND a.estatus = 'ACTIVA' AND u.estaActivo = 1 " +
+            "AND a.fechaInicio <= CURDATE() AND (a.fechaFin IS NULL OR a.fechaFin >= CURDATE()) " +
+            "ORDER BY " + ORDEN_DE_DIAS + ", h.horaEntrada";
     private static final String CONSULTA_GUARDIAS_ACTIVAS =
             "SELECT g.idGuardia, g.nombre, g.descripcion, g.dias, g.horaInicio, g.horaFin, " +
             "g.estaActiva, e.idEstudiante, e.matricula, " +
@@ -66,15 +71,15 @@ public class GuardiaDAO implements IGuardiaRepositorio {
             "UPDATE Guardias SET estaActiva = 0 WHERE idGuardia = ? AND estaActiva = 1";
 
     @Override
-    public boolean verificarSiExisteGuardiaActiva(String nombre, List<DiaSemana> dias,
-            LocalTime horaInicio, LocalTime horaFin) throws SQLException {
+    public boolean verificarSiExisteOtraGuardiaIgual(Guardia guardia) throws SQLException {
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement consulta = conexion.prepareStatement(
-                CONSULTA_EXISTE_GUARDIA_ACTIVA)) {
-            consulta.setString(1, nombre);
-            consulta.setString(2, convertirDiasATexto(dias));
-            consulta.setTime(3, Time.valueOf(horaInicio));
-            consulta.setTime(4, Time.valueOf(horaFin));
+                CONSULTA_EXISTE_OTRA_GUARDIA_IGUAL)) {
+            consulta.setString(1, guardia.obtenerNombre());
+            consulta.setString(2, convertirDiasATexto(guardia.obtenerDias()));
+            consulta.setTime(3, Time.valueOf(guardia.obtenerHoraInicio()));
+            consulta.setTime(4, Time.valueOf(guardia.obtenerHoraFin()));
+            consulta.setInt(5, guardia.obtenerIdGuardia());
             try (ResultSet resultado = consulta.executeQuery()) {
                 return resultado.next();
             }
@@ -94,39 +99,35 @@ public class GuardiaDAO implements IGuardiaRepositorio {
     }
 
     @Override
-    public List<EstudianteDeGuardia> obtenerEstudiantesDisponibles(List<DiaSemana> dias,
-            LocalTime horaInicio, LocalTime horaFin) throws SQLException {
-        List<EstudianteDeGuardia> estudiantes = new ArrayList<>();
+    public Map<EstudianteDeGuardia, List<Horario>> obtenerHorariosDeEstudiantes()
+            throws SQLException {
+        Map<EstudianteDeGuardia, List<Horario>> horariosPorEstudiante = new LinkedHashMap<>();
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement consulta = conexion.prepareStatement(
-                CONSULTA_ESTUDIANTES_DISPONIBLES)) {
-            consulta.setString(1, convertirDiasATexto(dias));
-            consulta.setTime(2, Time.valueOf(horaInicio));
-            consulta.setTime(3, Time.valueOf(horaFin));
-            consulta.setInt(4, dias.size());
-            try (ResultSet resultado = consulta.executeQuery()) {
-                while (resultado.next()) {
-                    estudiantes.add(mapearEstudiante(resultado));
-                }
+                CONSULTA_HORARIOS_DE_ESTUDIANTES);
+                ResultSet resultado = consulta.executeQuery()) {
+            while (resultado.next()) {
+                horariosPorEstudiante.computeIfAbsent(mapearEstudiante(resultado),
+                        estudiante -> new ArrayList<>()).add(mapearHorario(resultado));
             }
         }
-        return estudiantes;
+        return horariosPorEstudiante;
     }
 
     @Override
-    public boolean verificarSiEstudianteCubreHorario(int idEstudiante, DiaSemana dia,
-            LocalTime horaInicio, LocalTime horaFin) throws SQLException {
+    public List<Horario> obtenerHorarioDeClases(int idEstudiante) throws SQLException {
+        List<Horario> horarios = new ArrayList<>();
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement consulta = conexion.prepareStatement(
-                CONSULTA_ESTUDIANTE_CUBRE_HORARIO)) {
+                CONSULTA_HORARIO_DE_CLASES)) {
             consulta.setInt(1, idEstudiante);
-            consulta.setString(2, dia.name());
-            consulta.setTime(3, Time.valueOf(horaInicio));
-            consulta.setTime(4, Time.valueOf(horaFin));
             try (ResultSet resultado = consulta.executeQuery()) {
-                return resultado.next();
+                while (resultado.next()) {
+                    horarios.add(mapearHorario(resultado));
+                }
             }
         }
+        return horarios;
     }
 
     @Override
@@ -246,6 +247,13 @@ public class GuardiaDAO implements IGuardiaRepositorio {
                 resultado.getTime("horaFin").toLocalTime(), resultado.getBoolean("estaActiva"));
         guardia.establecerEstudiante(mapearEstudiante(resultado));
         return guardia;
+    }
+
+    private Horario mapearHorario(ResultSet resultado) throws SQLException {
+        return new Horario(resultado.getInt("idHorario"), resultado.getInt("idAsignacion"),
+                DiaSemana.valueOf(resultado.getString("diaDeLaSemana")),
+                resultado.getTime("horaEntrada").toLocalTime(),
+                resultado.getTime("horaSalida").toLocalTime());
     }
 
     private EstudianteDeGuardia mapearEstudiante(ResultSet resultado) throws SQLException {

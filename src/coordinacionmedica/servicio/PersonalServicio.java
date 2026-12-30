@@ -16,8 +16,10 @@ import coordinacionmedica.utilidad.Cifrador;
 import coordinacionmedica.utilidad.GeneradorNombreUsuario;
 import java.security.SecureRandom;
 import java.sql.SQLException;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -29,9 +31,10 @@ public class PersonalServicio {
     private static final Pattern PATRON_NOMBRE = Pattern.compile("^\\p{L}+( \\p{L}+)*$");
     private static final Pattern PATRON_CORREO =
             Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
-    private static final String CARACTERES_CONTRASENA =
-            "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-    private static final int LONGITUD_CONTRASENA_TEMPORAL = 10;
+    private static final int LETRAS_POR_DATO = 3;
+    private static final int CIFRAS_ALEATORIAS = 4;
+    private static final int LIMITE_CIFRAS_ALEATORIAS = 10000;
+    private static final String TEXTO_POR_DEFECTO = "Per";
 
     private final IPersonalRepositorio personalRepositorio;
     private final ICorreoServicio correoServicio;
@@ -127,7 +130,7 @@ public class PersonalServicio {
             throws SQLException {
         try {
             correoServicio.enviarCredenciales(personal.obtenerCorreo(),
-                    personal.obtenerNombreUsuario(), personal.obtenerContrasenaTemporal());
+                    personal.obtenerNombreUsuario(), personal.obtenerContrasenaGenerada());
         } catch (EnvioCorreoExcepcion excepcion) {
             return ResultadoEnvioCredenciales.ENVIO_FALLIDO;
         }
@@ -187,10 +190,10 @@ public class PersonalServicio {
 
     private void generarCredenciales(IntegrantePersonal personal) throws SQLException {
         personal.establecerNombreUsuario(generarNombreUsuarioDisponible(personal));
-        String contrasenaTemporal = generarContrasenaTemporal();
-        personal.establecerContrasenaTemporal(contrasenaTemporal);
+        String contrasenaGenerada = generarContrasena(personal);
+        personal.establecerContrasenaGenerada(contrasenaGenerada);
         personal.establecerContrasenaCifrada(
-                Cifrador.generarCifradoSHA256(contrasenaTemporal));
+                Cifrador.generarCifradoSHA256(contrasenaGenerada));
     }
 
     private String generarNombreUsuarioDisponible(IntegrantePersonal personal) throws SQLException {
@@ -205,13 +208,31 @@ public class PersonalServicio {
         return nombreUsuario;
     }
 
-    private String generarContrasenaTemporal() {
-        StringBuilder contrasena = new StringBuilder();
-        for (int indice = 0; indice < LONGITUD_CONTRASENA_TEMPORAL; indice++) {
-            contrasena.append(CARACTERES_CONTRASENA.charAt(
-                    generadorAleatorio.nextInt(CARACTERES_CONTRASENA.length())));
+    private String generarContrasena(IntegrantePersonal personal) {
+        String parteDelNombre = tomarInicioCapitalizado(personal.obtenerNombre());
+        String parteDelApellido = tomarInicioCapitalizado(personal.obtenerApellidoPaterno());
+        String parteDeLetras = parteDelNombre + parteDelApellido;
+        if (parteDeLetras.isEmpty()) {
+            parteDeLetras = TEXTO_POR_DEFECTO;
         }
-        return contrasena.toString();
+        String cifras = String.format("%0" + CIFRAS_ALEATORIAS + "d",
+                generadorAleatorio.nextInt(LIMITE_CIFRAS_ALEATORIAS));
+        return parteDeLetras + cifras;
+    }
+
+    private String tomarInicioCapitalizado(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        String letras = Normalizer.normalize(texto, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .replaceAll("[^A-Za-z]", "")
+                .toLowerCase(Locale.ROOT);
+        if (letras.isEmpty()) {
+            return "";
+        }
+        String inicio = letras.substring(0, Math.min(LETRAS_POR_DATO, letras.length()));
+        return inicio.substring(0, 1).toUpperCase(Locale.ROOT) + inicio.substring(1);
     }
 
     private boolean verificarSiEstaVacio(String texto) {

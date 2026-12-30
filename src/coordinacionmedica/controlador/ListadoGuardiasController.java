@@ -18,10 +18,12 @@ import java.util.logging.Logger;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
@@ -34,11 +36,15 @@ public class ListadoGuardiasController implements Initializable {
 
     private static final Logger REGISTRADOR =
             Logger.getLogger(ListadoGuardiasController.class.getName());
+    private static final String TEXTO_TERMINA_AL_DIA_SIGUIENTE = "Termina al día siguiente";
+    private static final String ESTILO_NOMBRE = "-fx-font-size: 16px; -fx-font-weight: bold;";
+    private static final String ESTILO_DATO = "-fx-text-fill: #424242; -fx-font-size: 13px;";
     private static final String ESTILO_TARJETA = "-fx-background-color: white; " +
-            "-fx-border-color: #9e9e9e; -fx-border-radius: 3; -fx-background-radius: 3; " +
-            "-fx-padding: 12;";
+            "-fx-border-color: #9e9e9e; -fx-border-radius: 4; -fx-background-radius: 4; " +
+            "-fx-padding: 14;";
+    private static final String ESTILO_BOTON = "-fx-font-size: 13px;";
     private static final String ESTILO_BOTON_PRINCIPAL =
-            "-fx-background-color: #424242; -fx-text-fill: white;";
+            "-fx-background-color: #424242; -fx-text-fill: white; -fx-font-size: 13px;";
     private static final String TITULO_ERROR = "Error";
     private static final String TITULO_GESTION = "Gestión de guardias";
     private static final String TITULO_BAJA = "Dar de baja guardia";
@@ -149,23 +155,33 @@ public class ListadoGuardiasController implements Initializable {
 
     private VBox crearTarjeta(Guardia guardia) {
         Label lblNombre = new Label(guardia.obtenerNombre());
-        lblNombre.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
-        Label lblHorario = new Label("Horario: " + guardia.obtenerHorario());
-        lblHorario.setStyle("-fx-text-fill: #616161; -fx-font-size: 11px;");
-        lblHorario.setWrapText(true);
-        Label lblEstudiante = new Label("Estudiante: " + guardia.obtenerEstudiante());
-        lblEstudiante.setStyle("-fx-text-fill: #616161; -fx-font-size: 11px;");
-        lblEstudiante.setWrapText(true);
+        lblNombre.setStyle(ESTILO_NOMBRE);
+        lblNombre.setTooltip(new Tooltip(guardia.obtenerNombre()));
+        Label lblHorario = crearEtiquetaDeDato("Horario: " + Guardia.formatearHorario(
+                guardia.obtenerDias(), guardia.obtenerHoraInicio(), guardia.obtenerHoraFin()));
+        Label lblDiaSiguiente = crearEtiquetaDeDato(TEXTO_TERMINA_AL_DIA_SIGUIENTE);
+        lblDiaSiguiente.setVisible(guardia.verificarSiTerminaAlDiaSiguiente());
+        lblDiaSiguiente.setManaged(guardia.verificarSiTerminaAlDiaSiguiente());
+        Label lblEstudiante = crearEtiquetaDeDato("Estudiante: " + guardia.obtenerEstudiante());
         Button btnDarDeBaja = new Button("Dar de baja");
+        btnDarDeBaja.setStyle(ESTILO_BOTON);
         btnDarDeBaja.setOnAction(evento -> darDeBajaGuardia(guardia));
         Button btnEditar = new Button("Editar");
         btnEditar.setStyle(ESTILO_BOTON_PRINCIPAL);
         btnEditar.setOnAction(evento -> editarGuardia(guardia));
         HBox pnlBotones = new HBox(8.0, btnDarDeBaja, btnEditar);
         pnlBotones.setAlignment(Pos.CENTER_RIGHT);
-        VBox pnlTarjeta = new VBox(6.0, lblNombre, lblHorario, lblEstudiante, pnlBotones);
+        VBox pnlTarjeta = new VBox(6.0, lblNombre, lblHorario, lblDiaSiguiente, lblEstudiante,
+                pnlBotones);
+        VBox.setMargin(pnlBotones, new Insets(6.0, 0.0, 0.0, 0.0));
         pnlTarjeta.setStyle(ESTILO_TARJETA);
         return pnlTarjeta;
+    }
+
+    private Label crearEtiquetaDeDato(String texto) {
+        Label etiqueta = new Label(texto);
+        etiqueta.setStyle(ESTILO_DATO);
+        return etiqueta;
     }
 
     private void informarError(String mensaje, SQLException excepcion) {

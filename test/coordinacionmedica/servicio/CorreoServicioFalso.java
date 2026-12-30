@@ -26,11 +26,11 @@ public class CorreoServicioFalso implements ICorreoServicio {
 
     @Override
     public void enviarCredenciales(String correo, String nombreUsuario,
-            String contrasenaTemporal) throws EnvioCorreoExcepcion {
+            String contrasenaGenerada) throws EnvioCorreoExcepcion {
         if (debeFallarElEnvio) {
             throw new EnvioCorreoExcepcion("Envio de correo simulado fallido", null);
         }
         numeroDeEnvios++;
-        ultimaContrasenaEnviada = contrasenaTemporal;
+        ultimaContrasenaEnviada = contrasenaGenerada;
     }
 }

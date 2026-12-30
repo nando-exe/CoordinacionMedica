@@ -128,7 +128,8 @@ CREATE TABLE Guardias(
         END) VIRTUAL,
     PRIMARY KEY(idGuardia),
     CONSTRAINT uqGuardiasActivas UNIQUE (claveGuardiaActiva),
-    CONSTRAINT chkGuardiasHoras CHECK (horaFin > horaInicio)
+    -- Si horaFin es menor que horaInicio, la guardia termina al dia siguiente
+    CONSTRAINT chkGuardiasHoras CHECK (horaFin <> horaInicio)
 );
 
 CREATE TABLE Cursos(
@@ -249,11 +250,11 @@ INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno) VALUE
 -- baja personal): Carlos se puede editar y dar de baja; Daniel es Tutor con dos estudiantes
 -- activos, para mostrar FA06 (asignaciones activas). Contrasenia: 12345
 INSERT INTO Personal (idPersona, correo, rolPersonal, credencialesEnviadas) VALUES
-    (1, 'jperez@coordinacion.com',     'COORDINADORA',   1),
-    (2, 'asanchez@coordinacion.com',   'ADMINISTRATIVO', 1),
-    (3, 'mhernandez@coordinacion.com', 'TUTOR',          1),
-    (4, 'crivera@coordinacion.com',    'ADMINISTRATIVO', 1),
-    (5, 'dortiz@coordinacion.com',     'TUTOR',          1);
+    (1, 'jperez@clinica.mx',      'COORDINADORA',   1),
+    (2, 'asanchez@clinica.mx',    'ADMINISTRATIVO', 1),
+    (3, 'mhernandez@clinica.mx',  'TUTOR',          1),
+    (4, 'crivera@clinica.mx',     'ADMINISTRATIVO', 1),
+    (5, 'dortiz@clinica.mx',      'TUTOR',          1);
 
 -- [CAMBIO] El segundo tutor es el integrante del personal Maria Hernandez
 INSERT INTO Tutores (idPersonal, nombre, apellidoPaterno, apellidoMaterno, especialidad) VALUES
@@ -649,6 +650,56 @@ INSERT INTO Asistencias (idAsignacion, fecha, horaEntrada, horaSalida, estado)
 ALTER TABLE Asistencias AUTO_INCREMENT = 1;
 
 -- ---------------------------------------------------------------------
+-- Estudiantes con horario nocturno, para las guardias nocturnas (CU-16 y CU-17)
+-- Un bloque de horario no puede cruzar la medianoche y solo hay un bloque por dia, asi que
+-- cada noche se guarda en dos dias: 20:00-23:59 el dia que empieza y 00:00-08:00 el dia
+-- siguiente (turnos de noche en dias alternos). Para las guardias, 23:59 cuenta como fin
+-- del dia. Contrasenia de ambos: 12345
+--   - Fernando Ruiz (S24000401): noches de lunes, miercoles y viernes. Ya cubre la
+--     guardia nocturna de ejemplo (lunes y miercoles de 20:00 a 08:00).
+--   - Gabriela Soto (S24000402): noches de martes, jueves y sabado. Queda libre para
+--     registrar una guardia nocturna, por ejemplo martes y jueves de 20:00 a 08:00.
+-- ---------------------------------------------------------------------
+INSERT INTO Usuarios (nombreUsuario, contrasenia, rol, estaActivo) VALUES
+    ('fruiz', SHA2('12345', 256), 'ESTUDIANTE', 1),
+    ('gsoto', SHA2('12345', 256), 'ESTUDIANTE', 1);
+
+INSERT INTO Personas (idUsuario, nombre, apellidoPaterno, apellidoMaterno)
+    SELECT idUsuario, 'Fernando', 'Ruiz', 'Castro' FROM Usuarios WHERE nombreUsuario = 'fruiz'
+    UNION ALL
+    SELECT idUsuario, 'Gabriela', 'Soto', 'Mendez' FROM Usuarios WHERE nombreUsuario = 'gsoto';
+ALTER TABLE Personas AUTO_INCREMENT = 1;
+
+INSERT INTO Estudiantes (idPersona, idTutor, matricula, anioResidencia, fechaNacimiento, sexo, telefono)
+    SELECT p.idPersona, 1, 'S24000401', 1, '1998-03-14', 'MASCULINO', '2284300001' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'fruiz'
+    UNION ALL
+    SELECT p.idPersona, 1, 'S24000402', 1, '1999-06-02', 'FEMENINO',  '2284300002' FROM Personas p JOIN Usuarios u ON u.idUsuario = p.idUsuario WHERE u.nombreUsuario = 'gsoto';
+ALTER TABLE Estudiantes AUTO_INCREMENT = 1;
+
+INSERT INTO Asignaciones (idEstudiante, fechaInicio, fechaFin)
+    SELECT idEstudiante, '2026-08-01', '2027-01-31' FROM Estudiantes WHERE matricula IN ('S24000401', 'S24000402');
+ALTER TABLE Asignaciones AUTO_INCREMENT = 1;
+
+INSERT INTO Horarios (idAsignacion, diaDeLaSemana, horaEntrada, horaSalida)
+    SELECT a.idAsignacion, d.dia, d.entrada, d.salida
+    FROM Asignaciones a
+    JOIN Estudiantes e ON e.idEstudiante = a.idEstudiante
+    JOIN (SELECT 'S24000401' AS matricula, 'LUNES' AS dia, '20:00' AS entrada, '23:59' AS salida
+          UNION ALL SELECT 'S24000401', 'MARTES',    '00:00', '08:00'
+          UNION ALL SELECT 'S24000401', 'MIERCOLES', '20:00', '23:59'
+          UNION ALL SELECT 'S24000401', 'JUEVES',    '00:00', '08:00'
+          UNION ALL SELECT 'S24000401', 'VIERNES',   '20:00', '23:59'
+          UNION ALL SELECT 'S24000401', 'SABADO',    '00:00', '08:00'
+          UNION ALL SELECT 'S24000402', 'MARTES',    '20:00', '23:59'
+          UNION ALL SELECT 'S24000402', 'MIERCOLES', '00:00', '08:00'
+          UNION ALL SELECT 'S24000402', 'JUEVES',    '20:00', '23:59'
+          UNION ALL SELECT 'S24000402', 'VIERNES',   '00:00', '08:00'
+          UNION ALL SELECT 'S24000402', 'SABADO',    '20:00', '23:59'
+          UNION ALL SELECT 'S24000402', 'DOMINGO',   '00:00', '08:00') d
+        ON d.matricula = e.matricula;
+ALTER TABLE Horarios AUTO_INCREMENT = 1;
+
+-- ---------------------------------------------------------------------
 -- Orden de los ids: las asignaciones, sus horarios y sus asistencias se insertan en varios
 -- bloques; se vuelven a numerar para que queden ordenados por estudiante, asignacion, dia y
 -- fecha. Ninguna otra tabla hace referencia a estas tres
@@ -736,6 +787,9 @@ INSERT INTO Guardias (nombre, descripcion, dias, horaInicio, horaFin, idEstudian
     ('Guardia de pediatria', 'Apoyo en urgencias pediatricas',
         'MARTES,JUEVES', '08:00', '12:00',
         (SELECT idEstudiante FROM Estudiantes WHERE matricula = 'S24000030'), 1),
+    ('Guardia nocturna de urgencias', 'Cobertura nocturna del area de urgencias',
+        'LUNES,MIERCOLES', '20:00', '08:00',
+        (SELECT idEstudiante FROM Estudiantes WHERE matricula = 'S24000401'), 1),
     ('Guardia anterior (inactiva)', 'Guardia dada de baja, solo para pruebas',
         'SABADO', '08:00', '14:00',
         (SELECT idEstudiante FROM Estudiantes WHERE matricula = 'S22000004'), 0);

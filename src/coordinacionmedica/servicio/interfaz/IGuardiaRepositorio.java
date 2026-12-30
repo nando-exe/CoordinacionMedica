@@ -2,26 +2,24 @@ package coordinacionmedica.servicio.interfaz;
 
 import coordinacionmedica.servicio.entidad.EstudianteDeGuardia;
 import coordinacionmedica.servicio.entidad.Guardia;
-import coordinacionmedica.servicio.entidad.enumeracion.DiaSemana;
+import coordinacionmedica.servicio.entidad.Horario;
 import java.sql.SQLException;
-import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author yajseel
  */
 public interface IGuardiaRepositorio {
 
-    public boolean verificarSiExisteGuardiaActiva(String nombre, List<DiaSemana> dias,
-            LocalTime horaInicio, LocalTime horaFin) throws SQLException;
+    public boolean verificarSiExisteOtraGuardiaIgual(Guardia guardia) throws SQLException;
 
     public boolean verificarSiGuardiaEstaActiva(int idGuardia) throws SQLException;
 
-    public List<EstudianteDeGuardia> obtenerEstudiantesDisponibles(List<DiaSemana> dias,
-            LocalTime horaInicio, LocalTime horaFin) throws SQLException;
+    public Map<EstudianteDeGuardia, List<Horario>> obtenerHorariosDeEstudiantes()
+            throws SQLException;
 
-    public boolean verificarSiEstudianteCubreHorario(int idEstudiante, DiaSemana dia,
-            LocalTime horaInicio, LocalTime horaFin) throws SQLException;
+    public List<Horario> obtenerHorarioDeClases(int idEstudiante) throws SQLException;
 
     public List<Guardia> obtenerGuardiasActivas() throws SQLException;
 

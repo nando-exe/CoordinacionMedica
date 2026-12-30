@@ -52,15 +52,18 @@
       <HBox alignment="CENTER_LEFT" spacing="8.0">
          <children>
             <Label text="De" />
-            <ComboBox fx:id="cmbHoraInicio" prefWidth="110.0" promptText="Inicio" />
+            <TextField fx:id="txtHoraInicio" prefWidth="80.0" promptText="HH:mm" />
             <Label text="a" />
-            <ComboBox fx:id="cmbHoraFin" prefWidth="110.0" promptText="Fin" />
+            <TextField fx:id="txtHoraFin" prefWidth="80.0" promptText="HH:mm" />
+            <Label text="(formato de 24 horas, ej. 14:30)" textFill="#757575" />
          </children>
       </HBox>
-      <Label fx:id="lblErrorHorario" textFill="#c62828" />
+      <Label text="Si la hora de fin es menor que la de inicio, la guardia termina al día siguiente." textFill="#757575" wrapText="true" minHeight="-Infinity" />
+      <Label fx:id="lblErrorHorario" textFill="#c62828" wrapText="true" minHeight="-Infinity" />
       <Label text="Estudiante asignado:" />
-      <ComboBox fx:id="cmbEstudiante" disable="true" maxWidth="Infinity" promptText="Primero elige los días y el horario" />
-      <Label fx:id="lblErrorEstudiante" textFill="#c62828" />
+      <ComboBox fx:id="cmbEstudiante" maxWidth="Infinity" promptText="Selecciona un estudiante" />
+      <Label fx:id="lblHorarioEstudiante" managed="false" minHeight="-Infinity" textFill="#616161" visible="false" wrapText="true" />
+      <Label fx:id="lblErrorEstudiante" textFill="#c62828" wrapText="true" minHeight="-Infinity" />
       <HBox alignment="CENTER_RIGHT" spacing="12.0">
          <children>
             <Button fx:id="btnCancelar" cancelButton="true" mnemonicParsing="false" onAction="#cancelarRegistro" text="Cancelar" />

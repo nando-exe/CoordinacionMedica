@@ -57,7 +57,7 @@ public class GestionarPersonalController implements Initializable {
             "Reasigna sus estudiantes antes de cambiar el rol";
     private static final String MENSAJE_PERSONAL_REGISTRADO = "Personal registrado con éxito";
     private static final String FORMATO_CREDENCIALES =
-            "\n\nUsuario: %s\nContraseña temporal: %s";
+            "\n\nUsuario: %s\nContraseña: %s";
     private static final String FORMATO_CREDENCIALES_ENVIADAS = "\nEnviadas a: %s";
     private static final String MENSAJE_DATOS_ACTUALIZADOS = "Datos actualizados correctamente";
     private static final String MENSAJE_CREDENCIALES_ENVIADAS = "Credenciales enviadas con éxito";
@@ -254,7 +254,7 @@ public class GestionarPersonalController implements Initializable {
 
     private String describirCredenciales(IntegrantePersonal personal) {
         return String.format(FORMATO_CREDENCIALES, personal.obtenerNombreUsuario(),
-                personal.obtenerContrasenaTemporal());
+                personal.obtenerContrasenaGenerada());
     }
 
     private void bloquearFormularioYOfrecerReenvio() {

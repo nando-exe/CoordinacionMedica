@@ -9,8 +9,8 @@ public class CorreoSimulado implements ICorreoServicio {
 
     @Override
     public void enviarCredenciales(String correo, String nombreUsuario,
-            String contrasenaTemporal) {
+            String contrasenaGenerada) {
         System.out.println("[CorreoSimulado] Para: " + correo + " | Usuario: " + nombreUsuario +
-                " | Contraseña temporal: " + contrasenaTemporal);
+                " | Contraseña: " + contrasenaGenerada);
     }
 }

@@ -5,5 +5,5 @@ package coordinacionmedica.servicio.entidad.enumeracion;
  */
 public enum ResultadoRegistroGuardia {
     REGISTRADA, CAMPOS_INCOMPLETOS, HORARIO_INVALIDO, ESTUDIANTE_FUERA_DE_HORARIO,
-    GUARDIA_DUPLICADA
+    GUARDIA_DUPLICADA, ESTUDIANTE_CON_GUARDIA
 }

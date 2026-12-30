@@ -8,5 +8,5 @@ import coordinacionmedica.servicio.excepcion.EnvioCorreoExcepcion;
 public interface ICorreoServicio {
 
     public void enviarCredenciales(String correo, String nombreUsuario,
-            String contrasenaTemporal) throws EnvioCorreoExcepcion;
+            String contrasenaGenerada) throws EnvioCorreoExcepcion;
 }

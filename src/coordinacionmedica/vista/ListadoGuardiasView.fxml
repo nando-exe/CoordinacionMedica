@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox prefHeight="440.0" prefWidth="720.0" spacing="10.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.ListadoGuardiasController">
+<VBox prefHeight="460.0" prefWidth="880.0" spacing="10.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coordinacionmedica.controlador.ListadoGuardiasController">
    <padding>
       <Insets bottom="24.0" left="32.0" right="32.0" top="24.0" />
    </padding>
@@ -19,10 +19,14 @@
          </font>
       </Label>
       <Separator />
-      <Label text="Seleccione una guardia para modificar sus datos o darla de baja:" />
+      <Label text="Seleccione una guardia para modificar sus datos o darla de baja:">
+         <font>
+            <Font size="14.0" />
+         </font>
+      </Label>
       <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;" VBox.vgrow="ALWAYS">
          <content>
-            <TilePane fx:id="pnlGuardias" hgap="14.0" prefColumns="2" prefTileWidth="310.0" vgap="14.0">
+            <TilePane fx:id="pnlGuardias" hgap="16.0" prefColumns="2" prefTileWidth="390.0" vgap="16.0">
                <padding>
                   <Insets bottom="4.0" left="2.0" right="2.0" top="4.0" />
                </padding>

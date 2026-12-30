@@ -5,6 +5,7 @@ import coordinacionmedica.servicio.GuardiaServicio;
 import coordinacionmedica.servicio.excepcion.ConfirmacionTransaccionExcepcion;
 import coordinacionmedica.servicio.entidad.EstudianteDeGuardia;
 import coordinacionmedica.servicio.entidad.Guardia;
+import coordinacionmedica.servicio.entidad.Horario;
 import coordinacionmedica.servicio.entidad.enumeracion.CampoGuardia;
 import coordinacionmedica.servicio.entidad.enumeracion.DiaSemana;
 import coordinacionmedica.servicio.entidad.enumeracion.ResultadoModificacionGuardia;
@@ -13,8 +14,12 @@ import coordinacionmedica.utilidad.Utilidad;
 import java.net.URL;
 import java.sql.SQLException;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -42,8 +47,10 @@ public class GestionarGuardiaController implements Initializable {
 
     private static final Logger REGISTRADOR =
             Logger.getLogger(GestionarGuardiaController.class.getName());
-    private static final int MINUTOS_ENTRE_HORAS = 30;
-    private static final int MINUTOS_POR_DIA = 24 * 60;
+    private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("H:mm");
+    private static final DateTimeFormatter FORMATO_HORA_MOSTRADA =
+            DateTimeFormatter.ofPattern("HH:mm");
+    private static final String CARACTERES_DE_HORA = "[0-9:]{0,5}";
     private static final String ESTILO_CAMPO_CON_ERROR = "-fx-border-color: #c62828;";
     private static final String TITULO_ERROR = "Error";
     private static final String TITULO_REGISTRO = "Registro de guardia";
@@ -51,17 +58,27 @@ public class GestionarGuardiaController implements Initializable {
     private static final String TITULO_DUPLICADA = "Guardia duplicada";
     private static final String MENSAJE_CAMPO_OBLIGATORIO = "Este campo es obligatorio";
     private static final String MENSAJE_COMPLETAR_HORARIO =
-            "Elige al menos un día y las horas de inicio y fin";
+            "Elige al menos un día y escribe las horas de inicio y fin";
+    private static final String MENSAJE_FORMATO_DE_HORA =
+            "Escribe la hora en formato de 24 horas, por ejemplo 09:30";
     private static final String MENSAJE_SELECCIONAR_ESTUDIANTE = "Selecciona un estudiante";
     private static final String MENSAJE_RANGO_INVALIDO =
-            "La hora de fin debe ser mayor que la de inicio";
+            "La hora de inicio y la de fin no pueden ser iguales";
     private static final String MENSAJE_ESTUDIANTE_FUERA_DE_HORARIO =
             "El estudiante no tiene horario asignado que cubra la guardia el: ";
-    private static final String TEXTO_ELEGIR_HORARIO_PRIMERO =
-            "Primero elige los días y el horario";
-    private static final String TEXTO_ELEGIR_ESTUDIANTE = "Selecciona un estudiante disponible";
+    private static final String MENSAJE_ESTUDIANTE_CON_GUARDIA =
+            "Ese estudiante ya cubre otra guardia a esa hora: ";
+    private static final String TEXTO_ELEGIR_ESTUDIANTE = "Selecciona un estudiante";
+    private static final String TEXTO_SIN_ESTUDIANTES_CON_ASIGNACION =
+            "No hay estudiantes con horario asignado";
     private static final String TEXTO_SIN_ESTUDIANTES_DISPONIBLES =
             "No hay estudiantes con horario asignado que cubra la guardia";
+    private static final String PREFIJO_CLASES = "Clases: ";
+    private static final String PREFIJO_GUARDIAS = "\nGuardias: ";
+    private static final String PREFIJO_OTRAS_GUARDIAS = "\nOtras guardias: ";
+    private static final String TEXTO_SIN_CLASES = "sin horario asignado";
+    private static final String TEXTO_SIN_GUARDIAS = "ninguna";
+    private static final String SEPARADOR_DE_BLOQUES = "; ";
     private static final String MENSAJE_GUARDIA_REGISTRADA = "Guardia registrada con éxito";
     private static final String MENSAJE_GUARDIA_MODIFICADA = "Guardia modificada con éxito";
     private static final String MENSAJE_SIN_CAMBIOS = "No se detectaron cambios para guardar";
@@ -99,11 +116,13 @@ public class GestionarGuardiaController implements Initializable {
     @FXML
     private CheckBox chkDomingo;
     @FXML
-    private ComboBox<LocalTime> cmbHoraInicio;
+    private TextField txtHoraInicio;
     @FXML
-    private ComboBox<LocalTime> cmbHoraFin;
+    private TextField txtHoraFin;
     @FXML
     private ComboBox<EstudianteDeGuardia> cmbEstudiante;
+    @FXML
+    private Label lblHorarioEstudiante;
     @FXML
     private Label lblErrorNombre;
     @FXML
@@ -127,15 +146,19 @@ public class GestionarGuardiaController implements Initializable {
         limitarLongitud(txtNombre, Guardia.LONGITUD_MAXIMA_NOMBRE);
         limitarLongitud(txtDescripcion, Guardia.LONGITUD_MAXIMA_DESCRIPCION);
         relacionarCasillasConDias();
-        llenarHoras();
+        permitirSoloCaracteresDeHora(txtHoraInicio);
+        permitirSoloCaracteresDeHora(txtHoraFin);
         for (CheckBox casilla : casillasDeDias.values()) {
             casilla.selectedProperty().addListener(
                     (observable, anterior, actual) -> actualizarEstudiantesDisponibles());
         }
-        cmbHoraInicio.valueProperty().addListener(
+        txtHoraInicio.textProperty().addListener(
                 (observable, anterior, actual) -> actualizarEstudiantesDisponibles());
-        cmbHoraFin.valueProperty().addListener(
+        txtHoraFin.textProperty().addListener(
                 (observable, anterior, actual) -> actualizarEstudiantesDisponibles());
+        cmbEstudiante.valueProperty().addListener(
+                (observable, anterior, actual) -> mostrarHorarioDelEstudiante());
+        actualizarEstudiantesDisponibles();
     }
 
     private void relacionarCasillasConDias() {
@@ -148,13 +171,25 @@ public class GestionarGuardiaController implements Initializable {
         casillasDeDias.put(DiaSemana.DOMINGO, chkDomingo);
     }
 
-    private void llenarHoras() {
-        List<LocalTime> horas = new ArrayList<>();
-        for (int minutos = 0; minutos < MINUTOS_POR_DIA; minutos += MINUTOS_ENTRE_HORAS) {
-            horas.add(LocalTime.MIDNIGHT.plusMinutes(minutos));
+    private void permitirSoloCaracteresDeHora(TextField campo) {
+        campo.setTextFormatter(new TextFormatter<String>(cambio ->
+                cambio.getControlNewText().matches(CARACTERES_DE_HORA) ? cambio : null));
+    }
+
+    private LocalTime convertirTextoAHora(String texto) {
+        if (texto == null || texto.trim().isEmpty()) {
+            return null;
         }
-        cmbHoraInicio.getItems().setAll(horas);
-        cmbHoraFin.getItems().setAll(horas);
+        try {
+            return LocalTime.parse(texto.trim(), FORMATO_HORA);
+        } catch (DateTimeParseException excepcion) {
+            return null;
+        }
+    }
+
+    private boolean verificarSiLaHoraTieneFormatoValido(TextField campo) {
+        String texto = campo.getText();
+        return texto == null || texto.trim().isEmpty() || convertirTextoAHora(texto) != null;
     }
 
     public void inicializarEdicion(Guardia guardia) {
@@ -165,24 +200,15 @@ public class GestionarGuardiaController implements Initializable {
         for (DiaSemana dia : guardia.obtenerDias()) {
             casillasDeDias.get(dia).setSelected(true);
         }
-        seleccionarHora(cmbHoraInicio, guardia.obtenerHoraInicio());
-        seleccionarHora(cmbHoraFin, guardia.obtenerHoraFin());
+        txtHoraInicio.setText(guardia.obtenerHoraInicio().format(FORMATO_HORA_MOSTRADA));
+        txtHoraFin.setText(guardia.obtenerHoraFin().format(FORMATO_HORA_MOSTRADA));
         seleccionarEstudiante(guardia.obtenerEstudiante());
-    }
-
-    private void seleccionarHora(ComboBox<LocalTime> listaDeHoras, LocalTime hora) {
-        if (!listaDeHoras.getItems().contains(hora)) {
-            listaDeHoras.getItems().add(hora);
-            listaDeHoras.getItems().sort(null);
-        }
-        listaDeHoras.setValue(hora);
     }
 
     private void seleccionarEstudiante(EstudianteDeGuardia estudiante) {
         if (!cmbEstudiante.getItems().contains(estudiante)) {
             cmbEstudiante.getItems().add(0, estudiante);
         }
-        cmbEstudiante.setDisable(false);
         cmbEstudiante.setValue(estudiante);
     }
 
@@ -190,8 +216,8 @@ public class GestionarGuardiaController implements Initializable {
         EstudianteDeGuardia estudianteElegido = cmbEstudiante.getValue();
         List<EstudianteDeGuardia> estudiantes;
         try {
-            estudiantes = guardiaServicio.obtenerEstudiantesDisponibles(obtenerDiasElegidos(),
-                    cmbHoraInicio.getValue(), cmbHoraFin.getValue());
+            estudiantes = guardiaServicio.obtenerEstudiantesDisponibles(
+                    construirGuardiaDesdeFormulario());
         } catch (SQLException excepcion) {
             REGISTRADOR.log(Level.SEVERE, MENSAJE_ERROR_AL_CONSULTAR_ESTUDIANTES, excepcion);
             Utilidad.generarAlerta(TITULO_ERROR, MENSAJE_ERROR_AL_CONSULTAR_ESTUDIANTES,
@@ -199,19 +225,99 @@ public class GestionarGuardiaController implements Initializable {
             return;
         }
         cmbEstudiante.getItems().setAll(estudiantes);
-        cmbEstudiante.setValue(estudiantes.contains(estudianteElegido) ? estudianteElegido : null);
-        cmbEstudiante.setDisable(estudiantes.isEmpty());
+        if (estudianteElegido != null && !estudiantes.contains(estudianteElegido)) {
+            cmbEstudiante.getItems().add(0, estudianteElegido);
+        }
+        cmbEstudiante.setValue(estudianteElegido);
         cmbEstudiante.setPromptText(obtenerTextoDeAyudaDelEstudiante(estudiantes));
+        revisarEstudianteElegido();
+    }
+
+    private void revisarEstudianteElegido() {
+        cmbEstudiante.setStyle("");
+        lblErrorEstudiante.setText("");
+        Guardia guardia = construirGuardiaDesdeFormulario();
+        boolean horarioCompleto = !guardia.obtenerDias().isEmpty() &&
+                guardia.obtenerHoraInicio() != null && guardia.obtenerHoraFin() != null &&
+                !guardia.obtenerHoraFin().equals(guardia.obtenerHoraInicio());
+        if (guardia.obtenerEstudiante() == null || !horarioCompleto) {
+            return;
+        }
+        List<DiaSemana> diasFueraDeHorario;
+        Guardia guardiaQueChoca;
+        try {
+            diasFueraDeHorario = guardiaServicio.obtenerDiasFueraDelHorarioDelEstudiante(guardia);
+            guardiaQueChoca = guardiaServicio.buscarGuardiaQueChocaConElEstudiante(guardia);
+        } catch (SQLException excepcion) {
+            informarErrorYCerrar(MENSAJE_ERROR_AL_CONSULTAR_ESTUDIANTES, excepcion);
+            return;
+        }
+        if (!diasFueraDeHorario.isEmpty()) {
+            marcarEstudianteFueraDeHorario(guardia);
+        } else if (guardiaQueChoca != null) {
+            marcarEstudianteConOtraGuardia(guardia);
+        }
+    }
+
+    private void mostrarHorarioDelEstudiante() {
+        Guardia guardia = construirGuardiaDesdeFormulario();
+        boolean hayEstudiante = guardia.obtenerEstudiante() != null;
+        lblHorarioEstudiante.setVisible(hayEstudiante);
+        lblHorarioEstudiante.setManaged(hayEstudiante);
+        if (!hayEstudiante) {
+            lblHorarioEstudiante.setText("");
+            return;
+        }
+        List<Horario> horarioDeClases;
+        List<Guardia> otrasGuardias;
+        try {
+            horarioDeClases = guardiaServicio.obtenerHorarioDeClases(guardia.obtenerEstudiante());
+            otrasGuardias = guardiaServicio.obtenerOtrasGuardiasDelEstudiante(guardia);
+        } catch (SQLException excepcion) {
+            informarErrorYCerrar(MENSAJE_ERROR_AL_CONSULTAR_ESTUDIANTES, excepcion);
+            return;
+        }
+        String prefijoDeGuardias = guardiaOriginal == null ? PREFIJO_GUARDIAS :
+                PREFIJO_OTRAS_GUARDIAS;
+        lblHorarioEstudiante.setText(PREFIJO_CLASES + describirHorarioDeClases(horarioDeClases) +
+                prefijoDeGuardias + describirGuardias(otrasGuardias));
+        revisarEstudianteElegido();
+    }
+
+    private String describirHorarioDeClases(List<Horario> horarioDeClases) {
+        Map<List<LocalTime>, List<DiaSemana>> diasPorRango = new LinkedHashMap<>();
+        for (Horario horario : horarioDeClases) {
+            List<LocalTime> rango = Arrays.asList(horario.obtenerHoraEntrada(),
+                    horario.obtenerHoraSalida());
+            diasPorRango.computeIfAbsent(rango, clave -> new ArrayList<>())
+                    .add(horario.obtenerDiaDeLaSemana());
+        }
+        List<String> bloques = new ArrayList<>();
+        for (Map.Entry<List<LocalTime>, List<DiaSemana>> entrada : diasPorRango.entrySet()) {
+            bloques.add(Guardia.formatearHorario(entrada.getValue(), entrada.getKey().get(0),
+                    entrada.getKey().get(1)));
+        }
+        return bloques.isEmpty() ? TEXTO_SIN_CLASES : String.join(SEPARADOR_DE_BLOQUES, bloques);
+    }
+
+    private String describirGuardias(List<Guardia> guardias) {
+        List<String> descripciones = new ArrayList<>();
+        for (Guardia guardia : guardias) {
+            descripciones.add(guardia.obtenerNombre() + " (" + guardia.obtenerHorario() + ")");
+        }
+        return descripciones.isEmpty() ? TEXTO_SIN_GUARDIAS :
+                String.join(SEPARADOR_DE_BLOQUES, descripciones);
     }
 
     private String obtenerTextoDeAyudaDelEstudiante(List<EstudianteDeGuardia> estudiantes) {
         boolean horarioCompleto = !obtenerDiasElegidos().isEmpty() &&
-                cmbHoraInicio.getValue() != null && cmbHoraFin.getValue() != null;
-        if (!horarioCompleto) {
-            return TEXTO_ELEGIR_HORARIO_PRIMERO;
+                convertirTextoAHora(txtHoraInicio.getText()) != null &&
+                convertirTextoAHora(txtHoraFin.getText()) != null;
+        if (!estudiantes.isEmpty()) {
+            return TEXTO_ELEGIR_ESTUDIANTE;
         }
-        return estudiantes.isEmpty() ? TEXTO_SIN_ESTUDIANTES_DISPONIBLES :
-                TEXTO_ELEGIR_ESTUDIANTE;
+        return horarioCompleto ? TEXTO_SIN_ESTUDIANTES_DISPONIBLES :
+                TEXTO_SIN_ESTUDIANTES_CON_ASIGNACION;
     }
 
     private List<DiaSemana> obtenerDiasElegidos() {
@@ -227,6 +333,11 @@ public class GestionarGuardiaController implements Initializable {
     @FXML
     private void guardarGuardia(ActionEvent evento) {
         limpiarErrores();
+        if (!verificarSiLaHoraTieneFormatoValido(txtHoraInicio) ||
+                !verificarSiLaHoraTieneFormatoValido(txtHoraFin)) {
+            marcarHorasConError(MENSAJE_FORMATO_DE_HORA);
+            return;
+        }
         Guardia guardia = construirGuardiaDesdeFormulario();
         ResultadoRegistroGuardia resultadoDeRegistro = null;
         ResultadoModificacionGuardia resultadoDeModificacion = null;
@@ -273,6 +384,9 @@ public class GestionarGuardiaController implements Initializable {
             case ESTUDIANTE_FUERA_DE_HORARIO:
                 marcarEstudianteFueraDeHorario(guardia);
                 break;
+            case ESTUDIANTE_CON_GUARDIA:
+                marcarEstudianteConOtraGuardia(guardia);
+                break;
             case GUARDIA_DUPLICADA:
                 Utilidad.generarAlerta(TITULO_DUPLICADA, MENSAJE_GUARDIA_DUPLICADA,
                         Alert.AlertType.WARNING);
@@ -299,6 +413,13 @@ public class GestionarGuardiaController implements Initializable {
             case ESTUDIANTE_FUERA_DE_HORARIO:
                 marcarEstudianteFueraDeHorario(guardia);
                 break;
+            case ESTUDIANTE_CON_GUARDIA:
+                marcarEstudianteConOtraGuardia(guardia);
+                break;
+            case GUARDIA_DUPLICADA:
+                Utilidad.generarAlerta(TITULO_DUPLICADA, MENSAJE_GUARDIA_DUPLICADA,
+                        Alert.AlertType.WARNING);
+                break;
             case SIN_CAMBIOS:
                 Utilidad.generarAlerta(TITULO_MODIFICACION, MENSAJE_SIN_CAMBIOS,
                         Alert.AlertType.INFORMATION);
@@ -321,8 +442,8 @@ public class GestionarGuardiaController implements Initializable {
         guardia.establecerNombre(txtNombre.getText());
         guardia.establecerDescripcion(txtDescripcion.getText());
         guardia.establecerDias(obtenerDiasElegidos());
-        guardia.establecerHoraInicio(cmbHoraInicio.getValue());
-        guardia.establecerHoraFin(cmbHoraFin.getValue());
+        guardia.establecerHoraInicio(convertirTextoAHora(txtHoraInicio.getText()));
+        guardia.establecerHoraFin(convertirTextoAHora(txtHoraFin.getText()));
         guardia.establecerEstudiante(cmbEstudiante.getValue());
         return guardia;
     }
@@ -359,10 +480,27 @@ public class GestionarGuardiaController implements Initializable {
                 String.join(", ", diasFueraDeHorario));
     }
 
+    private void marcarEstudianteConOtraGuardia(Guardia guardia) {
+        Guardia guardiaQueChoca;
+        try {
+            guardiaQueChoca = guardiaServicio.buscarGuardiaQueChocaConElEstudiante(guardia);
+        } catch (SQLException excepcion) {
+            informarErrorYCerrar(MENSAJE_ERROR_DE_BASE_DE_DATOS, excepcion);
+            return;
+        }
+        String detalle = guardiaQueChoca == null ? "" : guardiaQueChoca.obtenerNombre() +
+                " (" + guardiaQueChoca.obtenerHorario() + ")";
+        marcarEstudianteConError(MENSAJE_ESTUDIANTE_CON_GUARDIA + detalle);
+    }
+
     private void marcarHorarioConError(String mensaje) {
         pnlDias.setStyle(ESTILO_CAMPO_CON_ERROR);
-        cmbHoraInicio.setStyle(ESTILO_CAMPO_CON_ERROR);
-        cmbHoraFin.setStyle(ESTILO_CAMPO_CON_ERROR);
+        marcarHorasConError(mensaje);
+    }
+
+    private void marcarHorasConError(String mensaje) {
+        txtHoraInicio.setStyle(ESTILO_CAMPO_CON_ERROR);
+        txtHoraFin.setStyle(ESTILO_CAMPO_CON_ERROR);
         lblErrorHorario.setText(mensaje);
     }
 
@@ -380,8 +518,8 @@ public class GestionarGuardiaController implements Initializable {
         txtNombre.setStyle("");
         txtDescripcion.setStyle("");
         pnlDias.setStyle("");
-        cmbHoraInicio.setStyle("");
-        cmbHoraFin.setStyle("");
+        txtHoraInicio.setStyle("");
+        txtHoraFin.setStyle("");
         cmbEstudiante.setStyle("");
         lblErrorNombre.setText("");
         lblErrorDescripcion.setText("");
@@ -396,8 +534,8 @@ public class GestionarGuardiaController implements Initializable {
         for (CheckBox casilla : casillasDeDias.values()) {
             casilla.setSelected(false);
         }
-        cmbHoraInicio.setValue(null);
-        cmbHoraFin.setValue(null);
+        txtHoraInicio.clear();
+        txtHoraFin.clear();
         cmbEstudiante.setValue(null);
     }
 

@@ -22,7 +22,7 @@ import static org.junit.Assert.assertTrue;
  */
 public class PersonalServicioTest {
 
-    private static final String CORREO = "jperez@hospital.mx";
+    private static final String CORREO = "jperez@clinica.mx";
     private static final String USUARIO_EN_SESION = "coordinadora";
 
     private PersonalRepositorioFalso personalRepositorio;
@@ -93,7 +93,7 @@ public class PersonalServicioTest {
     public void registrarPersonalConNombreUsuarioOcupadoAgregaConsecutivo() throws SQLException {
         personalServicio.registrarPersonal(crearIntegrante("Juan", "Perez", CORREO,
                 RolPersonal.ADMINISTRATIVO));
-        IntegrantePersonal integrante = crearIntegrante("Jorge", "Perez", "jorge@hospital.mx",
+        IntegrantePersonal integrante = crearIntegrante("Jorge", "Perez", "jorge@clinica.mx",
                 RolPersonal.ADMINISTRATIVO);
 
         personalServicio.registrarPersonal(integrante);
@@ -115,6 +115,36 @@ public class PersonalServicioTest {
     }
 
     @Test
+    public void registrarPersonalGeneraLaContrasenaConSusDatos() throws SQLException {
+        IntegrantePersonal integrante = crearIntegrante("Javier", "Lily", CORREO,
+                RolPersonal.ADMINISTRATIVO);
+
+        personalServicio.registrarPersonal(integrante);
+
+        assertTrue(integrante.obtenerContrasenaGenerada().matches("JavLil[0-9]{4}"));
+    }
+
+    @Test
+    public void registrarPersonalQuitaAcentosYEnesDeLaContrasena() throws SQLException {
+        IntegrantePersonal integrante = crearIntegrante("Ángel", "Ñuñez", CORREO,
+                RolPersonal.ADMINISTRATIVO);
+
+        personalServicio.registrarPersonal(integrante);
+
+        assertTrue(integrante.obtenerContrasenaGenerada().matches("AngNun[0-9]{4}"));
+    }
+
+    @Test
+    public void registrarPersonalConNombreCortoUsaLasLetrasQueTiene() throws SQLException {
+        IntegrantePersonal integrante = crearIntegrante("Al", "Paz", CORREO,
+                RolPersonal.ADMINISTRATIVO);
+
+        personalServicio.registrarPersonal(integrante);
+
+        assertTrue(integrante.obtenerContrasenaGenerada().matches("AlPaz[0-9]{4}"));
+    }
+
+    @Test
     public void registrarPersonalConCorreoRegistradoRegresaDuplicado() throws SQLException {
         personalServicio.registrarPersonal(crearIntegrante("Juan", "Perez", CORREO,
                 RolPersonal.ADMINISTRATIVO));
@@ -130,7 +160,7 @@ public class PersonalServicioTest {
     @Test
     public void registrarPersonalConCorreoMalFormadoRegresaInvalido() throws SQLException {
         ResultadoRegistroPersonal resultado = personalServicio.registrarPersonal(
-                crearIntegrante("Juan", "Perez", "jperez@hospital", RolPersonal.ADMINISTRATIVO));
+                crearIntegrante("Juan", "Perez", "jperez@clinica", RolPersonal.ADMINISTRATIVO));
 
         assertEquals(ResultadoRegistroPersonal.CORREO_INVALIDO, resultado);
     }
@@ -254,7 +284,7 @@ public class PersonalServicioTest {
     public void modificarPersonalConCorreoDeOtroActivoRegresaDuplicado() throws SQLException {
         personalServicio.registrarPersonal(crearIntegrante("Juan", "Perez", CORREO,
                 RolPersonal.ADMINISTRATIVO));
-        IntegrantePersonal original = registrarTutor("lgomez@hospital.mx");
+        IntegrantePersonal original = registrarTutor("lgomez@clinica.mx");
         IntegrantePersonal modificado = copiarIntegrante(original);
         modificado.establecerCorreo(CORREO);
 
@@ -270,7 +300,7 @@ public class PersonalServicioTest {
                 RolPersonal.ADMINISTRATIVO);
         personalServicio.registrarPersonal(anterior);
         personalRepositorio.darDeBajaPersonal(anterior.obtenerIdPersonal());
-        IntegrantePersonal original = registrarTutor("lgomez@hospital.mx");
+        IntegrantePersonal original = registrarTutor("lgomez@clinica.mx");
         IntegrantePersonal modificado = copiarIntegrante(original);
         modificado.establecerCorreo(CORREO);
 
@@ -283,7 +313,7 @@ public class PersonalServicioTest {
     @Test
     public void modificarRolDeTutorConEstudiantesRegresaTutorConEstudiantes()
             throws SQLException {
-        IntegrantePersonal original = registrarTutor("lgomez@hospital.mx");
+        IntegrantePersonal original = registrarTutor("lgomez@clinica.mx");
         personalRepositorio.asignarEstudiantesActivos(original.obtenerIdPersonal(), 2);
         IntegrantePersonal modificado = copiarIntegrante(original);
         modificado.establecerRol(RolPersonal.ADMINISTRATIVO);
@@ -324,7 +354,7 @@ public class PersonalServicioTest {
 
     @Test
     public void darDeBajaTutorConEstudiantesRegresaTutorConEstudiantes() throws SQLException {
-        IntegrantePersonal tutor = registrarTutor("lgomez@hospital.mx");
+        IntegrantePersonal tutor = registrarTutor("lgomez@clinica.mx");
         personalRepositorio.asignarEstudiantesActivos(tutor.obtenerIdPersonal(), 1);
 
         ResultadoBajaPersonal resultado = personalServicio.darDeBajaPersonal(

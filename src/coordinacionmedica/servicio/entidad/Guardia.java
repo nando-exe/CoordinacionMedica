@@ -14,6 +14,7 @@ public class Guardia {
     public static final int LONGITUD_MAXIMA_NOMBRE = 80;
     public static final int LONGITUD_MAXIMA_DESCRIPCION = 255;
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
+    private static final String TEXTO_DIA_SIGUIENTE = " (termina al día siguiente)";
     private static final String[] ABREVIATURAS_DE_DIAS = {"Lun", "Mar", "Mié", "Jue", "Vie",
         "Sáb", "Dom"};
 
@@ -105,7 +106,40 @@ public class Guardia {
     }
 
     public String obtenerHorario() {
-        return formatearHorario(dias, horaInicio, horaFin);
+        String horario = formatearHorario(dias, horaInicio, horaFin);
+        return verificarSiTerminaAlDiaSiguiente() ? horario + TEXTO_DIA_SIGUIENTE : horario;
+    }
+
+    public boolean verificarSiTerminaAlDiaSiguiente() {
+        return horaInicio != null && horaFin != null && horaFin.isBefore(horaInicio);
+    }
+
+    public List<TramoDeGuardia> obtenerTramos() {
+        List<TramoDeGuardia> tramos = new ArrayList<>();
+        int minutoInicio = TramoDeGuardia.convertirAMinutos(horaInicio);
+        int minutoFin = TramoDeGuardia.convertirAMinutos(horaFin);
+        for (DiaSemana dia : dias) {
+            if (!verificarSiTerminaAlDiaSiguiente()) {
+                tramos.add(new TramoDeGuardia(dia, minutoInicio, minutoFin));
+            } else {
+                tramos.add(new TramoDeGuardia(dia, minutoInicio,
+                        TramoDeGuardia.MINUTOS_DEL_DIA));
+                agregarTramoDelDiaSiguiente(tramos, dia, minutoFin);
+            }
+        }
+        return tramos;
+    }
+
+    private void agregarTramoDelDiaSiguiente(List<TramoDeGuardia> tramos, DiaSemana dia,
+            int minutoFin) {
+        if (minutoFin > 0) {
+            tramos.add(new TramoDeGuardia(obtenerDiaSiguiente(dia), 0, minutoFin));
+        }
+    }
+
+    public static DiaSemana obtenerDiaSiguiente(DiaSemana dia) {
+        DiaSemana[] diasDeLaSemana = DiaSemana.values();
+        return diasDeLaSemana[(dia.ordinal() + 1) % diasDeLaSemana.length];
     }
 
     public static String formatearHorario(List<DiaSemana> dias, LocalTime horaInicio,
